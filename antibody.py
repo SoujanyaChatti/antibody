@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Antibody, stage 1: Record and Recover for Redis.
+"""Antibody: Record and Recover.
 
-A proxy that clients talk to instead of Redis. It gives all requests one order, logs each request before Redis sees
-it and each reply before the client sees it. When Redis dies it rebuilds the server, checks every confirmed reply,
-finds the unanswered request that kills it, blocks that request and goes on. Clients stay connected.
-
-Stand-in: a "snapshot" here is an empty Redis plus a replay of the whole log. Snapshots of a virtual machine
-replace `Server.start`.
+A proxy that clients talk to instead of the server. It gives all requests one order, logs each request before the
+server sees it and each reply before the client sees it, and takes a point, a snapshot of the running server, every
+few seconds. When the server dies it starts one from the latest point, replays what came after, checks every confirmed
+reply, finds the unanswered request that kills it, blocks that request and goes on. Clients stay connected.
 """
 import argparse
 import asyncio
+import collections
 import json
-import os
 import signal
 import time
+
+from points import Point, thin, to_try
+from snapshots import Died, NoPoint, Processes, Stopped, notes_arguments, read_frame, redis_arguments
 
 # One upstream connection carries every client, so commands that change the connection's state are refused.
 STATEFUL = {b"MULTI", b"EXEC", b"DISCARD", b"WATCH", b"UNWATCH", b"SELECT", b"SUBSCRIBE", b"PSUBSCRIBE", b"SSUBSCRIBE",
@@ -25,32 +26,6 @@ RANDOM_WRITES = {b"SPOP", b"EVAL", b"EVALSHA", b"FCALL", b"XADD", b"SETEX", b"PS
 # Replies that may differ between runs: the checker looks only at whether they are errors.
 VARIABLE = {b"TIME", b"INFO", b"RANDOMKEY", b"SRANDMEMBER", b"HRANDFIELD", b"ZRANDMEMBER", b"TTL", b"PTTL", b"MEMORY",
             b"OBJECT", b"DBSIZE", b"SLOWLOG", b"LATENCY", b"SCAN", b"DEBUG", b"LASTSAVE"}
-
-
-class Died(Exception):
-    """The server went away."""
-
-
-class Stopped(Exception):
-    """Antibody will not guess, and hands over to a person."""
-
-
-async def read_frame(reader):
-    """Reads one RESP value and returns its raw bytes."""
-    line = await reader.readuntil(b"\r\n")
-    kind, rest = line[:1], line[1:-2]
-    if kind == b"$":
-        size = int(rest)
-        return line if size < 0 else line + await reader.readexactly(size + 2)
-    if kind in b"*~>" or kind == b"%":
-        count = int(rest) * (2 if kind == b"%" else 1)
-        parts = [line]
-        for _ in range(max(count, 0)):
-            parts.append(await read_frame(reader))
-        return b"".join(parts)
-    if kind in b"+-:_#,(":
-        return line
-    raise ValueError(f"not RESP: {line[:40]!r}")
 
 
 def words(frame):
@@ -88,41 +63,6 @@ def same_reply(frame, before, now):
     return before == now
 
 
-class Server:
-    """A Redis process that keeps nothing on disk."""
-
-    def __init__(self, binary, port):
-        self.binary, self.port, self.process = binary, port, None
-
-    async def start(self):
-        self.process = await asyncio.create_subprocess_exec(
-            self.binary, "--port", str(self.port), "--bind", "127.0.0.1", "--save", "", "--appendonly", "no",
-            "--enable-debug-command", "yes", stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
-        for _ in range(500):
-            try:
-                self.reader, self.writer = await asyncio.open_connection("127.0.0.1", self.port, limit=1 << 26)
-                return self
-            except OSError:
-                if self.process.returncode is not None:
-                    raise Stopped("Redis does not start")
-                await asyncio.sleep(0.01)
-        raise Stopped("Redis does not listen")
-
-    async def ask(self, frame):
-        try:
-            self.writer.write(frame)
-            await self.writer.drain()
-            return await read_frame(self.reader)
-        except (asyncio.IncompleteReadError, OSError):
-            raise Died()
-
-    async def end(self):
-        if self.process and self.process.returncode is None:
-            self.process.kill()
-        if self.process:
-            await self.process.wait()
-
-
 class Entry:
     __slots__ = ("id", "frame", "reply", "answer", "skipped")
 
@@ -131,11 +71,16 @@ class Entry:
 
 
 class Antibody:
-    def __init__(self, binary, port, log, blocking=True):
-        self.binary, self.port, self.blocking = binary, port, blocking
+    def __init__(self, snapshots, log, blocking=True, every=None, release_early=False, patience=5):
+        """`every` is the time between points in seconds; without it only the first is taken, before any request.
+        `release_early` is a control: it lets requests on before the point is ready."""
+        self.snapshots, self.blocking, self.every = snapshots, blocking, every
+        self.release_early, self.patience = release_early, patience
         self.log = open(log, "wb", buffering=0)     # unbuffered: a record is with the kernel before anything goes on
-        self.entries, self.waiting, self.blocked = [], asyncio.Queue(), set()
-        self.running = asyncio.Event()
+        self.entries, self.blocked, self.points = [], set(), []
+        self.waiting, self.work = collections.deque(), asyncio.Event()
+        self.held, self.unanswered, self.idle, self.taking = False, 0, asyncio.Event(), asyncio.Lock()
+        self.idle.set()
         self.events, self.stopped = [], None
 
     def record(self, kind, number, data):
@@ -146,26 +91,87 @@ class Antibody:
         print(json.dumps(self.events[-1]), flush=True)
 
     async def run(self):
-        self.server = await Server(self.binary, self.port).start()
-        while True:
-            sender = asyncio.create_task(self.send())
-            try:
-                await self.receive()
-            except Died:
-                pass
-            finally:
-                sender.cancel()
-                await asyncio.gather(sender, return_exceptions=True)
-            try:
+        ticking = None
+        try:
+            self.server = await self.snapshots.start()
+            await self.take()
+            if not self.points:
+                raise Stopped("the first point could not be taken")
+            if self.every:
+                ticking = asyncio.create_task(self.tick())
+            while True:
+                sender = asyncio.create_task(self.send())
+                try:
+                    await self.receive()
+                except Died:
+                    pass
+                finally:
+                    sender.cancel()
+                    await asyncio.gather(sender, return_exceptions=True)
                 await self.recover()
-            except Stopped as why:
-                self.stop(str(why))
-                return
+        except Stopped as why:
+            self.stop(str(why))
+        finally:
+            if ticking:
+                ticking.cancel()
+                await asyncio.gather(ticking, return_exceptions=True)
+
+    async def tick(self):
+        while True:
+            await asyncio.sleep(self.every)
+            if len(self.entries) > max(p.position for p in self.points):
+                await self.take()
+
+    async def take(self):
+        """Takes a point while no request is open, and holds new ones until it is ready.
+
+        Holding only until the call returns is not enough: it returns once the snapshot is asked for, and a request let
+        through then may still get into it, without being before its position in the log.
+        """
+        async with self.taking:
+            began, self.held, point = time.monotonic(), True, None
+            try:
+                await self.idle.wait()
+                quiet, position = time.monotonic(), len(self.entries)
+                async with asyncio.timeout(self.patience):
+                    point = Point(await self.snapshots.capture(self.server, self.history), position, quiet)
+                    if self.release_early:
+                        self.release()
+                    await self.snapshots.ready(point.snapshot)
+            except (NoPoint, TimeoutError) as why:
+                self.event("no point", why=str(why) or "it took too long", held=round(time.monotonic() - began, 4))
+                if point:
+                    await self.snapshots.remove(point.snapshot)
+                return None
+            finally:
+                waited = len(self.waiting)
+                self.release()
+            point.ready = True
+            self.points.append(point)
+            self.event("point", position=position, held=round(time.monotonic() - began, 4),
+                       until_quiet=round(quiet - began, 4), waiting=waited)
+            for old in thin(self.points, time.monotonic()):
+                await self.forget(old)
+            return point
+
+    def history(self):
+        return [e.frame for e in self.entries if not e.skipped]
+
+    def release(self):
+        self.held = False
+        self.work.set()
+
+    async def forget(self, point):
+        self.points.remove(point)
+        await self.snapshots.remove(point.snapshot)
 
     async def send(self):
         """Gives requests their order: logged first, then sent, one after another on one connection."""
         while True:
-            frame, answer = await self.waiting.get()
+            while self.held or not self.waiting:
+                self.work.clear()
+                await self.work.wait()
+            frame, answer = self.waiting.popleft()
             no = b"-ERR antibody: this request crashed the server and is blocked\r\n" \
                 if self.blocking and shape(frame) in self.blocked else refusal(frame)
             if no:
@@ -174,6 +180,8 @@ class Antibody:
             entry = Entry(len(self.entries), frame, answer)
             self.record(b"Q", entry.id, frame)
             self.entries.append(entry)
+            self.unanswered += 1
+            self.idle.clear()
             try:
                 self.server.writer.write(frame)
                 await self.server.writer.drain()
@@ -193,6 +201,9 @@ class Antibody:
     def confirm(self, entry, reply):
         self.record(b"R", entry.id, reply)
         entry.reply = reply
+        self.unanswered -= 1
+        if not self.unanswered:
+            self.idle.set()
         if not entry.answer.done():
             entry.answer.set_result(reply)
 
@@ -202,11 +213,12 @@ class Antibody:
             at -= 1
         return at
 
-    async def rebuild(self, upto):
-        """A server as it was after the confirmed requests. Every reply has to be the one its client was given."""
-        server = await Server(self.binary, self.port).start()
+    async def rebuild(self, point, upto):
+        """A server as it was after the confirmed requests: from the point, and what came after it. Every reply has to
+        be the one its client was given. Died when the server does not get that far."""
+        server = await self.snapshots.fork(point.snapshot)
         batch = 512
-        kept = [e for e in self.entries[:upto] if not e.skipped]
+        kept = [e for e in self.entries[point.position:upto] if not e.skipped]
         for at in range(0, len(kept), batch):
             part = kept[at:at + batch]
             try:
@@ -219,8 +231,8 @@ class Antibody:
                         raise Stopped(f"request {entry.id} was answered {entry.reply[:60]!r} and now {now[:60]!r}")
             except (asyncio.IncompleteReadError, OSError):
                 await server.end()
-                raise Stopped("the server dies on requests that were answered before: this needs Trace")
-        return server
+                raise Died()
+        return server, len(kept)
 
     async def recover(self):
         began = time.monotonic()
@@ -230,10 +242,18 @@ class Antibody:
         self.event("died", confirmed=upto, unanswered=len(open_ones))
         if not open_ones:
             raise Stopped("the server died with no request open, so none can be named as the trigger")
-        triggers, starts = [], 0
+        points, bad, triggers, starts = to_try(self.points, upto), [], [], 0
         while True:
-            server = await self.rebuild(upto)
+            if not points:
+                raise Stopped(f"the server dies again on requests it had answered, from each of the last {len(bad)} "
+                              "points: this needs Trace")
             starts += 1
+            try:
+                server, replayed = await self.rebuild(points[0], upto)
+            except Died:
+                bad.append(points.pop(0))
+                self.event("stepped back", position=bad[-1].position)
+                continue
             answers = []
             for entry in open_ones:
                 if entry.skipped:
@@ -261,8 +281,15 @@ class Antibody:
         for entry, reply in answers:
             self.confirm(entry, reply)
         self.server = server
-        self.event("recovered", seconds=round(time.monotonic() - began, 3), replayed=upto, starts=starts,
-                   triggers=[" ".join(w.decode("latin1") for w in words(e.frame))[:80] for e in triggers])
+        # The trigger may only have tripped over damage that an earlier, confirmed request did. That damage is in the
+        # point or came back with the replay, so every recovery has to say so, until Trace can tell.
+        self.event("recovered", seconds=round(time.monotonic() - began, 3), confirmed=upto,
+                   point=points[0].position, replayed=replayed, starts=starts, stepped_back=len(bad),
+                   triggers=[" ".join(w.decode("latin1") for w in words(e.frame))[:80] for e in triggers],
+                   may_still_be_corrupted=True,
+                   note="the trigger is blocked, its cause is not known: the server may still be corrupted")
+        for point in bad:       # kept until now: had recovery stopped, Trace would need them
+            await self.forget(point)
 
     def stop(self, why):
         self.stopped = why
@@ -271,9 +298,8 @@ class Antibody:
         for entry in self.entries:
             if not entry.answer.done():
                 entry.answer.set_result(no)
-        while not self.waiting.empty():
-            _, answer = self.waiting.get_nowait()
-            answer.set_result(no)
+        while self.waiting:
+            self.waiting.popleft()[1].set_result(no)
 
     async def client(self, reader, writer):
         """Reads ahead, so a client may pipeline, and answers in its own order."""
@@ -293,7 +319,8 @@ class Antibody:
                 if self.stopped:
                     answer.set_result(b"-ERR antibody: stopped, a person has to look\r\n")
                 else:
-                    self.waiting.put_nowait((frame, answer))
+                    self.waiting.append((frame, answer))
+                    self.work.set()
         except (asyncio.IncompleteReadError, OSError, ValueError):
             pass
         finally:
@@ -302,8 +329,18 @@ class Antibody:
             writer.close()
 
 
+def source(options):
+    """Where the servers come from, as the command line asks for it."""
+    notes = options.server == "notes"
+    if options.machines:
+        from machines import Machines       # only here: without machines nothing has to be installed
+        return Machines.notes(options.binary or "./notes") if notes else Machines.redis()
+    return Processes(options.binary or ("./notes" if notes else "redis-server"), options.server_port,
+                     notes_arguments if notes else redis_arguments)
+
+
 async def serve(options):
-    antibody = Antibody(options.redis, options.server_port, options.log, not options.no_block)
+    antibody = Antibody(source(options), options.log, not options.no_block, options.every)
     listener = await asyncio.start_server(antibody.client, "127.0.0.1", options.port, limit=1 << 26, backlog=4096)
     running = asyncio.create_task(antibody.run())
     stop = asyncio.Event()
@@ -313,14 +350,19 @@ async def serve(options):
     listener.close()
     running.cancel()
     await asyncio.gather(running, return_exceptions=True)
-    await antibody.server.end()
+    if hasattr(antibody, "server"):
+        await antibody.server.end()
+    await antibody.snapshots.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--port", type=int, default=7000, help="where clients connect")
-    parser.add_argument("--server-port", type=int, default=7001, help="where the Redis behind it listens")
-    parser.add_argument("--redis", default="redis-server")
+    parser.add_argument("--server", choices=("redis", "notes"), default="redis")
+    parser.add_argument("--binary", help="the server's program: redis-server, or ./notes")
+    parser.add_argument("--server-port", type=int, default=7001, help="where a server on this computer listens")
+    parser.add_argument("--machines", action="store_true", help="run the server in virtual machines")
+    parser.add_argument("--every", type=float, help="seconds between points; none but the first unless given")
     parser.add_argument("--log", default="antibody.log")
     parser.add_argument("--no-block", action="store_true", help="the control: recover, but block nothing")
     asyncio.run(serve(parser.parse_args()))

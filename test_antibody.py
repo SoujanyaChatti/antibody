@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks stage 1 against a real Redis. Run: python3 test_antibody.py
+"""Checks Record and Recover against a real Redis. Run: python3 test_antibody.py
 
 The crash is Redis's own DEBUG SEGFAULT command: a real segfault of the process, but asked for, not a bug.
 """
@@ -9,7 +9,8 @@ import random
 import sys
 import tempfile
 
-from antibody import Antibody, Server, read_frame
+from antibody import Antibody
+from snapshots import Processes, Server, read_frame
 
 REDIS = os.environ.get("REDIS", "redis-server")
 CRASH = ("DEBUG", "SEGFAULT")
@@ -34,11 +35,11 @@ class Rig:
     """An Antibody with its Redis, in this process, so that a test can look inside."""
     port = 7100
 
-    def __init__(self, blocking=True):
+    def __init__(self, blocking=True, snapshots=None, **more):
         Rig.port += 2
         self.at = Rig.port
         self.log = tempfile.mktemp(prefix="antibody-", suffix=".log")
-        self.antibody = Antibody(REDIS, self.at + 1, self.log, blocking)
+        self.antibody = Antibody(snapshots or Processes(REDIS, self.at + 1), self.log, blocking, **more)
         self.antibody.event = lambda what, **more: self.antibody.events.append({"what": what, **more})
 
     async def __aenter__(self):
@@ -53,6 +54,7 @@ class Rig:
         self.running.cancel()
         await asyncio.gather(self.running, return_exceptions=True)
         await self.antibody.server.end()
+        await self.antibody.snapshots.close()
         os.unlink(self.log)
 
     async def client(self):

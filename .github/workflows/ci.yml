@@ -25,6 +25,10 @@ jobs:
         run: |
           ulimit -n 8192
           python3 test_antibody.py
+      - name: Recovery from points, against notes and its planted bug
+        run: |
+          ulimit -n 8192
+          python3 test_points.py
       - name: Trace a planted overflow from its crash to its cause
         working-directory: spikes
         run: |

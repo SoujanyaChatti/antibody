@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Record and Recover on virtual machines. Needs a cluster: see .github/workflows/machines.yml.
+
+    python3 test_machines.py WHAT RESULT.json      with ./notes built by: gcc -static-pie -g -O0 -U_FORTIFY_SOURCE
+
+Each `on_...` below is one WHAT. The result is written also when a check fails, and then says which.
+"""
+import asyncio
+import contextlib
+import faulthandler
+import json
+import os
+import platform
+import signal
+import statistics
+import sys
+import tempfile
+import time
+import traceback
+
+import virtax
+
+import test_points as points
+from machines import PORT, Machine, Machines
+from snapshots import Died
+from test_antibody import Client, Rig, say
+from test_points import BLOCKED, FATAL, Spoiled, bulk
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EVERY = 10      # seconds between points
+
+
+def machines(kind):
+    return Machines.notes(os.path.join(HERE, "notes")) if kind == "notes" else Machines.redis()
+
+
+def spread(values):
+    values = sorted(values)
+    return {"count": len(values), "median": round(statistics.median(values), 4), "min": round(values[0], 4),
+            "max": round(values[-1], 4)} if values else None
+
+
+def pauses(events):
+    """How long each point held requests up, and how much of that went by until the open ones were answered."""
+    later = [e for e in events if e["what"] == "point"][1:]     # the first is taken before any client is there
+    return {"pause_per_capture_seconds": spread([e["held"] for e in later]),
+            "of_that_until_no_request_was_open_seconds": spread([e["until_quiet"] for e in later])}
+
+
+async def on_first(result):
+    """One client, one crash, one recovery, through the program itself and not from inside it."""
+    program = await asyncio.create_subprocess_exec(
+        sys.executable, os.path.join(HERE, "antibody.py"), "--machines", "--server", "notes", "--every", "2",
+        "--binary", os.path.join(HERE, "notes"), "--log", os.path.join(tempfile.mkdtemp(), "first.log"),
+        stdout=asyncio.subprocess.PIPE)
+    events = result["events"] = []
+
+    async def until(what):
+        async for line in program.stdout:
+            events.append(json.loads(line))
+            print(line.decode().strip(), flush=True)
+            if what(events[-1]):
+                return events[-1]
+        raise RuntimeError("antibody ended")
+
+    try:
+        await asyncio.wait_for(until(lambda e: e["what"] == "point"), 90)
+        client = await Client().open(7000)
+        for n in range(1, 51):
+            assert await client.ask("INCR", "n") == b":%d\r\n" % n
+        point = await asyncio.wait_for(until(lambda e: e["what"] == "point" and e["position"] == 50), 20)
+        for n in range(51, 61):
+            assert await client.ask("INCR", "n") == b":%d\r\n" % n
+        assert await client.ask("NOTE", "bad", FATAL) == b"+OK\r\n"
+        began = time.monotonic()
+        assert await client.ask("SUM", "bad") == BLOCKED
+        result["client_waited_seconds"] = round(time.monotonic() - began, 3)
+        back = await asyncio.wait_for(until(lambda e: e["what"] == "recovered"), 5)
+        assert await client.ask("GET", "n") == bulk(60) and await client.ask("GET", "bad") == bulk(FATAL)
+        assert await client.ask("INCR", "n") == b":61\r\n"
+        assert back["triggers"] == ["SUM bad"] and back["confirmed"] == 61, back
+        assert back["point"] >= point["position"] and back["replayed"] == 61 - back["point"], back
+        result["recovery"] = back
+    finally:
+        program.send_signal(signal.SIGTERM)
+        rest = await program.stdout.read()
+        result["exit_code"] = await program.wait()
+        print(rest.decode())
+    async with virtax.AsyncClient() as cluster:
+        result["left_behind"] = {"machines": len(await cluster.machine.list()),
+                                 "points": len(await cluster.point.list()), "disks": len(await cluster.disk.list())}
+    assert result["exit_code"] == 0 and not any(result["left_behind"].values()), result
+
+
+async def on_hold(result):
+    """Does each point hold exactly the requests before its position in the log?"""
+    for name, early in ("held_until_ready", False), ("control_released_when_the_call_returns", True):
+        async with Rig(snapshots=machines("notes"), release_early=early) as rig:
+            antibody, stop, off = rig.antibody, asyncio.Event(), []
+
+            async def one():
+                client = await rig.client()
+                while not stop.is_set():
+                    assert (await client.ask("INCR", "n"))[:1] == b":"
+
+            clients = [asyncio.create_task(one()) for _ in range(20)]
+            await asyncio.sleep(0.5)
+            began = time.monotonic()
+            for _ in range(60):
+                point = await antibody.take()
+                assert point, antibody.events[-1]
+                wanted = sum(b"INCR" in e.frame for e in antibody.entries[:point.position])
+                server = await antibody.snapshots.fork(point.snapshot)
+                got = await server.ask(say("GET", "n"))
+                await server.end()
+                off.append(int(got.split(b"\r\n")[1]) - wanted)
+            took = time.monotonic() - began
+            stop.set()
+            await asyncio.gather(*clients)
+            taken = [e for e in antibody.events if e["what"] == "point"][1:]
+            result[name] = {
+                "points": len(off), "points_whose_counter_differs_from_the_log": sum(o != 0 for o in off),
+                "counter_minus_log": off, "clients": 20,
+                "requests_per_second_meanwhile": round(len(antibody.entries) / took),
+                "points_at_which_requests_were_waiting": sum(e["waiting"] > 0 for e in taken),
+                **pauses(antibody.events)}
+    held = result["held_until_ready"]
+    assert held["points_whose_counter_differs_from_the_log"] == 0
+    assert held["points_at_which_requests_were_waiting"] >= 50, "the test has to press on the hold"
+
+
+async def on_cases(result):
+    result["corrupted_before_the_point"] = await points.corrupted_before_the_point(Rig(snapshots=machines("notes")))
+    for bad in 3, 4:
+        result[f"{bad}_damaged_points"] = await points.steps_back(Rig(snapshots=Spoiled(machines("notes"), bad)), bad)
+    result["control_a_changed_reply"] = await points.changed_reply_stops_it(Rig(snapshots=machines("notes")))
+    result["control_without_the_block"] = await points.without_the_block_it_dies_each_time(
+        Rig(snapshots=machines("notes"), blocking=False))
+
+
+async def crashes(result, kind, every_seconds):
+    async with Rig(snapshots=machines(kind), every=EVERY) as rig:
+        try:
+            said = await points.crash_rounds(rig, kind, 20, every_seconds)
+        except BaseException:
+            result["events"] = rig.antibody.events
+            raise
+        result["summary"] = {
+            "recovery_seconds": spread([r["seconds"] for r in said["rounds"]]),
+            "replayed": spread([r["replayed"] for r in said["rounds"]]),
+            "rounds_with_the_corruption_inside_the_point": sum(r["corrupted_before_the_point"] for r in said["rounds"]),
+            **pauses(rig.antibody.events)}
+        result.update(said)
+
+
+async def on_crashes_notes(result):
+    await crashes(result, "notes", 3)       # up to 3 s until the corruption, and up to 3 s more until the crash
+
+
+async def on_crashes_redis(result):
+    await crashes(result, "redis", 6)
+
+
+async def on_disk(result):
+    """What the kernel in the machine wrote to its disks, during load and points, and around a crash."""
+    async def written(snapshots, machine):
+        code, said = await snapshots.run(machine, "sh", "-c", "sync; cat /proc/diskstats")
+        assert code == 0, said
+        rows = [line.split() for line in said.splitlines()]
+        assert rows, "no disks to look at"
+        return {"writes": sum(int(r[7]) for r in rows), "sectors": sum(int(r[9]) for r in rows)}
+
+    def grown(before, after):
+        return {k: after[k] - before[k] for k in before}
+
+    for kind in "notes", "redis":
+        async with Rig(snapshots=machines(kind)) as rig:
+            snapshots, live = rig.antibody.snapshots, rig.antibody.server.machine
+            await written(snapshots, live)
+            await asyncio.sleep(6)          # what setting it up left to write
+            before, stop = await written(snapshots, live), asyncio.Event()
+
+            async def one(name):
+                client, step = await rig.client(), 0
+                while not stop.is_set():
+                    step += 1
+                    assert await client.ask("SET", f"{name}:{step}", "x" * 100) == b"+OK\r\n"
+
+            clients = [asyncio.create_task(one(n)) for n in range(20)]
+            for _ in range(3):
+                await asyncio.sleep(4)
+                point = await rig.antibody.take()
+            stop.set()
+            await asyncio.gather(*clients)
+            during = grown(before, await written(snapshots, live))
+            # A crash, looked at in the machine it happened in: recovery would throw that one away.
+            server = await snapshots.fork(point.snapshot)
+            before = await written(snapshots, server.machine)
+            try:
+                if kind == "notes":
+                    await server.ask(say("NOTE", "bad", FATAL))
+                    await server.ask(say("SUM", "bad"))
+                else:
+                    await server.ask(say("DEBUG", "SEGFAULT"))
+                raise AssertionError("it survived")
+            except Died:
+                pass
+            await asyncio.sleep(1)
+            crash = grown(before, await written(snapshots, server.machine))
+            code, _ = await snapshots.run(server.machine, "sh", "-c", "echo control > /written; sync")
+            control = grown(before, await written(snapshots, server.machine))
+            await server.end()
+            result[kind] = {"requests": len(rig.antibody.entries), "during_load_and_3_points": during,
+                            "around_a_crash": crash, "control_after_writing_one_file": control}
+    for kind in "notes", "redis":
+        assert result[kind]["control_after_writing_one_file"]["writes"] > 0, "the counter does not see writes"
+        assert result[kind]["during_load_and_3_points"]["writes"] == 0, result[kind]
+        assert result[kind]["around_a_crash"]["writes"] == 0, result[kind]
+
+
+async def load(host, port, seconds, clients=100):
+    running = await asyncio.create_subprocess_exec(
+        sys.executable, os.path.join(HERE, "load.py"), host, str(port), str(clients), str(seconds),
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    out, errors = await running.communicate()
+    if running.returncode:
+        return {"failed": errors.decode().strip().splitlines()[-1]}
+    return json.loads(out)
+
+
+async def rate(result, kind):
+    """The same clients against the same kind of machine, with and without Antibody between them."""
+    snapshots = machines(kind)
+    server = await snapshots.start()
+
+    async def relay(reader, writer):
+        """Without Antibody: a tunnel for each client, and bytes passed on as they come."""
+        far = await Machine(snapshots, server.machine).open()
+
+        async def back():
+            while data := await far.reader.read(65536):
+                writer.write(data)
+                await writer.drain()
+
+        backwards = asyncio.create_task(back())
+        with contextlib.suppress(OSError):
+            while data := await reader.read(65536):
+                far.writer.write(data)
+                await far.writer.drain()
+        backwards.cancel()
+        await asyncio.gather(backwards, return_exceptions=True)
+        await far.hang_up()
+        writer.close()
+
+    listener = await asyncio.start_server(relay, "127.0.0.1", 7050, backlog=4096)
+    result["without_through_tunnels"] = await load("127.0.0.1", 7050, 10)
+    listener.close()
+    try:
+        port = await snapshots.client.port.allocate(
+            "ports", "tcp", to=virtax.Target(machine=server.machine.id, net="eth0", port=PORT), tags=[snapshots.tag])
+        await asyncio.sleep(1)
+        result["without_through_a_published_port"] = await load(str(port.address), port.port, 10)
+        await snapshots.client.port.release(port)
+    except virtax.VirtaxError as why:
+        result["without_through_a_published_port"] = {"failed": str(why)}
+    await server.end()
+    await snapshots.close()
+    for name, every, seconds in (("with_antibody_only_the_first_point", None, 10),
+                                 (f"with_antibody_a_point_every_{EVERY}_s", EVERY, 25)):
+        async with Rig(snapshots=machines(kind), every=every) as rig:
+            result[name] = await load("127.0.0.1", rig.at, seconds)
+            if every:
+                result[name].update(pauses(rig.antibody.events))
+    assert not any(r.get("wrong") for r in result.values() if isinstance(r, dict))
+
+
+async def on_rate_notes(result):
+    await rate(result, "notes")
+
+
+async def on_rate_redis(result):
+    await rate(result, "redis")
+
+
+def main():
+    faulthandler.dump_traceback_later(500, exit=True)       # says where it hangs, if it hangs
+    what, path = sys.argv[1:]
+    run = os.environ.get("GITHUB_RUN_ID")
+    with open("/proc/cpuinfo") as file:
+        cpu = next(line for line in file if line.startswith("model name")).split(":")[1].strip()
+    result = {"what": what, "passed": False, "commit": os.environ.get("GITHUB_SHA"),
+              "run": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}" if run else None,
+              "host": {"release": os.environ.get("RELEASE"), "client": virtax.__version__, "kernel": platform.release(),
+                       "cpu": cpu, "cpus": os.cpu_count()}}
+    began = time.monotonic()
+    try:
+        asyncio.run(globals()["on_" + what.replace("-", "_")](result))
+        result["passed"] = True
+    except Exception as error:
+        traceback.print_exc()
+        result["error"] = f"{type(error).__name__}: {error}"
+    result["test_took_seconds"] = round(time.monotonic() - began, 1)
+    with open(path, "w") as file:
+        json.dump(result, file, indent=1)
+        file.write("\n")
+    print(json.dumps({k: v for k, v in result.items() if k not in ("rounds", "points", "events")}, indent=1))
+    sys.exit(not result["passed"])
+
+
+if __name__ == "__main__":
+    main()

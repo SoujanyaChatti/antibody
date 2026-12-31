@@ -3,14 +3,23 @@
 name: machines
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis"
+        default: '["first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis"]'
 permissions:
   contents: read
 env:
   RELEASE: 0.1.28
 jobs:
-  m1:
+  test:
     runs-on: ubuntu-26.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ${{ fromJSON(inputs.tests) }}
+    name: ${{ matrix.what }}
     steps:
       - uses: actions/checkout@v7
       - name: Look at the host
@@ -62,16 +71,22 @@ jobs:
           echo "::add-mask::$key"
           echo "VIRTAX_API_KEY=$key" >> "$GITHUB_ENV"
           echo "VIRTAX_API=$IP" >> "$GITHUB_ENV"
-      - name: Answer the four questions
+      - name: Test ${{ matrix.what }}
         timeout-minutes: 10
         run: |
-          gcc -static-pie -g -O0 -Wall spikes/probe.c -o /tmp/probe
-          ~/venv/bin/python spikes/m1.py /tmp/probe m1.json
+          ulimit -n 8192
+          if [ "${{ matrix.what }}" = m1 ]; then
+            gcc -static-pie -g -O0 -Wall spikes/probe.c -o /tmp/probe
+            ~/venv/bin/python spikes/m1.py /tmp/probe m1.json
+          else
+            gcc -static-pie -g -O0 -U_FORTIFY_SOURCE -Wall -Werror notes.c -o notes
+            ~/venv/bin/python test_machines.py ${{ matrix.what }} ${{ matrix.what }}.json
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: m1
-          path: m1.json
+          name: ${{ matrix.what }}
+          path: ${{ matrix.what }}.json
       - name: What went wrong
         if: failure()
         run: |
