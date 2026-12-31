@@ -13,6 +13,7 @@ import os
 import platform
 import signal
 import statistics
+import subprocess
 import sys
 import tempfile
 import time
@@ -21,6 +22,7 @@ import traceback
 import virtax
 
 import test_points as points
+import test_trace as traces
 from machines import PORT, Machine, Machines
 from snapshots import Died, Processes, Server, notes_arguments, redis_arguments
 from test_antibody import Client, Rig, say
@@ -230,6 +232,107 @@ async def on_disk(result):
             assert result[kind][when]["sectors"] == 0, result[kind]
 
 
+async def on_trace_first(result):
+    """From a live crash to the request and the line, through the program itself. It is told nothing but the crash."""
+    program = await asyncio.create_subprocess_exec(
+        sys.executable, os.path.join(HERE, "antibody.py"), "--machines", "--trace", "--server", "notes",
+        "--binary", os.path.join(HERE, "notes"), "--every", "2",
+        "--log", os.path.join(tempfile.mkdtemp(), "first.log"), stdout=asyncio.subprocess.PIPE)
+    events = result["events"] = []
+
+    async def until(what, seconds):
+        async with asyncio.timeout(seconds):
+            async for line in program.stdout:
+                events.append(json.loads(line))
+                print(line.decode().strip(), flush=True)
+                if events[-1]["what"] in what:
+                    return events[-1]
+        raise RuntimeError("antibody ended")
+
+    try:
+        await until(["point"], 200)
+        client = await Client().open(7000)
+        for n in range(40):
+            assert await client.ask("NOTE", f"k{n % 9}", f"{n} {n}") == b"+OK\r\n"
+        await until(["point"], 20)
+        assert await client.ask("NOTE", "shopping", "12 eggs, 3 loaves of bread and 1 cake") == b"+OK\r\n"
+        for n in range(40):
+            assert await client.ask("INCR", "n") == b":%d\r\n" % (n + 1)
+        await until(["point"], 20)
+        assert await client.ask("SUM", "k1") == b":74\r\n"
+        assert await client.ask("SUM", "shopping") == BLOCKED
+        assert await client.ask("INCR", "n") == b":41\r\n"
+        cause = await until(traces.ENDS, 100)
+        assert cause["what"] == "cause found" and cause["said"][0].startswith("NOTE shopping"), cause
+        assert cause["line"] == traces.PLANTED and cause["prove"]["proven"], cause
+        result["cause"] = cause
+    finally:
+        program.send_signal(signal.SIGTERM)
+        await program.stdout.read()
+        result["exit_code"] = await program.wait()
+    async with virtax.AsyncClient() as cluster:
+        result["left_behind"] = {"machines": len(await cluster.machine.list()),
+                                 "points": len(await cluster.point.list()), "disks": len(await cluster.disk.list())}
+    assert result["exit_code"] == 0 and not any(result["left_behind"].values()), result
+
+
+@contextlib.asynccontextmanager
+async def tracing_rigs(result):
+    """Makes rigs with gdb in their machines. It is installed once, and a rig that fails leaves its events behind."""
+    shop, made = Machines.notes(os.path.join(HERE, "notes"), gdb=True), []
+
+    def rig(binary="notes", **options):
+        made.append(Rig(snapshots=Machines.notes(os.path.join(HERE, binary), base=shop.base), trace=options))
+        return made[-1]
+
+    try:
+        began = time.monotonic()
+        shop.base = await shop.prepare()
+        result["installing_gdb_seconds"] = round(time.monotonic() - began, 1)
+        yield rig
+    except BaseException:
+        result["events"] = made[-1].antibody.events[-20:] if made else None
+        raise
+    finally:
+        await shop.close()
+
+
+async def on_trace_runs(result, part):
+    """Five of the 20 random runs. The seeds come from the run of the workflow, so nobody has picked them."""
+    result["runs"] = []
+    async with tracing_rigs(result) as rig:
+        for n in range(5):
+            options = {"one_by_one": 0} if n % 2 else {}        # every other one in two passes, as for a long replay
+            result["runs"].append(await traces.random_run(
+                rig(**options), f"{os.environ.get('GITHUB_RUN_ID')}-{part}-{n}", older=n < 2))
+    result["needed_an_older_point"] = sum(r["needed_an_older_point"] for r in result["runs"])
+    assert result["needed_an_older_point"] >= 2
+
+
+async def on_trace_edges(result):
+    async with tracing_rigs(result) as rig:
+        result["note_bytes"] = await traces.edges(rig())
+
+
+async def on_trace_controls(result):
+    async with tracing_rigs(result) as rig:
+        result["kill_9_during_a_request"] = await traces.killed_from_outside(rig())
+        subprocess.run(["strip", "-o", os.path.join(HERE, "notes-stripped"), os.path.join(HERE, "notes")], check=True)
+        cold = rig("notes-stripped")
+        result["the_trail_goes_cold"] = await traces.random_run(cold, "cold", True, "leaving requests out")
+        result["the_trail_goes_cold"]["why"] = [
+            e["trail_went_cold"] for e in cold.antibody.events if e["what"] == "cause found"][0]
+        result["leaving_requests_out_alone"] = await traces.random_run(
+            rig(watch=False), "alone", True, "leaving requests out")
+        result["notes_of_200_bytes"] = [await traces.runs_over_its_neighbours(rig(), seed) for seed in range(3)]
+    result["redis_debug_segfault"] = await traces.redis_segfault(Rig(snapshots=machines("redis"), trace={}))
+
+
+async def on_trace_long(result):
+    async with tracing_rigs(result) as rig:
+        result.update(await traces.long_replay(rig(), 50_000))
+
+
 async def load(host, port, seconds, clients=100):
     running = await asyncio.create_subprocess_exec(
         sys.executable, os.path.join(HERE, "load.py"), host, str(port), str(clients), str(seconds),
@@ -328,7 +431,9 @@ def main():
                        "cpu": cpu, "cpus": os.cpu_count()}}
     began = time.monotonic()
     try:
-        asyncio.run(globals()["on_" + what.replace("-", "_")](result))
+        name, _, part = what.rpartition("-")        # trace-runs-3 is part 3 of trace-runs
+        name, more = (name, [part]) if part.isdigit() else (what, [])
+        asyncio.run(globals()["on_" + name.replace("-", "_")](result, *more))
         result["passed"] = True
     except Exception as error:
         traceback.print_exc()

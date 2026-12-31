@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis, rate-processes"
+        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis, rate-processes, trace-first, trace-runs-1 to -4, trace-edges, trace-controls, trace-long"
         default: '["first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes"]'
 permissions:
   contents: read

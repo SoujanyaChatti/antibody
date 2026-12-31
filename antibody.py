@@ -15,6 +15,7 @@ import time
 
 from points import Point, thin, to_try
 from snapshots import Died, NoPoint, Processes, Stopped, notes_arguments, read_frame, redis_arguments
+from trace import Trace
 
 # One upstream connection carries every client, so commands that change the connection's state are refused.
 STATEFUL = {b"MULTI", b"EXEC", b"DISCARD", b"WATCH", b"UNWATCH", b"SELECT", b"SUBSCRIBE", b"PSUBSCRIBE", b"SSUBSCRIBE",
@@ -63,6 +64,10 @@ def same_reply(frame, before, now):
     return before == now
 
 
+def printable(frame):
+    return " ".join(w.decode("latin1") for w in words(frame))[:80]
+
+
 class Entry:
     __slots__ = ("id", "frame", "reply", "answer", "skipped")
 
@@ -71,9 +76,11 @@ class Entry:
 
 
 class Antibody:
-    def __init__(self, snapshots, log, blocking=True, every=None, release_early=False, patience=5):
+    def __init__(self, snapshots, log, blocking=True, every=None, release_early=False, patience=5,
+                 trace=None):
         """`every` is the time between points in seconds; without it only the first is taken, before any request.
-        `release_early` is a control: it lets requests on before the point is ready."""
+        `release_early` is a control: it lets requests on before the point is ready. `trace` turns on the search for
+        the cause of each crash; it is a dictionary of options for Trace."""
         self.snapshots, self.blocking, self.every = snapshots, blocking, every
         self.release_early, self.patience = release_early, patience
         self.log = open(log, "wb", buffering=0)     # unbuffered: a record is with the kernel before anything goes on
@@ -82,6 +89,7 @@ class Antibody:
         self.held, self.unanswered, self.idle, self.taking = False, 0, asyncio.Event(), asyncio.Lock()
         self.idle.set()
         self.events, self.stopped = [], None
+        self.trace, self.traces, self.traced = trace, asyncio.Queue(), []
 
     def record(self, kind, number, data):
         self.log.write(b"%s %d %d\n" % (kind, number, len(data)) + data + b"\n")
@@ -91,7 +99,7 @@ class Antibody:
         print(json.dumps(self.events[-1]), flush=True)
 
     async def run(self):
-        ticking = None
+        ticking, tracing = None, asyncio.create_task(self.trace_all())
         try:
             self.server = await self.snapshots.start()
             await self.take()
@@ -111,10 +119,11 @@ class Antibody:
                 await self.recover()
         except Stopped as why:
             self.stop(str(why))
+            await self.traces.join()        # earlier crashes are still looked into
         finally:
-            if ticking:
-                ticking.cancel()
-                await asyncio.gather(ticking, return_exceptions=True)
+            for task in filter(None, (ticking, tracing)):
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
 
     async def tick(self):
         while True:
@@ -164,7 +173,45 @@ class Antibody:
 
     async def forget(self, point):
         self.points.remove(point)
-        await self.snapshots.remove(point.snapshot)
+        point.dropped = True
+        await self.let_go(point)
+
+    async def let_go(self, point):
+        if point.dropped and not point.holders:
+            await self.snapshots.remove(point.snapshot)
+
+    def trace_later(self, trigger, upto):
+        """Queues the search for the cause. Its points stay, also when newer ones push them out, and so does the log.
+        The trigger is part of what it replays, though recovery skipped it."""
+        points = sorted((p for p in self.points if p.usable(upto)), key=lambda p: p.position)[::-1]
+        for point in points:
+            point.holders += 1
+        requests = [e for e in self.entries[:trigger.id] if not e.skipped] + [trigger]
+        self.traces.put_nowait((points, requests, trigger))
+
+    async def trace_all(self):
+        """One trace after another, beside the server that clients are using."""
+        while True:
+            points, requests, trigger = await self.traces.get()
+            trace, kept = Trace(self.snapshots, points, requests, trigger, same_reply, **self.trace), None
+            try:
+                said = await trace.find()
+                said["said"] = [printable(r.frame) for r in requests if r.id in said.get("requests", ())]
+                if said["found"]:
+                    # Recovery replayed the cause, unless that is the trigger, which it left out.
+                    said["server_still_corrupted"] = not said["trigger_is_the_cause"]
+                self.event("cause found" if said["found"] else "no cause found", **said)
+                if trace.case:
+                    self.traced.append(trace)
+                    kept = trace.case.point     # to try variations of the cause from
+            except Exception as why:        # whatever it is, clients must not notice, and the next trace must run
+                self.event("trace failed", trigger=trigger.id, why=f"{type(why).__name__}: {why}")
+            finally:
+                for point in points:
+                    if point is not kept:
+                        point.holders -= 1
+                        await self.let_go(point)
+                self.traces.task_done()
 
     async def send(self):
         """Gives requests their order: logged first, then sent, one after another on one connection."""
@@ -196,6 +243,8 @@ class Antibody:
                 reply = await read_frame(self.server.reader)
             except (asyncio.IncompleteReadError, OSError):
                 raise Died()
+            except ValueError as why:       # a broken server may say anything
+                raise Stopped(f"the server does not speak RESP any more: {why}")
             self.confirm(self.entries[done], reply)
             done += 1
 
@@ -233,6 +282,9 @@ class Antibody:
             except (asyncio.IncompleteReadError, OSError):
                 await server.end()
                 raise Died()
+            except ValueError as why:
+                await server.end()
+                raise Stopped(f"the server does not speak RESP any more: {why}")
         return server, len(kept)
 
     async def recover(self):
@@ -246,6 +298,8 @@ class Antibody:
         points, bad, triggers, starts = to_try(self.points, upto), [], [], 0
         while True:
             if not points:
+                if self.trace is not None:
+                    self.trace_later(open_ones[0], upto)
                 raise Stopped(f"the server dies again on requests it had answered, from each of the last {len(bad)} "
                               "points: this needs Trace")
             starts += 1
@@ -286,9 +340,12 @@ class Antibody:
         # point or came back with the replay, so every recovery has to say so, until Trace can tell.
         self.event("recovered", seconds=round(time.monotonic() - began, 3), confirmed=upto,
                    point=points[0].position, replayed=replayed, starts=starts, stepped_back=len(bad),
-                   triggers=[" ".join(w.decode("latin1") for w in words(e.frame))[:80] for e in triggers],
+                   triggers=[printable(e.frame) for e in triggers],
                    may_still_be_corrupted=True,
                    note="the trigger is blocked, its cause is not known: the server may still be corrupted")
+        if self.trace is not None:
+            for entry in triggers or open_ones[-1:]:
+                self.trace_later(entry, upto)
         for point in bad:       # kept until now: had recovery stopped, Trace would need them
             await self.forget(point)
 
@@ -335,13 +392,14 @@ def source(options):
     notes = options.server == "notes"
     if options.machines:
         from machines import Machines       # only here: without machines nothing has to be installed
-        return Machines.notes(options.binary or "./notes") if notes else Machines.redis()
+        return Machines.notes(options.binary or "./notes", gdb=options.trace) if notes else Machines.redis()
     return Processes(options.binary or ("./notes" if notes else "redis-server"), options.server_port,
                      notes_arguments if notes else redis_arguments)
 
 
 async def serve(options):
-    antibody = Antibody(source(options), options.log, not options.no_block, options.every)
+    antibody = Antibody(source(options), options.log, not options.no_block, options.every,
+                        trace={} if options.trace else None)
     listener = await asyncio.start_server(antibody.client, "127.0.0.1", options.port, limit=1 << 26, backlog=4096)
     running = asyncio.create_task(antibody.run())
     stop = asyncio.Event()
@@ -364,6 +422,7 @@ if __name__ == "__main__":
     parser.add_argument("--server-port", type=int, default=7001, help="where a server on this computer listens")
     parser.add_argument("--machines", action="store_true", help="run the server in virtual machines")
     parser.add_argument("--every", type=float, help="seconds between points; none but the first unless given")
+    parser.add_argument("--trace", action="store_true", help="look for the cause of each crash, in the background")
     parser.add_argument("--log", default="antibody.log")
     parser.add_argument("--no-block", action="store_true", help="the control: recover, but block nothing")
     asyncio.run(serve(parser.parse_args()))

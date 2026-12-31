@@ -11,6 +11,8 @@ class Point:
     position: int | None    # the requests before this one are in the snapshot, the others are not
     taken: float
     ready: bool = False
+    holders: int = 0        # traces that still need the snapshot
+    dropped: bool = False   # no longer among the points kept: the snapshot goes when nobody holds it
 
     def usable(self, upto):
         """Recovery replays from `position`, so without one, or before it is ready, a point is no use."""

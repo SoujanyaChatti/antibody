@@ -29,7 +29,12 @@ jobs:
         run: |
           ulimit -n 8192
           python3 test_points.py
-      - name: Trace a planted overflow from its crash to its cause
+      - name: Trace and Prove, against processes at fixed addresses
+        run: |
+          ulimit -n 8192
+          sudo sysctl -q kernel.yama.ptrace_scope=0
+          python3 test_trace.py
+      - name: The first spike, a planted overflow traced from its crash to its cause
         working-directory: spikes
         run: |
           set -o pipefail

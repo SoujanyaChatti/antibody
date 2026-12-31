@@ -4,7 +4,12 @@
 replaying them, so it costs time but behaves alike. `machines.Machines` has the same calls and takes real ones.
 """
 import asyncio
+import itertools
+import json
+import os
+import socket
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 class Died(Exception):
     """The server went away."""
@@ -16,6 +21,10 @@ class Stopped(Exception):
 
 class NoPoint(Exception):
     """A snapshot could not be taken."""
+
+
+class NoDebugger(Exception):
+    """There is no gdb beside the server, or it failed."""
 
 
 async def read_frame(reader):
@@ -46,8 +55,43 @@ def notes_arguments(port):
     return [str(port)]
 
 
+def gdb_command(watcher):
+    """Orders come on descriptor 3, so that gdb itself does not read them."""
+    return ["sh", "-c", 'exec gdb -q -nx -batch -x "$0" 3<&0 </dev/null 2>&1', watcher]
+
+
+class Debugger:
+    """watcher.py in gdb beside a server: reports come out of `next`, orders go in with `order`."""
+
+    def __init__(self, write, end):
+        self.write, self.end, self.rest, self.noise, self.reports = write, end, b"", [], asyncio.Queue()
+
+    def heard(self, data):
+        *lines, self.rest = (self.rest + data).split(b"\n")
+        for line in lines:
+            if line.startswith(b"antibody "):
+                self.reports.put_nowait(json.loads(line[9:]))
+            else:
+                self.noise.append(line.decode(errors="replace"))
+
+    def closed(self):
+        self.reports.put_nowait({"at": "error", "why": "gdb ended: " + " ".join(self.noise + [str(self.rest)])[-500:]})
+
+    async def next(self):
+        report = await self.reports.get()
+        if report["at"] == "error":
+            raise NoDebugger(report["why"])
+        return report
+
+    async def order(self, *orders):
+        await self.write(b"".join(json.dumps(o).encode() + b"\n" for o in orders))
+
+
 class Connected:
-    """A server that a request can be sent to, wherever it runs. It has a `reader` and a `writer`."""
+    """A server that a request can be sent to, wherever it runs. It has a `reader` and a `writer`, and `tries` is how
+    many connections it has seen before this one was good, with this one."""
+
+    tries = 1
 
     async def ask(self, frame):
         try:
@@ -56,17 +100,19 @@ class Connected:
             return await read_frame(self.reader)
         except (asyncio.IncompleteReadError, OSError):
             raise Died()
+        except ValueError as why:
+            raise Stopped(f"the server does not speak RESP any more: {why}")
 
 
 class Server(Connected):
     """A server as a process on this computer. It keeps nothing on disk."""
 
-    def __init__(self, binary, port, arguments=redis_arguments):
-        self.binary, self.port, self.arguments, self.process = binary, port, arguments, None
+    def __init__(self, binary, port, arguments=redis_arguments, before=()):
+        self.binary, self.port, self.arguments, self.before, self.process = binary, port, arguments, before, None
 
     async def start(self):
         self.process = await asyncio.create_subprocess_exec(
-            self.binary, *self.arguments(self.port), stdout=asyncio.subprocess.DEVNULL,
+            *self.before, self.binary, *self.arguments(self.port), stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL)
         for _ in range(500):
             try:
@@ -86,11 +132,50 @@ class Server(Connected):
 
 
 class Processes:
-    def __init__(self, binary, port, arguments=redis_arguments):
-        self.binary, self.port, self.arguments = binary, port, arguments
+    # Ports for servers beside the first, 100 for each Antibody on this computer. "Any free port" would not do: two that
+    # start at once may be offered the same, and one would get the other's requests.
+    spare = itertools.cycle(range(20000 + os.getpid() % 120 * 100, 20000 + os.getpid() % 120 * 100 + 100))
+
+    def __init__(self, binary, port, arguments=redis_arguments, before=()):
+        """`before` goes in front of the command, as `setarch -R` does to give each start the same addresses."""
+        self.binary, self.port, self.arguments, self.before, self.first = binary, port, arguments, before, None
 
     async def start(self):
-        return await Server(self.binary, self.port, self.arguments).start()
+        """On the given port, or on a free one while a server of ours is there."""
+        port, taken = self.port, self.first and not (self.first.process and self.first.process.returncode is not None)
+        while taken:
+            port = next(self.spare)
+            with socket.socket() as free:
+                if free.connect_ex(("127.0.0.1", port)):
+                    break
+        server = Server(self.binary, port, self.arguments, self.before)
+        if not taken:
+            self.first = server
+        return await server.start()
+
+    async def debug(self, server):
+        gdb = await asyncio.create_subprocess_exec(
+            *gdb_command(os.path.join(HERE, "watcher.py")), env={**os.environ, "PID": str(server.process.pid)},
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
+
+        async def write(data):
+            gdb.stdin.write(data)
+            await gdb.stdin.drain()
+
+        async def listen():
+            while data := await gdb.stdout.read(65536):
+                debugger.heard(data)
+            debugger.closed()
+
+        async def end():
+            listening.cancel()
+            if gdb.returncode is None:
+                gdb.kill()
+            await gdb.wait()
+
+        debugger = Debugger(write, end)
+        listening = asyncio.create_task(listen())
+        return debugger
 
     async def capture(self, server, history):
         """A snapshot of `server`, which has done the requests `history()` gives. It may not be usable yet: see

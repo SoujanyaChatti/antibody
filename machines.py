@@ -1,15 +1,18 @@
 """The snapshots that count: points of a running virtual machine, taken and started by the cluster's API.
 
 It has the calls of `snapshots.Processes`. The server is reached through the machine's own channel, a tunnel, so a
-machine needs no way out, and gets none: every net is made with its egress shut, also in a machine from a point.
+machine needs no way out, and gets none: every net is made with its egress shut, also in a machine from a point. The one
+exception is the workshop, a machine that never runs the server: it fetches gdb, and is gone once a point of it is ready.
 """
 import asyncio
+import os
 import uuid
 from datetime import timedelta
 
 import virtax
 
-from snapshots import Connected, Died, NoPoint, Stopped, notes_arguments, redis_arguments
+from snapshots import (HERE, Connected, Debugger, Died, NoDebugger, NoPoint, Stopped, gdb_command, notes_arguments,
+                       redis_arguments)
 
 PORT = 7000
 PING = b"*1\r\n$4\r\nPING\r\n"
@@ -93,28 +96,32 @@ class Machine(Connected):
 
 
 class Machines:
-    def __init__(self, client, image, command, files=(), memory=512 * virtax.MiB):
-        """`files` are (path in the machine, bytes); `command` starts the server on PORT."""
+    def __init__(self, client, image, command, files=(), memory=512 * virtax.MiB, packages=(), base=None):
+        """`files` are (path in the machine, bytes); `command` starts the server on PORT. `packages` are installed
+        first, or are in `base`, a point that `prepare` of another one has made."""
         self.client, self.image, self.command, self.files, self.memory = client, image, command, files, memory
+        self.packages, self.base = packages, base
         self.tag, self.network, self.tasks = f"antibody-{uuid.uuid4().hex[:8]}", None, set()
 
     @classmethod
-    def notes(cls, binary):
+    def notes(cls, binary, gdb=False, base=None):
         """`binary` is notes, built with -static-pie: the image has nothing it could be linked to."""
-        with open(binary, "rb") as file:
-            data = file.read()
-        return cls(virtax.AsyncClient(), "docker.io/library/debian:13", ["/notes", *notes_arguments(PORT)],
-                   [("/notes", data)])
+        files = []
+        for at, path in ("/notes", binary), ("/watcher.py", os.path.join(HERE, "watcher.py")):
+            with open(path, "rb") as file:
+                files.append((at, file.read()))
+        return cls(virtax.AsyncClient(), "docker.io/library/debian:13", ["/notes", *notes_arguments(PORT)], files,
+                   packages=("gdb",) if gdb else (), base=base)
 
     @classmethod
     def redis(cls):
         return cls(virtax.AsyncClient(), "docker.io/library/redis:8.0",
                    ["redis-server", *redis_arguments(PORT, "0.0.0.0"), "--protected-mode", "no"])
 
-    async def run(self, machine, *command):
+    async def run(self, machine, *command, seconds=30):
         """A command in the machine: its exit code and what it wrote."""
         out, code = b"", None
-        async with await self.client.inside.exec(machine, command, timeout=timedelta(seconds=30)) as running:
+        async with await self.client.inside.exec(machine, command, timeout=timedelta(seconds=seconds)) as running:
             await running.end()
             async for said in running:
                 if isinstance(said, (virtax.Output, virtax.Errors)):
@@ -123,8 +130,8 @@ class Machines:
                     code = said.code
         return code, out.decode(errors="replace")
 
-    async def machine(self, made_from, **more):
-        net = virtax.NetDevice(name="eth0", network=self.network.id, egress=False)
+    async def machine(self, made_from, egress=False, **more):
+        net = virtax.NetDevice(name="eth0", network=self.network.id, egress=egress)
         arrival = await self.client.machine.create(made_from, name=self.tag, tags=[self.tag], devices=[net],
                                                    wait=True, **more)
         if not isinstance(arrival, virtax.Arrived):
@@ -133,8 +140,9 @@ class Machines:
 
     async def connect(self, machine, tries):
         """Died when the server in the machine does not answer: a tunnel may open where nothing listens."""
-        for _ in range(tries):
+        for turn in range(tries):
             server = Machine(self, machine)
+            server.tries = turn + 1
             try:
                 await server.open()
             except virtax.VirtaxError:
@@ -151,12 +159,36 @@ class Machines:
         self.later(self.gone(machine))
         raise Died()
 
+    async def bare(self, **more):
+        """A machine of the image that only sleeps. `args` and not `command`, which would keep the image's own
+        arguments behind it."""
+        image = await self.client.image.oci(self.image, tags=[self.tag])
+        return await self.machine(image, args=["sleep", "infinity"], memory=self.memory, cpus=1, **more)
+
+    async def join_network(self):
+        self.network = self.network or await self.client.network.create(name=self.tag, tags=[self.tag])
+
+    async def prepare(self):
+        """A point of a machine with the packages in it."""
+        await self.join_network()
+        workshop = await self.bare(egress=True)
+        code, said = await self.run(
+            workshop, "sh", "-c", "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && "
+            'apt-get install -y -qq --no-install-recommends "$@" && apt-get clean && sync', "sh", *self.packages,
+            seconds=200)
+        if code:
+            raise Stopped(f"{self.packages} could not be installed: {said[-500:]}")
+        point = await self.client.machine.capture(workshop, name=self.tag, tags=[self.tag])
+        await self.ready(point)
+        self.later(self.gone(workshop))
+        return point
+
     async def start(self):
         try:
-            self.network = await self.client.network.create(name=self.tag, tags=[self.tag])
-            image = await self.client.image.oci(self.image, tags=[self.tag])
-            # `args` and not `command`, which would keep the image's own arguments behind it.
-            machine = await self.machine(image, args=["sleep", "infinity"], memory=self.memory, cpus=1)
+            await self.join_network()
+            if self.packages and not self.base:
+                self.base = await self.prepare()
+            machine = await (self.machine(await self.client.image.point(self.base)) if self.base else self.bare())
             for path, data in self.files:
                 await self.client.fs.write(machine, path, data, mode=0o755)
             # No core file and no log file: a server here writes nothing to its disk.
@@ -165,7 +197,7 @@ class Machines:
             if code:
                 raise Stopped(f"the server does not start: {said}")
             return await self.connect(machine, 100)
-        except virtax.VirtaxError as why:
+        except (virtax.VirtaxError, NoPoint) as why:
             raise Stopped(f"no first machine: {why}")
         except Died:
             raise Stopped("the server does not answer in its first machine")
@@ -190,6 +222,39 @@ class Machines:
         except virtax.VirtaxError as why:
             raise Stopped(f"no machine from the point: {why}")      # the cluster's trouble, not the server's
         return await self.connect(machine, 5)
+
+    async def debug(self, server):
+        if not self.base:
+            raise NoDebugger("there is no gdb in this machine")
+        try:
+            gdb = await self.client.inside.exec(server.machine, gdb_command("/watcher.py"),
+                                                env={"PROGRAM": self.command[0]}, timeout=timedelta(minutes=10))
+        except virtax.VirtaxError as why:
+            raise NoDebugger(str(why))
+
+        async def write(data):
+            try:
+                await gdb.send(virtax.Chunk(bytes=data))
+            except virtax.VirtaxError as why:
+                raise NoDebugger(str(why))
+
+        async def listen():
+            try:
+                async for said in gdb:
+                    if isinstance(said, (virtax.Output, virtax.Errors)):
+                        debugger.heard(said.bytes)
+            except virtax.VirtaxError as why:
+                debugger.noise.append(str(why))
+            debugger.closed()
+
+        async def end():
+            listening.cancel()
+            await asyncio.gather(listening, return_exceptions=True)
+            await gdb.aclose()
+
+        debugger = Debugger(write, end)
+        listening = asyncio.create_task(listen())
+        return debugger
 
     async def remove(self, snapshot):
         self.later(self.client.point.remove(snapshot))

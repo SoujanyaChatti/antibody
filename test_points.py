@@ -375,18 +375,24 @@ async def test_points_get_sparser_with_age():
     return f"100 points taken 10 s apart, {len(points)} kept, aged {', '.join(map(str, ages))} s"
 
 
-async def main():
-    Rig.port = 7400         # so that it can run beside test_antibody.py
-    subprocess.run([os.environ.get("CC", "cc"), "-g", "-O0", "-U_FORTIFY_SOURCE", "-Wall", "-Werror",
-                    os.path.join(HERE, "notes.c"), "-o", NOTES], check=True)
-    only, failed = sys.argv[1:], 0
-    for name, test in list(globals().items()):
-        if name.startswith("test_") and (not only or name in only):
+async def run_all(tests, only):
+    """Runs each test_... in `tests`, or only the named ones, and returns how many failed."""
+    failed = 0
+    for name, test in list(tests.items()):
+        if name.startswith("test_") and callable(test) and (not only or name in only):
             try:
                 print(f"PASS  {name[5:].replace('_', ' ')}: {await asyncio.wait_for(test(), 120)}", flush=True)
             except Exception as error:
                 failed += 1
                 print(f"FAIL  {name[5:].replace('_', ' ')}: {type(error).__name__}: {error}", flush=True)
+    return failed
+
+
+async def main():
+    Rig.port = 7400         # so that it can run beside test_antibody.py
+    subprocess.run([os.environ.get("CC", "cc"), "-g", "-O0", "-U_FORTIFY_SOURCE", "-Wall", "-Werror",
+                    os.path.join(HERE, "notes.c"), "-o", NOTES], check=True)
+    failed = await run_all(globals(), sys.argv[1:])
     os.unlink(NOTES)
     sys.exit(bool(failed))
 
