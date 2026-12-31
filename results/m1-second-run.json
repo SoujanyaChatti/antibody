@@ -1,0 +1,240 @@
+{
+  "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/52891860489",
+  "commit": "8fc33c834b0bd54aa108d50aa38c6105cdc1caa7",
+  "host": {
+    "client": "0.1.28",
+    "cluster_build": "c4473dc9b62ba4b2",
+    "release": "0.1.28",
+    "kernel": "7.0.0-1024-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpus": 4
+  },
+  "guest": {
+    "image": "docker.io/library/debian:13",
+    "memory_mib": 512,
+    "kernel": "6.18.66",
+    "gdb": "GNU gdb (Debian 16.3-1) 16.3"
+  },
+  "1_runs_captured_started_twice": {
+    "answer": true,
+    "forks_accept_a_new_connection_while_the_old_one_is_open": true,
+    "sockets_of_the_server_in_each_fork_before_and_after": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "source_reaches_outside": true,
+    "forks_reach_outside": [
+      false,
+      false
+    ]
+  },
+  "2_same_memory": {
+    "answer": true,
+    "source": {
+      "pid": 660,
+      "address": "0x55556a4e64b0",
+      "bytes": "46e9b192a27f2565548c47365896204d30a1e08c63d037e8d470719c14066fa5d41f16e6d76731bbb569619d8f79276bf99a116f299c996604f5ba573d9db901"
+    },
+    "forks": [
+      {
+        "pid": 660,
+        "address": "0x55556a4e64b0",
+        "bytes": "46e9b192a27f2565548c47365896204d30a1e08c63d037e8d470719c14066fa5d41f16e6d76731bbb569619d8f79276bf99a116f299c996604f5ba573d9db901"
+      },
+      {
+        "pid": 660,
+        "address": "0x55556a4e64b0",
+        "bytes": "46e9b192a27f2565548c47365896204d30a1e08c63d037e8d470719c14066fa5d41f16e6d76731bbb569619d8f79276bf99a116f299c996604f5ba573d9db901"
+      }
+    ],
+    "read_through_proc_mem": [
+      "46e9b192a27f2565548c47365896204d30a1e08c63d037e8d470719c14066fa5d41f16e6d76731bbb569619d8f79276bf99a116f299c996604f5ba573d9db901",
+      "46e9b192a27f2565548c47365896204d30a1e08c63d037e8d470719c14066fa5d41f16e6d76731bbb569619d8f79276bf99a116f299c996604f5ba573d9db901"
+    ],
+    "same_requests_allocate_the_same_addresses": true,
+    "allocated": [
+      [
+        "0x55556a4e6a30",
+        "0x55556a4e6a50",
+        "0x55556a4e6ac0",
+        "0x7fd10cbd7010",
+        "0x55556a4e7e50"
+      ],
+      [
+        "0x55556a4e6a30",
+        "0x55556a4e6a50",
+        "0x55556a4e6ac0",
+        "0x7fd10cbd7010",
+        "0x55556a4e7e50"
+      ]
+    ],
+    "control_second_start_has_the_same_address": false,
+    "control_second_start_has_the_same_bytes": false
+  },
+  "3_hardware_watchpoint": {
+    "answer": true,
+    "saw": {
+      "hardware": true,
+      "hits": 1,
+      "function": "write_cell",
+      "line": 13,
+      "value": 42
+    },
+    "gdb_said": null,
+    "probe_answers_after_gdb_left": [
+      "ok",
+      "ok"
+    ]
+  },
+  "4_cost": {
+    "capture_call_seconds": {
+      "median": 0.002,
+      "min": 0.002,
+      "max": 0.004,
+      "all": [
+        0.003,
+        0.002,
+        0.002,
+        0.002,
+        0.004,
+        0.003,
+        0.002,
+        0.002,
+        0.003,
+        0.002
+      ]
+    },
+    "capture_until_ready_seconds": {
+      "median": 0.057,
+      "min": 0.051,
+      "max": 0.079,
+      "all": [
+        0.079,
+        0.069,
+        0.051,
+        0.059,
+        0.056,
+        0.057,
+        0.055,
+        0.057,
+        0.051,
+        0.051
+      ]
+    },
+    "start_from_point_seconds": {
+      "median": 0.173,
+      "min": 0.163,
+      "max": 0.178,
+      "all": [
+        0.177,
+        0.178,
+        0.167,
+        0.167,
+        0.163,
+        0.175,
+        0.175,
+        0.163,
+        0.175,
+        0.171
+      ]
+    },
+    "start_until_the_server_answers_seconds": {
+      "median": 0.193,
+      "min": 0.178,
+      "max": 0.199,
+      "all": [
+        0.195,
+        0.199,
+        0.199,
+        0.181,
+        0.181,
+        0.192,
+        0.199,
+        0.178,
+        0.194,
+        0.193
+      ]
+    },
+    "longest_silence_during_a_capture_seconds": {
+      "median": 0.036,
+      "min": 0.029,
+      "max": 0.038,
+      "all": [
+        0.038,
+        0.029,
+        0.035,
+        0.037,
+        0.037,
+        0.032,
+        0.037,
+        0.03,
+        0.037,
+        0.034
+      ]
+    },
+    "control_longest_silence_without_a_capture_seconds": 0.002,
+    "pool_mib_per_capture_of_a_nearly_idle_machine": {
+      "median": 128.0,
+      "min": 128.0,
+      "max": 192.0,
+      "all": [
+        192.0,
+        128.0,
+        128.0,
+        128.0,
+        128.0,
+        128.0,
+        128.0,
+        128.0,
+        128.0,
+        128.0
+      ]
+    },
+    "host_disk_mib_per_capture_of_a_nearly_idle_machine": {
+      "median": 13.867,
+      "min": 3.422,
+      "max": 14.098,
+      "all": [
+        3.422,
+        13.875,
+        14.035,
+        14.098,
+        13.859,
+        14.066,
+        13.98,
+        13.727,
+        13.805,
+        13.789
+      ]
+    },
+    "pool_mib_per_capture_after_writing_64_mib": {
+      "median": 192.0,
+      "min": 192.0,
+      "max": 256.0,
+      "all": [
+        256.0,
+        192.0,
+        192.0
+      ]
+    },
+    "pool_mib_grown_by_all_captures": 2048.0,
+    "pool_mib_given_back_5_10_15_20_seconds_after_removing_all_points": [
+      1664.0,
+      1664.0,
+      1664.0,
+      1664.0
+    ]
+  },
+  "seconds": 70.1,
+  "left_behind": {
+    "machines": 0,
+    "points": 0,
+    "disks": 0
+  }
+}

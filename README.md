@@ -42,6 +42,17 @@ python3 test_antibody.py                 # ten checks, about 40 s; run `ulimit -
 
 With `--no-block` it recovers but blocks nothing: the control.
 
+## Measured on virtual machines
+
+[`spikes/m1.py`](spikes/m1.py) checks what the next stages rest on, with a small test server in a machine of 512 MiB.
+From [`results/m1.json`](results/m1.json), which links to its run; two more runs beside it agree.
+
+- Two machines started from one snapshot hold the same bytes at the same heap address, and give the same requests the
+  same addresses. A second start of the program, the control, has other bytes at another address.
+- A hardware watchpoint fires in such a machine and names the function and line that wrote.
+- A snapshot is ready after 0.06 s, and a server started from one answers after 0.20 s (medians of ten). The longest
+  the running server was silent around a snapshot was 0.04 s (median), against 0.003 s without one.
+
 ## Limits
 
 - The test crash is Redis's own `DEBUG SEGFAULT` command. It kills the process for real, but it is not a bug, and it
@@ -50,4 +61,4 @@ With `--no-block` it recovers but blocks nothing: the control.
 - Refused for now: transactions, blocking reads, pub/sub, `SELECT`, scripts, relative expiry times and random writes.
 - The log is written without `fsync`, so it survives a crash of Redis but not a power cut. Antibody itself can't
   restart from its log yet.
-- One machine, one Redis, all clients over one connection. Nothing here has been measured on virtual machines.
+- One machine, one Redis, all clients over one connection. Recovery itself has not run on virtual machines yet.
