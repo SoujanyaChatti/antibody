@@ -261,7 +261,13 @@ class Trace:
 
             if not await still(before):
                 raise Cold(f"no crash from the point at {point.position}")
-            return point, await smallest(before, still)
+            found = await smallest(before, still)
+            if len(found) > 1:
+                # Some may only have put the memory in a certain order, which among all the requests others do as well.
+                # The one without which all the others together do no harm is the cause; if that is not one, it is all.
+                needed = [r for r in found if not await still([b for b in before if b is not r])]
+                found = needed if len(needed) == 1 else found
+            return point, found
         raise Cold("the damage is inside every point")
 
     async def writes(self, case, request):

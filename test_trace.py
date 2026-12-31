@@ -237,9 +237,9 @@ async def long_replay(rig, requests, clients=20):
         running = [asyncio.create_task(one(n)) for n in range(clients)]
         while len(rig.antibody.entries) < requests + 1500:
             await asyncio.sleep(0.01)
-        before, began = served, clock()
+        before, began, slowest = served, clock(), 0.0
         await asyncio.sleep(3)
-        without = (served - before) / (clock() - began)
+        without, slowest_without = (served - before) / (clock() - began), slowest
         assert await client.ask("SUM", "bad") == BLOCKED
         served_from, began, slowest = served, clock(), 0.0
         said = await traced(rig)
@@ -252,6 +252,7 @@ async def long_replay(rig, requests, clients=20):
         assert rig.count("died") == 1 and said["after_the_point"] >= requests, said
         return {"requests_after_the_point": said["after_the_point"], "requests_per_second_before": round(without),
                 "requests_per_second_during_the_trace": round(meanwhile),
+                "slowest_answer_in_3_seconds_before": round(slowest_without, 3),
                 "slowest_answer_during_the_trace_seconds": round(slowest, 3), "answers_wrong": 0, "cause": said}
 
 
