@@ -182,9 +182,10 @@ async def edges(rig):
                          "right_answer": f":{(size + 1) // 2}"}
         assert [out[s]["corrupts"] for s in out] == [False, True, True, True], out
         assert out[24]["writes"] and out[24]["trigger_reply"] == out[24]["right_answer"], out
-        for size in 25, 26:
-            assert not out[size]["trigger_crashes"] and out[size]["trigger_reply"] != out[size]["right_answer"], out
-        assert out[27]["trigger_crashes"], out
+        # Where the few replaced bytes make the pointer lead depends on where the memory starts in this machine. So a
+        # crash is not certain, and neither is its absence; what is certain is that the answer is not the right one.
+        for size in 25, 26, 27:
+            assert out[size]["trigger_crashes"] or out[size]["trigger_reply"] != out[size]["right_answer"], out
         return out
 
 
