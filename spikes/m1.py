@@ -117,6 +117,10 @@ def peek(client, machine, seen):
                         f"skip=$(({seen['address']})) | od -An -v -tx1").split())
 
 
+def sockets(client, machine, pid):
+    return int(must(client, machine, "sh", "-c", f"ls -l /proc/{pid}/fd | grep -c socket:"))
+
+
 def goes_out(client, machine):
     return run(client, machine, "timeout", "5", "bash", "-c", "exec 3<>/dev/tcp/1.1.1.1/443")[0] == 0
 
@@ -164,7 +168,8 @@ def measure(client, probe, result, save):
     for port in 7000, 7001:
         must(client, source, "sh", "-c", f"PORT={port} setsid /probe </dev/null >/probe.{port}.log 2>&1 &")
     line = reach(client, source)
-    result["guest"] = {"image": IMAGE, "memory_mib": MEMORY // MIB, "kernel": must(client, source, "uname", "-r").strip(),
+    result["guest"] = {"image": IMAGE, "memory_mib": MEMORY // MIB,
+                       "kernel": must(client, source, "uname", "-r").strip(),
                        "gdb": must(client, source, "gdb", "--version").splitlines()[0]}
     before = look(line)
     second = look(reach(client, source, 7001))      # the control: another start of the same program
@@ -174,10 +179,13 @@ def measure(client, probe, result, save):
     if point.failed:
         raise RuntimeError(f"the capture failed: {point.failed}")
     forks = [start(client, client.image.point(point), f"m1-fork-{n}", network, False) for n in "ab"]
+    held = [sockets(client, fork, before["pid"]) for fork in forks]     # the listener, and what the point had open
     lines = [reach(client, fork) for fork in forks]
+    then = [sockets(client, fork, before["pid"]) for fork in forks]
     result["1_runs_captured_started_twice"] = {
         "answer": all(client.machine.get(m).phase == "running" for m in (source, *forks)) and line.ask("P") == "pong",
-        "forks_accept_a_new_connection_while_the_old_one_is_open": True,
+        "forks_accept_a_new_connection_while_the_old_one_is_open": all(1 < h < t for h, t in zip(held, then)),
+        "sockets_of_the_server_in_each_fork_before_and_after": [held, then],
         "source_reaches_outside": goes_out(client, source),
         "forks_reach_outside": [goes_out(client, fork) for fork in forks]}
     save()
@@ -198,7 +206,8 @@ def measure(client, probe, result, save):
     # 3. One write elsewhere, which must pass unseen, then one to the watched address.
     saw = None
     command = ["gdb", "-q", "-batch", "-p", str(seen[0]["pid"]), "-x", "/watch.py"]
-    with client.inside.exec(forks[0], command, env={"ADDRESS": seen[0]["address"]}, timeout=timedelta(seconds=40)) as gdb:
+    with client.inside.exec(forks[0], command, env={"ADDRESS": seen[0]["address"]},
+                            timeout=timedelta(seconds=40)) as gdb:
         gdb.end()
         out, sent = b"", False
         for said in gdb:
