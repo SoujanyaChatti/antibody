@@ -127,7 +127,8 @@ they passed again.
   meanwhile and got no wrong answer, but at 7,034 requests per second instead of 13,320, and the slowest answer took
   1.25 s instead of 0.004 s.
 - **"Does this request write to the address?"** No for a note of 24 bytes; yes for 25, 26 and 27. In that run 25 and 26 gave
-  a wrong sum and 27 crashed. In an earlier run 26 crashed too: it depends on where the machine's memory starts.
+  a wrong sum and 27 crashed. In [an earlier run](results/m3/trace-edges-earlier-run.json) 26 crashed
+  too: it depends on where the machine's memory starts.
 - **Controls:** `kill -9` during a request ends in "no cause found". For `DEBUG SEGFAULT` the request itself is named. With
   the symbols stripped from `notes`, the trace says that the trail went cold and finds the request by leaving others out.
 - **A note of 200 bytes** also damages its neighbours in memory. Of three such crashes one was traced to its request. The

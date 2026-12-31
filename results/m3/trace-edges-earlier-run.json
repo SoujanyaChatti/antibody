@@ -1,0 +1,119 @@
+{
+ "what": "trace-edges",
+ "passed": false,
+ "commit": "8267917e07fb844260f28e437e2aadf650a1a374",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53025840885",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1021-aws",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 12.5,
+ "events": [
+  {
+   "what": "point",
+   "position": 0,
+   "held": 0.0601,
+   "until_quiet": 0.0,
+   "waiting": 1
+  },
+  {
+   "what": "died",
+   "confirmed": 23,
+   "unanswered": 1
+  },
+  {
+   "what": "recovered",
+   "seconds": 0.25,
+   "confirmed": 23,
+   "point": 0,
+   "replayed": 23,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SUM bad"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "cause found",
+   "found": true,
+   "trigger": 23,
+   "method": "watchpoint",
+   "requests": [
+    21
+   ],
+   "trigger_is_the_cause": false,
+   "point": 0,
+   "after_the_point": 24,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     0,
+     16,
+     9,
+     10,
+     3
+    ],
+    "proven": true
+   },
+   "function": "take_note",
+   "file": "notes.c",
+   "line": 81,
+   "loaded_by": "mov    0x20(%rax),%rax",
+   "seconds": 3.5,
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "does it crash again",
+     "point": 0,
+     "requests": 24,
+     "batches": 24,
+     "crashed": true,
+     "seconds": 0.156
+    },
+    {
+     "what": "find the instruction",
+     "point": 0,
+     "requests": 23,
+     "batches": 23,
+     "seconds": 0.017
+    },
+    {
+     "what": "find the address",
+     "point": 0,
+     "requests": 23,
+     "batches": 23,
+     "seconds": 0.036
+    },
+    {
+     "what": "watch the address",
+     "point": 0,
+     "requests": 23,
+     "batches": 23,
+     "seconds": 0.036,
+     "address": "0x555583f40cf0",
+     "writes": 2
+    }
+   ],
+   "said": [
+    "NOTE bad 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 "
+   ],
+   "server_still_corrupted": true
+  }
+ ],
+ "error": "AssertionError: {24: {'corrupts': False, 'writes': [{'function': 'take_note', 'file': 'notes.c', 'line': 79}], 'address': '0x555583f40cf0', 'trigger_crashes': False, 'trigger_reply': ':12', 'right_answer': ':12'}, 25: {'corrupts': True, 'writes': [{'function': 'take_note', 'file': 'notes.c', 'line': 79}, {'function': 'take_note', 'file': 'notes.c', 'line': 81}], 'address': '0x555583f40cf0', 'trigger_crashes': False, 'trigger_reply': ':3530822107858468864', 'right_answer': ':13'}, 26: {'corrupts': True, 'writes': [{'function': 'take_note', 'file': 'notes.c', 'line': 79}, {'function': 'take_note', 'file': 'notes.c', 'line': 81}], 'address': '0x555583f40cf0', 'trigger_crashes': True, 'trigger_reply': None, 'right_answer': ':13'}, 27: {'corrupts': True, 'writes': [{'function': 'take_note', 'file': 'notes.c', 'line': 79}, {'function': 'take_note', 'file': 'notes.c', 'line': 81}], 'address': '0x555583f40cf0', 'trigger_crashes': True, 'trigger_reply': None, 'right_answer': ':14'}}",
+ "test_took_seconds": 21.4
+}
