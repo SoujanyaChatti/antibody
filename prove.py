@@ -3,20 +3,20 @@ other request instead changes nothing."""
 import asyncio
 import random
 
-from replay import crashes
+from replay import batches, crashes
 
 TIMES, AT_ONCE = 5, 3       # forks each, and forks running at one time beside the server that clients use
 
 
-async def prove(snapshots, point, requests, suspects, trigger):
-    """`requests` are those after the point, the trigger last."""
+async def prove(snapshots, point, requests, suspects, trigger, plan=batches):
+    """`requests` are those after the point, the trigger last. `plan` puts them into batches."""
     innocent = [r for r in requests if r not in suspects and r is not trigger]
     left_out = random.sample(innocent, min(TIMES, len(innocent)))
     gate = asyncio.Semaphore(AT_ONCE)
 
     async def without(out):
         async with gate:
-            return await crashes(snapshots, point, [r for r in requests if r not in out])
+            return await crashes(snapshots, point, plan([r for r in requests if r not in out]))
 
     results = await asyncio.gather(*[without([]) for _ in range(TIMES)], *[without(suspects) for _ in range(TIMES)],
                                    *[without([r]) for r in left_out])

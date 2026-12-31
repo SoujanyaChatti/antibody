@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Checks Trace and Prove, with `notes` and Redis as processes on this computer. Run: python3 test_trace.py
+"""Checks Trace and Prove, with `notes` and Redis as processes here. Run: python3 test_trace.py
 
-The tracer is never told which request is the bad one. The tests know, and compare. On x86-64 Linux with gdb the cause is
-found by its write; elsewhere only by leaving requests out. `test_machines.py` runs the same checks on virtual machines.
+The tracer is never told which request is the bad one. The tests know, and compare. On x86-64 Linux with gdb the cause
+is found by its write; elsewhere only by leaving requests out. `test_machines.py` runs the same checks on machines.
 """
 import asyncio
 import os
@@ -188,8 +188,9 @@ async def kill(rig, server, name):
     if hasattr(server, "process"):
         os.kill(server.process.pid, getattr(signal, "SIG" + name))
         return
-    code, out = await rig.antibody.snapshots.run(server.machine, "sh", "-c", "for each in /proc/[0-9]*; do "
-                                                 f'[ "$(readlink $each/exe)" = /notes ] && kill -{name} ${{each#/proc/}}; done; true')
+    code, out = await rig.antibody.snapshots.run(
+        server.machine, "sh", "-c", 'for each in /proc/[0-9]*; do [ "$(readlink $each/exe)" = /notes ] && '
+        f"kill -{name} ${{each#/proc/}}; done; true")
     assert code == 0, out
 
 

@@ -68,11 +68,16 @@ class Trace:
         without triggers of earlier crashes. `watch=False` goes straight to leaving requests out."""
         self.snapshots, self.points, self.requests, self.trigger = snapshots, points, requests, trigger
         self.same_reply, self.watch, self.one_by_one = same_reply, watch, one_by_one
-        self.replays, self.case, self.load = [], None, None
+        self.replays, self.case, self.load, self.single = [], None, None, [trigger]
+
+    def plan(self, requests):
+        """The batches for a replay. Whether damage kills can depend on how much a server reads at once, so all the
+        forks of one trace are given their requests in the same way."""
+        return batches(requests, requests if len(requests) <= self.one_by_one else self.single)
 
     async def dies(self, what, point, requests):
         began = time.monotonic()
-        died = await crashes(self.snapshots, point, requests)
+        died = await crashes(self.snapshots, point, self.plan(requests))
         self.replays.append({"what": what, "point": point.position, "requests": len(requests), "crashed": died,
                              "seconds": round(time.monotonic() - began, 3)})
         return died
@@ -82,7 +87,7 @@ class Trace:
 
     async def find(self):
         """What to report. `found` is true only for a proven cause."""
-        began, why_not = time.monotonic(), None
+        began = time.monotonic()
         said = {"found": False, "trigger": self.trigger.id}
         try:
             clean = self.points[-1]
@@ -95,6 +100,7 @@ class Trace:
             if not trigger:
                 said["why"] = "the same requests do not crash the server again"
                 return said
+            self.single = [trigger]
             if trigger is not self.trigger:         # an earlier one, that did no harm the first time
                 self.requests = self.requests[:self.requests.index(trigger) + 1]
                 self.trigger, said["trigger"] = trigger, trigger.id
@@ -108,7 +114,7 @@ class Trace:
                         self.case = Case(point, self.after(point), request, self.trigger, site, self.load, turn)
                     return self.report(said, [request], "watchpoint", point, proof, **site, loaded_by=loaded_by)
                 except (Cold, NoDebugger) as why:
-                    why_not = said["trail_went_cold"] = str(why)
+                    said["trail_went_cold"] = str(why)
             point, requests = await self.leave_out()
             proof = await self.proof(point, requests)
             return self.report(said, requests, "leaving requests out", point, proof)
@@ -119,27 +125,34 @@ class Trace:
             said.update(seconds=round(time.monotonic() - began, 2), replays=self.replays)
 
     async def where(self, point):
-        """The request that a fork dies of, or None. In batches first, then one by one in the batch that kills."""
-        requests, single = self.after(point), [self.trigger]
-        while True:
-            began, plan = time.monotonic(), batches(requests, single)
+        """The request that a fork dies of, or None. A short replay goes one by one, as from a client that waits, and
+        if nothing comes of that, in batches. A long one goes in batches, then one by one in the batch that kills."""
+        requests = self.after(point)
+        for _ in range(6):
+            began, plan, died_in = time.monotonic(), self.plan(requests), None
             async with Fork(self.snapshots, point) as fork:
                 try:
                     for batch in plan:
                         await fork.give(batch)
-                    batch = None
                 except Died:
-                    pass
+                    died_in = batch
                 except ValueError as why:
                     raise Cold(f"the server does not speak RESP any more: {why}")
             self.replays.append({"what": "does it crash again", "point": point.position, "requests": len(requests),
-                                 "crashed": bool(batch), "seconds": round(time.monotonic() - began, 3)})
-            if not batch or len(batch) == 1:
-                return batch and batch[0]
-            single = [*batch, self.trigger]
+                                 "batches": len(plan), "crashed": bool(died_in),
+                                 "seconds": round(time.monotonic() - began, 3)})
+            if died_in and len(died_in) == 1:
+                return died_in[0]
+            if died_in:
+                self.single = [*died_in, self.trigger]
+            elif 2 < len(requests) <= self.one_by_one:
+                self.one_by_one = 0
+            else:
+                break
+        return None
 
     async def proof(self, point, suspects):
-        return await prove(self.snapshots, point, self.after(point), suspects, self.trigger)
+        return await prove(self.snapshots, point, self.after(point), suspects, self.trigger, self.plan)
 
     def report(self, said, requests, method, point, proof, **more):
         said.update(found=proof["proven"], method=method, requests=[r.id for r in requests],
@@ -153,14 +166,14 @@ class Trace:
         """The last request that wrote where the bad pointer was read, and its place in the source."""
         for point in self.points:
             requests = self.after(point)
-            single = requests if len(requests) <= self.one_by_one else [self.trigger]
+            self.single = [self.trigger]
             for _ in range(4):      # batches, then one by one inside one of them; more only if the last write moves
-                plan = batches(requests, single)
+                plan = self.plan(requests)
                 address, turn, crash = await self.address(point, plan)
                 hit = await self.last_write(point, plan, address, crash)
                 if not hit or len(hit[0]) == 1:
                     break
-                single = [*hit[0], self.trigger]
+                self.single = [*hit[0], self.trigger]
             else:
                 raise Cold("the last write is in another batch each time")
             if hit:

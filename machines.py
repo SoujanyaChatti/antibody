@@ -1,8 +1,9 @@
 """The snapshots that count: points of a running virtual machine, taken and started by the cluster's API.
 
 It has the calls of `snapshots.Processes`. The server is reached through the machine's own channel, a tunnel, so a
-machine needs no way out, and gets none: every net is made with its egress shut, also in a machine from a point. The one
-exception is the workshop, a machine that never runs the server: it fetches gdb, and is gone once a point of it is ready.
+machine needs no way out, and gets none: every net is made with its egress shut, also in a machine from a point. The
+one exception is the workshop, a machine that never runs the server: it fetches gdb, and is gone once a point of it is
+ready.
 """
 import asyncio
 import os

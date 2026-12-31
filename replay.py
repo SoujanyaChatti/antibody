@@ -96,11 +96,11 @@ class Fork:
         return [s[what] for s in self.seen if s["during"] is batch and what in s]
 
 
-async def crashes(snapshots, point, requests):
+async def crashes(snapshots, point, plan):
     """Does a fork of the point die of these requests? One that answers nonsense has not died."""
     async with Fork(snapshots, point) as fork:
         try:
-            for batch in batches(requests):
+            for batch in plan:
                 await fork.give(batch)
         except Died:
             return True
