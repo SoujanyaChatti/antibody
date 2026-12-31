@@ -1,0 +1,66 @@
+{
+ "what": "rate-notes",
+ "passed": true,
+ "commit": "d587ccc2a42b7d5a7508d74ffe52b4643b0c911a",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/52977123327",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "without_a_tunnel_for_each_client": {
+  "clients": 100,
+  "seconds": 10.02,
+  "requests": 69036,
+  "wrong": 0,
+  "requests_per_second": 6893,
+  "median_ms": 14.66,
+  "p99_ms": 21.65,
+  "slowest_ms": 60.3
+ },
+ "without_from_another_machine": {
+  "clients": 100,
+  "seconds": 10.01,
+  "requests": 86746,
+  "wrong": 0,
+  "requests_per_second": 8667,
+  "median_ms": 11.63,
+  "p99_ms": 12.45,
+  "slowest_ms": 17.9
+ },
+ "with_antibody_only_the_first_point": {
+  "clients": 100,
+  "seconds": 10.01,
+  "requests": 135758,
+  "wrong": 0,
+  "requests_per_second": 13564,
+  "median_ms": 6.98,
+  "p99_ms": 12.12,
+  "slowest_ms": 35.1
+ },
+ "with_antibody_a_point_every_10_s": {
+  "clients": 100,
+  "seconds": 25.01,
+  "requests": 350846,
+  "wrong": 0,
+  "requests_per_second": 14030,
+  "median_ms": 6.89,
+  "p99_ms": 9.95,
+  "slowest_ms": 167.6,
+  "pause_per_capture_seconds": {
+   "count": 2,
+   "median": 0.0465,
+   "min": 0.0463,
+   "max": 0.0467
+  },
+  "before_it_until_no_request_was_open_seconds": {
+   "count": 2,
+   "median": 0.0019,
+   "min": 0.0016,
+   "max": 0.0021
+  }
+ },
+ "test_took_seconds": 88.8
+}
