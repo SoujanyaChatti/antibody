@@ -7,6 +7,7 @@ import asyncio
 import json
 import sys
 import time
+import uuid
 
 from snapshots import read_frame
 
@@ -17,7 +18,7 @@ def say(*said):
 
 
 async def main(host, port, clients, seconds):
-    took, wrong = [], 0
+    took, wrong, run = [], 0, uuid.uuid4().hex[:8]        # keys of its own: a server may be asked twice
     connections = await asyncio.wait_for(
         asyncio.gather(*[asyncio.open_connection(host, port) for _ in range(clients)]), 10)
     began = time.monotonic()
@@ -27,8 +28,8 @@ async def main(host, port, clients, seconds):
         step = 0
         while time.monotonic() < began + seconds:
             step += 1
-            for said, right in ((say("INCR", f"n:{name}"), b":%d\r\n" % step),
-                                (say("SET", f"v:{name}", step), b"+OK\r\n")):
+            for said, right in ((say("INCR", f"n:{run}:{name}"), b":%d\r\n" % step),
+                                (say("SET", f"v:{run}:{name}", step), b"+OK\r\n")):
                 sent = time.monotonic()
                 writer.write(said)
                 wrong += await asyncio.wait_for(read_frame(reader), 30) != right

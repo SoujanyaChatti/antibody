@@ -128,7 +128,7 @@ async def steps_back(rig, bad):
 
 async def crash_rounds(rig, kind, crashes, every_seconds, clients=100):
     """Clients write without a pause while the server is crashed again and again. Everything confirmed is checked."""
-    clock, confirmed, slowest, crashed = time.monotonic, {}, 0.0, asyncio.Event()
+    clock, confirmed, slowest, dropped, crashed = time.monotonic, {}, 0.0, [], asyncio.Event()
 
     async def one(name):
         nonlocal slowest
@@ -138,7 +138,11 @@ async def crash_rounds(rig, kind, crashes, every_seconds, clients=100):
             for said, right in ((("INCR", f"n:{name}"), b":%d\r\n" % step),
                                 (("SET", f"v:{name}:{step}", f"{name}-{step}"), b"+OK\r\n")):
                 began = clock()
-                got = await client.ask(*said)
+                try:
+                    got = await client.ask(*said)
+                except (asyncio.IncompleteReadError, OSError) as why:
+                    dropped.append(f"client {name}: {why}")
+                    return
                 slowest = max(slowest, clock() - began)
                 assert got == right, (said, got)
             confirmed[name] = step
@@ -178,6 +182,7 @@ async def crash_rounds(rig, kind, crashes, every_seconds, clients=100):
     for _, right in wanted:
         wrong += await anext(answers) != right
     assert not wrong, f"{wrong} of {len(wanted)} values are wrong"
+    assert not dropped, dropped
     assert len(confirmed) == clients and rig.count("died") == rig.count("recovered") == crashes
     assert len({t for r in rounds for t in r["triggers"]}) == crashes, "each crash has a trigger of its own"
     entries = rig.antibody.entries
@@ -186,7 +191,7 @@ async def crash_rounds(rig, kind, crashes, every_seconds, clients=100):
         assert after - crashes <= each["replayed"] <= after, each       # less the triggers that were left out
     return {"clients": clients, "crashes": crashes, "seconds": round(took, 1),
             "confirmed_writes_checked": sum(confirmed.values()) * 2 + (crashes if kind == "notes" else 0),
-            "values_read_back": len(wanted), "wrong": wrong, "dropped_connections": 0,
+            "values_read_back": len(wanted), "wrong": wrong, "dropped_connections": len(dropped),
             "slowest_answer_seconds": round(slowest, 3), "requests_in_the_log": len(entries), "rounds": rounds,
             "points": [e for e in rig.antibody.events if e["what"] == "point"],
             "no_point": rig.count("no point"), "stepped_back": rig.count("stepped back")}

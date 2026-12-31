@@ -129,14 +129,14 @@ class Antibody:
         through then may still get into it, without being before its position in the log.
         """
         async with self.taking:
-            began, self.held, point = time.monotonic(), True, None
+            began, self.held, point, released = time.monotonic(), True, None, None
             try:
                 await self.idle.wait()
                 quiet, position = time.monotonic(), len(self.entries)
                 async with asyncio.timeout(self.patience):
                     point = Point(await self.snapshots.capture(self.server, self.history), position, quiet)
                     if self.release_early:
-                        self.release()
+                        released = self.release()
                     await self.snapshots.ready(point.snapshot)
             except (NoPoint, TimeoutError) as why:
                 self.event("no point", why=str(why) or "it took too long", held=round(time.monotonic() - began, 4))
@@ -145,10 +145,10 @@ class Antibody:
                 return None
             finally:
                 waited = len(self.waiting)
-                self.release()
+                released = released or self.release()
             point.ready = True
             self.points.append(point)
-            self.event("point", position=position, held=round(time.monotonic() - began, 4),
+            self.event("point", position=position, held=round(released - began, 4),
                        until_quiet=round(quiet - began, 4), waiting=waited)
             for old in thin(self.points, time.monotonic()):
                 await self.forget(old)
@@ -160,6 +160,7 @@ class Antibody:
     def release(self):
         self.held = False
         self.work.set()
+        return time.monotonic()
 
     async def forget(self, point):
         self.points.remove(point)

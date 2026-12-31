@@ -22,7 +22,7 @@ import virtax
 
 import test_points as points
 from machines import PORT, Machine, Machines
-from snapshots import Died
+from snapshots import Died, Processes, Server, notes_arguments, redis_arguments
 from test_antibody import Client, Rig, say
 from test_points import BLOCKED, FATAL, Spoiled, bulk
 
@@ -41,10 +41,11 @@ def spread(values):
 
 
 def pauses(events):
-    """How long each point held requests up, and how much of that went by until the open ones were answered."""
+    """How long each point held requests up. A point that is due while the server is being recovered waits for that
+    first, which is no cost of the point, so the wait for open requests stands on its own."""
     later = [e for e in events if e["what"] == "point"][1:]     # the first is taken before any client is there
-    return {"pause_per_capture_seconds": spread([e["held"] for e in later]),
-            "of_that_until_no_request_was_open_seconds": spread([e["until_quiet"] for e in later])}
+    return {"pause_per_capture_seconds": spread([e["held"] - e["until_quiet"] for e in later]),
+            "before_it_until_no_request_was_open_seconds": spread([e["until_quiet"] for e in later])}
 
 
 async def on_first(result):
@@ -140,11 +141,16 @@ async def on_cases(result):
 
 async def crashes(result, kind, every_seconds):
     async with Rig(snapshots=machines(kind), every=EVERY) as rig:
+        async def pool():
+            return sum(v.used for v in (await rig.antibody.snapshots.client.cluster.pool()).volumes) // virtax.MiB
+
+        before = await pool()
         try:
             said = await points.crash_rounds(rig, kind, 20, every_seconds)
         except BaseException:
             result["events"] = rig.antibody.events
             raise
+        result["pool_mib_used_before_and_after"] = [before, await pool()]
         result["summary"] = {
             "recovery_seconds": spread([r["seconds"] for r in said["rounds"]]),
             "replayed": spread([r["replayed"] for r in said["rounds"]]),
@@ -178,6 +184,10 @@ async def on_disk(result):
             snapshots, live = rig.antibody.snapshots, rig.antibody.server.machine
             await written(snapshots, live)
             await asyncio.sleep(6)          # what setting it up left to write
+            before = await written(snapshots, live)
+            await asyncio.sleep(2)
+            # The control for the look itself: its `sync` makes the disk flush, which counts as a write of 0 sectors.
+            quiet = grown(before, await written(snapshots, live))
             before, stop = await written(snapshots, live), asyncio.Event()
 
             async def one(name):
@@ -210,12 +220,14 @@ async def on_disk(result):
             code, _ = await snapshots.run(server.machine, "sh", "-c", "echo control > /written; sync")
             control = grown(before, await written(snapshots, server.machine))
             await server.end()
-            result[kind] = {"requests": len(rig.antibody.entries), "during_load_and_3_points": during,
+            result[kind] = {"requests": len(rig.antibody.entries), "control_nothing_between_two_looks": quiet,
+                            "during_load_and_3_points": during,
                             "around_a_crash": crash, "control_after_writing_one_file": control}
     for kind in "notes", "redis":
         assert result[kind]["control_after_writing_one_file"]["writes"] > 0, "the counter does not see writes"
-        assert result[kind]["during_load_and_3_points"]["writes"] == 0, result[kind]
-        assert result[kind]["around_a_crash"]["writes"] == 0, result[kind]
+        for when in "during_load_and_3_points", "around_a_crash":
+            assert result[kind][when] == result[kind]["control_nothing_between_two_looks"], result[kind]
+            assert result[kind][when]["sectors"] == 0, result[kind]
 
 
 async def load(host, port, seconds, clients=100):
@@ -226,6 +238,34 @@ async def load(host, port, seconds, clients=100):
     if running.returncode:
         return {"failed": errors.decode().strip().splitlines()[-1]}
     return json.loads(out)
+
+
+async def load_from_a_machine(snapshots, server, seconds, clients=100):
+    """The clients in a second machine on the same network: plain TCP, with no tunnel and no proxy on the way."""
+    client = snapshots.client
+    address = next(d.address for d in server.shape.devices if isinstance(d, virtax.NetDevice))
+    image = await client.image.oci("docker.io/library/python:3.13-slim", tags=[snapshots.tag])
+    machine = await snapshots.machine(image, args=["sleep", "infinity"], memory=1024 * virtax.MiB, cpus=2)
+    for name in "load.py", "snapshots.py":
+        with open(os.path.join(HERE, name), "rb") as file:
+            await client.fs.write(machine, f"/load/{name}", file.read())
+    code, said = await snapshots.run(machine, "python3", "/load/load.py", str(address), str(PORT), str(clients),
+                                     str(seconds))
+    await snapshots.gone(machine)
+    return json.loads(said) if code == 0 else {"failed": said.strip()[-300:]}
+
+
+async def on_rate_processes(result):
+    """What the proxy alone costs: servers and clients as processes on one computer, no machines and no tunnels."""
+    Rig.port = 7600
+    for kind, binary, arguments in (("notes", os.path.join(HERE, "notes"), notes_arguments),
+                                    ("redis", "redis-server", redis_arguments)):
+        server = await Server(binary, 7500, arguments).start()
+        result[f"{kind}_without"] = await load("127.0.0.1", 7500, 8)
+        await server.end()
+        async with Rig(snapshots=Processes(binary, Rig.port + 3, arguments)) as rig:
+            result[f"{kind}_with"] = await load("127.0.0.1", rig.at, 8)
+    assert all(not r["wrong"] for r in result.values() if isinstance(r, dict) and "requests" in r)
 
 
 async def rate(result, kind):
@@ -253,16 +293,9 @@ async def rate(result, kind):
         writer.close()
 
     listener = await asyncio.start_server(relay, "127.0.0.1", 7050, backlog=4096)
-    result["without_through_tunnels"] = await load("127.0.0.1", 7050, 10)
+    result["without_a_tunnel_for_each_client"] = await load("127.0.0.1", 7050, 10)
     listener.close()
-    try:
-        port = await snapshots.client.port.allocate(
-            "ports", "tcp", to=virtax.Target(machine=server.machine.id, net="eth0", port=PORT), tags=[snapshots.tag])
-        await asyncio.sleep(1)
-        result["without_through_a_published_port"] = await load(str(port.address), port.port, 10)
-        await snapshots.client.port.release(port)
-    except virtax.VirtaxError as why:
-        result["without_through_a_published_port"] = {"failed": str(why)}
+    result["without_from_another_machine"] = await load_from_a_machine(snapshots, server.machine, 10)
     await server.end()
     await snapshots.close()
     for name, every, seconds in (("with_antibody_only_the_first_point", None, 10),
@@ -271,7 +304,8 @@ async def rate(result, kind):
             result[name] = await load("127.0.0.1", rig.at, seconds)
             if every:
                 result[name].update(pauses(rig.antibody.events))
-    assert not any(r.get("wrong") for r in result.values() if isinstance(r, dict))
+    measured = [r for name, r in result.items() if name.startswith("with")]
+    assert len(measured) == 4 and all("failed" not in r and not r["wrong"] for r in measured)
 
 
 async def on_rate_notes(result):

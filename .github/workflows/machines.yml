@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis"
-        default: '["first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis"]'
+        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis, rate-processes"
+        default: '["first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes"]'
 permissions:
   contents: read
 env:
@@ -30,7 +30,7 @@ jobs:
       - name: Let the installer reach this host over SSH
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq openssh-server jq gcc python3-venv
+          sudo apt-get install -y -qq openssh-server jq gcc python3-venv redis-server
           sudo systemctl start ssh
           chmod go-w "$HOME"
           install -d -m 700 ~/.ssh
