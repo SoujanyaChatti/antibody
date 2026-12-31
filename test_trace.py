@@ -26,7 +26,7 @@ from trace import Request
 GDB = platform.system() == "Linux" and platform.machine() == "x86_64" and shutil.which("gdb")
 with open(os.path.join(HERE, "notes.c")) as source:
     PLANTED = next(n for n, line in enumerate(source, 1) if "the planted bug: text.size" in line)
-ENDS = "cause found", "no cause found", "trace failed"
+ENDS = "cause found", "cause narrowed down", "no cause found", "trace failed"
 
 
 def processes(binary=None, arguments=notes_arguments):
@@ -122,7 +122,9 @@ async def random_run(rig, seed, older, method="watchpoint"):
 
 
 async def runs_over_its_neighbours(rig, seed):
-    """A note of 200 bytes also breaks what lies behind it, so any later request may be the one that crashes."""
+    """A note of 200 bytes also breaks what lies behind it, so any later request may be the one that crashes. Requests
+    that only decided what lies there are then needed for the crash too. Leaving requests out cannot tell those from
+    the guilty one, so it may answer with a set, which has to hold the guilty one and must not pass for one cause."""
     rng = random.Random(seed)
     keys = [f"k{n}" for n in range(12)]
     async with rig:
@@ -138,7 +140,8 @@ async def runs_over_its_neighbours(rig, seed):
         assert rig.count("died"), "it never crashed"
         said = {**await traced(rig), "recovery_stopped": rig.antibody.stopped}
         known = [e.id for e in rig.antibody.entries if e.frame == say("NOTE", "k3", "z" * 200)]
-        assert said["what"] == "cause found" and said["requests"] == known and said["prove"]["proven"], (known, said)
+        assert said["what"] == ("cause found" if len(said["requests"]) == 1 else "cause narrowed down"), said
+        assert set(known) <= set(said["requests"]) and said["prove"]["proven"], (known, said)
         return said
 
 
@@ -296,7 +299,7 @@ async def test_runs_over_its_neighbours():
     if not GDB:
         return "not tested here: what lies behind a note is another thing in each start"
     said = [await runs_over_its_neighbours(Rig(snapshots=processes(), trace={}), seed) for seed in range(3)]
-    return "3 of 3 named, by " + ", ".join(s["method"] for s in said)
+    return "the guilty one is among " + ", ".join(f"{len(s['requests'])} ({s['method']})" for s in said)
 
 
 async def test_edges():

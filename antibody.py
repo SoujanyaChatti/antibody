@@ -200,7 +200,10 @@ class Antibody:
                 if said["found"]:
                     # Recovery replayed the cause, unless that is the trigger, which it left out.
                     said["server_still_corrupted"] = not said["trigger_is_the_cause"]
-                self.event("cause found" if said["found"] else "no cause found", **said)
+                # Several that only crash together: the guilty one is among them, and which it is stays open.
+                name = "no cause found" if not said["found"] else \
+                    "cause found" if len(said["requests"]) == 1 else "cause narrowed down"
+                self.event(name, **said)
                 if trace.case:
                     self.traced.append(trace)
                     kept = trace.case.point     # to try variations of the cause from
