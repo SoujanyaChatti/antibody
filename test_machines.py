@@ -324,7 +324,7 @@ async def on_trace_controls(result):
             e["trail_went_cold"] for e in cold.antibody.events if e["what"] == "cause found"][0]
         result["leaving_requests_out_alone"] = await traces.random_run(
             rig(watch=False), "alone", True, "leaving requests out")
-        result["notes_of_200_bytes"] = [await traces.runs_over_its_neighbours(rig(), seed) for seed in range(3)]
+        result["notes_of_200_bytes"], result["of_which_never_crashed"] = await traces.three_that_crash(rig)
     result["redis_debug_segfault"] = await traces.redis_segfault(Rig(snapshots=machines("redis"), trace={}))
 
 

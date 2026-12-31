@@ -137,7 +137,8 @@ async def runs_over_its_neighbours(rig, seed):
             if rig.count("died"):
                 break
             await client.ask(*traffic(rng, keys))
-        assert rig.count("died"), "it never crashed"
+        if not rig.count("died"):
+            return None         # it ran over memory that nobody uses: no crash, so nothing to trace
         said = {**await traced(rig), "recovery_stopped": rig.antibody.stopped}
         known = [e.id for e in rig.antibody.entries if e.frame == say("NOTE", "k3", "z" * 200)]
         if said["found"]:
@@ -148,6 +149,18 @@ async def runs_over_its_neighbours(rig, seed):
         assert said.get("unproven_suspect", {"request": known[0]})["request"] == known[0], (known, said)
         assert said["found"] or "unproven_suspect" in said or set(known) <= set(said.get("requests", ())), (known, said)
         return said
+
+
+async def three_that_crash(make_rig):
+    """The first three seeds with a crash, and how many overflows before them did nothing."""
+    out, harmless = [], 0
+    for seed in range(12):
+        said = await runs_over_its_neighbours(make_rig(), seed)
+        harmless += said is None
+        out += [{"seed": seed, **said}] if said else []
+        if len(out) == 3:
+            return out, harmless
+    raise AssertionError(f"only {len(out)} of 12 crashed")
 
 
 async def edges(rig):
@@ -303,9 +316,9 @@ async def test_the_trail_goes_cold():
 async def test_runs_over_its_neighbours():
     if not GDB:
         return "not tested here: what lies behind a note is another thing in each start"
-    said = [await runs_over_its_neighbours(Rig(snapshots=processes(), trace={}), seed) for seed in range(3)]
+    said, harmless = await three_that_crash(lambda: Rig(snapshots=processes(), trace={}))
     return "no innocent request named alone: " + "; ".join(
-        f"{s['what']}, {len(s.get('requests', ()))} by {s.get('method')}" for s in said)
+        f"{s['what']}, {len(s.get('requests', ()))} by {s.get('method')}" for s in said) + f"; {harmless} never crashed"
 
 
 async def test_edges():
