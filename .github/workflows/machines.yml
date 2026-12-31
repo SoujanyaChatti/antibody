@@ -1,5 +1,5 @@
 # The steps that make a runner into a one-server cluster follow the vendor's one-server guide, and learnt from
-# AryanMashalkar/vx-karpenter, .github/workflows/install.yml: freeing the disk, SSH to itself, and the FORWARD rules.
+# AryanMashalkar/vx-karpenter, .github/workflows/install.yml: SSH to itself, and the FORWARD rules.
 name: machines
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ env:
 jobs:
   m1:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - name: Look at the host
@@ -20,16 +20,10 @@ jobs:
           uname -r; nproc; free -h; df -h /
           ls -l /dev/kvm
           grep -m1 'model name' /proc/cpuinfo
-      - name: Free disk space
-        # A worker holds back its machines' disk writes while less than 20 GiB is free.
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache \
-            /usr/share/swift
-          df -h /
       - name: Let the installer reach this host over SSH
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq openssh-server jq python3-venv
+          sudo apt-get install -y -qq openssh-server jq gcc python3-venv
           sudo systemctl start ssh
           chmod go-w "$HOME"
           install -d -m 700 ~/.ssh
@@ -57,8 +51,8 @@ jobs:
           install -m 755 "$bin" virtax-install
           ./virtax-install init --example single-node
           sed -i "s/ubuntu@192\.0\.2\.10/$USER@$IP/; s/192\.0\.2\.10/$IP/g; s/^outside = .*/outside = \"$CARD\"/
-                  s/\"64GiB\"/\"30GiB\"/" cluster.toml
-          grep -q '^\[release\]' cluster.toml || printf '\n[release]\nversion = "%s"\n' "$RELEASE" >> cluster.toml
+                  s/\"64GiB\"/\"30GiB\"/; s/^version = \"latest\"/version = \"$RELEASE\"/" cluster.toml
+          grep -Fx "version = \"$RELEASE\"" cluster.toml
           grep -vE '^\s*(#|$)' cluster.toml
           ./virtax-install up cluster.toml --dry-run
           ./virtax-install up cluster.toml
@@ -70,21 +64,19 @@ jobs:
           echo "::add-mask::$key"
           echo "VIRTAX_API_KEY=$key" >> "$GITHUB_ENV"
           echo "VIRTAX_API=$IP" >> "$GITHUB_ENV"
-      - name: Ask the cluster how it is
+      - name: Answer the four questions
+        timeout-minutes: 10
         run: |
-          ~/venv/bin/python - <<'PY'
-          import virtax
-          with virtax.Client() as client:
-              print("client", virtax.__version__, "cluster", client.cluster.version())
-              for node in client.cluster.nodes():
-                  print(node)
-              print(client.cluster.pool())
-          PY
-          df -h /; free -h
+          gcc -static-pie -g -O0 -Wall spikes/probe.c -o /tmp/probe
+          ~/venv/bin/python spikes/m1.py /tmp/probe m1.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: m1
+          path: m1.json
       - name: What went wrong
         if: failure()
         run: |
-          sudo journalctl --no-pager -n 150 -u 'virtax-*' || true
-          sudo dkms status || true
-          sudo dmesg | tail -40 || true
+          sudo journalctl --no-pager -p warning -n 80 -u 'virtax-*' || true
+          sudo dmesg | tail -15 || true
           free -h; df -h /
