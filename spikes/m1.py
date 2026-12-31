@@ -93,7 +93,7 @@ def describe(client):
     for machine in client.machine.list():
         print("machine", machine.name, "phase", machine.phase, "wanted", machine.wanted, "on", machine.on,
               "waiting", machine.waiting, "ended", machine.ended, "called off", machine.called_off)
-        for _ in range(12):
+        for _ in range(2):
             try:
                 print("  exec:", run(client, machine, "uname", "-a", seconds=5))
                 break
@@ -156,7 +156,7 @@ def longest_gap(beats, since, until):
 def measure(client, probe, result, save):
     network = client.network.create(name="m1")
     source = start(client, client.image.oci(IMAGE), "m1-source", network, True, memory=MEMORY, cpus=1,
-                   command=["sleep", "infinity"])
+                   args=["sleep", "infinity"])     # `command` would keep the image's own argument after it
     must(client, source, "sh", "-c", "apt-get update -qq && apt-get install -y -qq --no-install-recommends gdb",
          env={"DEBIAN_FRONTEND": "noninteractive"}, seconds=200)
     client.fs.write(source, "/probe", open(probe, "rb").read(), mode=0o755)
