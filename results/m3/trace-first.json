@@ -1,0 +1,259 @@
+{
+ "what": "trace-first",
+ "passed": true,
+ "commit": "c6e2b110d7811870d2a6d2771e85328f3b7fd2cd",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53033997666",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 4
+ },
+ "events": [
+  {
+   "what": "point",
+   "at": 1798749343.688,
+   "position": 0,
+   "held": 0.3993,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "point",
+   "at": 1798749345.984,
+   "position": 40,
+   "held": 0.2933,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "point",
+   "at": 1798749348.097,
+   "position": 81,
+   "held": 0.1105,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "died",
+   "at": 1798749348.115,
+   "confirmed": 82,
+   "unanswered": 1
+  },
+  {
+   "what": "recovered",
+   "at": 1798749348.39,
+   "seconds": 0.275,
+   "confirmed": 82,
+   "point": 81,
+   "replayed": 1,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SUM shopping"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "point",
+   "at": 1798749350.392,
+   "position": 84,
+   "held": 0.294,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "cause found",
+   "at": 1798749355.479,
+   "found": true,
+   "trigger": 82,
+   "method": "watchpoint",
+   "requests": [
+    40
+   ],
+   "trigger_is_the_cause": false,
+   "point": 40,
+   "after_the_point": 43,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     60,
+     80,
+     43,
+     68,
+     78
+    ],
+    "proven": true
+   },
+   "function": "take_note",
+   "file": "notes.c",
+   "line": 81,
+   "loaded_by": "mov    0x20(%rax),%rax",
+   "seconds": 7.09,
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "does it crash again",
+     "point": 81,
+     "requests": 2,
+     "batches": 2,
+     "crashed": true,
+     "seconds": 0.124
+    },
+    {
+     "what": "find the instruction",
+     "point": 81,
+     "requests": 1,
+     "batches": 1,
+     "seconds": 0.001
+    },
+    {
+     "what": "find the address",
+     "point": 81,
+     "requests": 1,
+     "batches": 1,
+     "seconds": 0.001
+    },
+    {
+     "what": "watch the address",
+     "point": 81,
+     "requests": 1,
+     "batches": 1,
+     "seconds": 0.009,
+     "address": "0x55556bb74e00",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 40,
+     "requests": 42,
+     "batches": 42,
+     "seconds": 0.03
+    },
+    {
+     "what": "watch the address",
+     "point": 40,
+     "requests": 42,
+     "batches": 42,
+     "seconds": 0.046,
+     "address": "0x55556bb84e30",
+     "writes": 2
+    }
+   ],
+   "said": [
+    "NOTE shopping 12 eggs, 3 loaves of bread and 1 cake"
+   ],
+   "server_still_corrupted": true
+  }
+ ],
+ "cause": {
+  "what": "cause found",
+  "at": 1798749355.479,
+  "found": true,
+  "trigger": 82,
+  "method": "watchpoint",
+  "requests": [
+   40
+  ],
+  "trigger_is_the_cause": false,
+  "point": 40,
+  "after_the_point": 43,
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    60,
+    80,
+    43,
+    68,
+    78
+   ],
+   "proven": true
+  },
+  "function": "take_note",
+  "file": "notes.c",
+  "line": 81,
+  "loaded_by": "mov    0x20(%rax),%rax",
+  "seconds": 7.09,
+  "replays": [
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.139
+   },
+   {
+    "what": "does it crash again",
+    "point": 81,
+    "requests": 2,
+    "batches": 2,
+    "crashed": true,
+    "seconds": 0.124
+   },
+   {
+    "what": "find the instruction",
+    "point": 81,
+    "requests": 1,
+    "batches": 1,
+    "seconds": 0.001
+   },
+   {
+    "what": "find the address",
+    "point": 81,
+    "requests": 1,
+    "batches": 1,
+    "seconds": 0.001
+   },
+   {
+    "what": "watch the address",
+    "point": 81,
+    "requests": 1,
+    "batches": 1,
+    "seconds": 0.009,
+    "address": "0x55556bb74e00",
+    "writes": 0
+   },
+   {
+    "what": "find the address",
+    "point": 40,
+    "requests": 42,
+    "batches": 42,
+    "seconds": 0.03
+   },
+   {
+    "what": "watch the address",
+    "point": 40,
+    "requests": 42,
+    "batches": 42,
+    "seconds": 0.046,
+    "address": "0x55556bb84e30",
+    "writes": 2
+   }
+  ],
+  "said": [
+   "NOTE shopping 12 eggs, 3 loaves of bread and 1 cake"
+  ],
+  "server_still_corrupted": true
+ },
+ "exit_code": 0,
+ "left_behind": {
+  "machines": 0,
+  "points": 0,
+  "disks": 0
+ },
+ "test_took_seconds": 30.2
+}

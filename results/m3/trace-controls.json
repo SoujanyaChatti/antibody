@@ -1,0 +1,2780 @@
+{
+ "what": "trace-controls",
+ "passed": true,
+ "commit": "c6e2b110d7811870d2a6d2771e85328f3b7fd2cd",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53033997666",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1021-aws",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 12.4,
+ "kill_9_during_a_request": {
+  "what": "no cause found",
+  "found": false,
+  "trigger": 31,
+  "why": "the same requests do not crash the server again",
+  "seconds": 0.39,
+  "replays": [
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.126
+   },
+   {
+    "what": "does it crash again",
+    "point": 0,
+    "requests": 32,
+    "batches": 32,
+    "crashed": false,
+    "seconds": 0.144
+   },
+   {
+    "what": "does it crash again",
+    "point": 0,
+    "requests": 32,
+    "batches": 2,
+    "crashed": false,
+    "seconds": 0.122
+   }
+  ],
+  "said": []
+ },
+ "the_trail_goes_cold": {
+  "seed": "cold",
+  "bad_request": 123,
+  "trigger": 194,
+  "note_bytes": 35,
+  "notes_of_24_bytes": 22,
+  "notes_that_overwrite": 63,
+  "latest_point": 159,
+  "point_used": 0,
+  "needed_an_older_point": true,
+  "method": "leaving requests out",
+  "line": null,
+  "seconds": 5.35,
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    73,
+    160,
+    32,
+    66,
+    112
+   ],
+   "proven": true
+  },
+  "replays": [
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.134
+   },
+   {
+    "what": "does it crash again",
+    "point": 159,
+    "requests": 36,
+    "batches": 36,
+    "crashed": true,
+    "seconds": 0.17
+   },
+   {
+    "what": "find the instruction",
+    "point": 159,
+    "requests": 35,
+    "batches": 35,
+    "seconds": 0.023
+   },
+   {
+    "what": "the trigger alone",
+    "point": 159,
+    "requests": 1,
+    "crashed": true,
+    "seconds": 0.132
+   },
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.124
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 195,
+    "crashed": true,
+    "seconds": 0.256
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 98,
+    "crashed": false,
+    "seconds": 0.199
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 98,
+    "crashed": true,
+    "seconds": 0.211
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 50,
+    "crashed": true,
+    "seconds": 0.17
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 26,
+    "crashed": false,
+    "seconds": 0.145
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 25,
+    "crashed": true,
+    "seconds": 0.162
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 13,
+    "crashed": true,
+    "seconds": 0.126
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 7,
+    "crashed": true,
+    "seconds": 0.13
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 4,
+    "crashed": true,
+    "seconds": 0.128
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 3,
+    "crashed": true,
+    "seconds": 0.12
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 2,
+    "crashed": false,
+    "seconds": 0.147
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 2,
+    "crashed": true,
+    "seconds": 0.132
+   }
+  ],
+  "why": "the crash is in code without symbols"
+ },
+ "leaving_requests_out_alone": {
+  "seed": "alone",
+  "bad_request": 172,
+  "trigger": 191,
+  "note_bytes": 37,
+  "notes_of_24_bytes": 27,
+  "notes_that_overwrite": 73,
+  "latest_point": 184,
+  "point_used": 0,
+  "needed_an_older_point": true,
+  "method": "leaving requests out",
+  "line": null,
+  "seconds": 5.07,
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    180,
+    134,
+    61,
+    165,
+    32
+   ],
+   "proven": true
+  },
+  "replays": [
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.142
+   },
+   {
+    "what": "does it crash again",
+    "point": 184,
+    "requests": 8,
+    "batches": 8,
+    "crashed": true,
+    "seconds": 0.145
+   },
+   {
+    "what": "the trigger alone",
+    "point": 184,
+    "requests": 1,
+    "crashed": true,
+    "seconds": 0.121
+   },
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.097
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 192,
+    "crashed": true,
+    "seconds": 0.259
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 97,
+    "crashed": false,
+    "seconds": 0.198
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 96,
+    "crashed": true,
+    "seconds": 0.203
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 49,
+    "crashed": false,
+    "seconds": 0.177
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 48,
+    "crashed": true,
+    "seconds": 0.165
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 25,
+    "crashed": false,
+    "seconds": 0.144
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 24,
+    "crashed": true,
+    "seconds": 0.166
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 13,
+    "crashed": true,
+    "seconds": 0.151
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 7,
+    "crashed": true,
+    "seconds": 0.138
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 4,
+    "crashed": false,
+    "seconds": 0.157
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 4,
+    "crashed": true,
+    "seconds": 0.124
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 3,
+    "crashed": true,
+    "seconds": 0.158
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 2,
+    "crashed": false,
+    "seconds": 0.118
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 2,
+    "crashed": true,
+    "seconds": 0.132
+   }
+  ]
+ },
+ "notes_of_200_bytes": [
+  {
+   "seed": 0,
+   "what": "cause found",
+   "found": true,
+   "trigger": 66,
+   "method": "watchpoint",
+   "requests": [
+    61
+   ],
+   "trigger_is_the_cause": false,
+   "point": 0,
+   "after_the_point": 67,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     41,
+     40,
+     10,
+     3,
+     64
+    ],
+    "proven": true
+   },
+   "function": "take_note",
+   "file": "notes.c",
+   "line": 81,
+   "loaded_by": "mov    0x20(%rax),%rax",
+   "seconds": 3.93,
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.129
+    },
+    {
+     "what": "does it crash again",
+     "point": 0,
+     "requests": 67,
+     "batches": 67,
+     "crashed": true,
+     "seconds": 0.192
+    },
+    {
+     "what": "find the instruction",
+     "point": 0,
+     "requests": 66,
+     "batches": 66,
+     "seconds": 0.045
+    },
+    {
+     "what": "find the address",
+     "point": 0,
+     "requests": 66,
+     "batches": 66,
+     "seconds": 0.046
+    },
+    {
+     "what": "watch the address",
+     "point": 0,
+     "requests": 66,
+     "batches": 66,
+     "seconds": 0.072,
+     "address": "0x55557a746f80",
+     "writes": 4
+    }
+   ],
+   "said": [
+    "NOTE k3 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+   ],
+   "server_still_corrupted": true,
+   "recovery_stopped": null
+  },
+  {
+   "seed": 1,
+   "what": "cause narrowed down",
+   "found": true,
+   "trigger": 86,
+   "trail_went_cold": "the crash is in code without symbols",
+   "method": "leaving requests out",
+   "requests": [
+    5,
+    6,
+    13,
+    60,
+    61
+   ],
+   "trigger_is_the_cause": false,
+   "point": 0,
+   "after_the_point": 87,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     63,
+     58,
+     69,
+     75,
+     11
+    ],
+    "proven": true
+   },
+   "seconds": 26.91,
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "does it crash again",
+     "point": 0,
+     "requests": 87,
+     "batches": 87,
+     "crashed": true,
+     "seconds": 0.196
+    },
+    {
+     "what": "find the instruction",
+     "point": 0,
+     "requests": 86,
+     "batches": 86,
+     "seconds": 0.072
+    },
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.121
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 87,
+     "crashed": true,
+     "seconds": 0.188
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 44,
+     "crashed": false,
+     "seconds": 0.168
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 44,
+     "crashed": false,
+     "seconds": 0.157
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.163
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.157
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 65,
+     "crashed": false,
+     "seconds": 0.179
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 65,
+     "crashed": true,
+     "seconds": 0.172
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.158
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 43,
+     "crashed": false,
+     "seconds": 0.151
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 43,
+     "crashed": false,
+     "seconds": 0.169
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 45,
+     "crashed": true,
+     "seconds": 0.164
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.145
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.155
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.153
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 34,
+     "crashed": false,
+     "seconds": 0.162
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 34,
+     "crashed": false,
+     "seconds": 0.159
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 34,
+     "crashed": true,
+     "seconds": 0.167
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.129
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.152
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.154
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.13
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.131
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.136
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": false,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": false,
+     "seconds": 0.168
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": false,
+     "seconds": 0.15
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": true,
+     "seconds": 0.16
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.118
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 22,
+     "crashed": false,
+     "seconds": 0.154
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 22,
+     "crashed": false,
+     "seconds": 0.137
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 22,
+     "crashed": false,
+     "seconds": 0.16
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 22,
+     "crashed": false,
+     "seconds": 0.15
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 25,
+     "crashed": true,
+     "seconds": 0.158
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.136
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.152
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.154
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.112
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.152
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.118
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.125
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.121
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 22,
+     "crashed": true,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.131
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.118
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.126
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.15
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.135
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.153
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": true,
+     "seconds": 0.159
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.12
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.113
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.143
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": true,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.111
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.113
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.124
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.119
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": false,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": true,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.119
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.117
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.097
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 10,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 10,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 10,
+     "crashed": false,
+     "seconds": 0.13
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 10,
+     "crashed": false,
+     "seconds": 0.153
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.135
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.114
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.111
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.106
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.122
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.11
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": true,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.126
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.114
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.112
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.135
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 9,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 9,
+     "crashed": true,
+     "seconds": 0.144
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.126
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.121
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.114
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.129
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.136
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.112
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.111
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.113
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.13
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.106
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": false,
+     "seconds": 0.136
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": true,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.106
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.12
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.156
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.113
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.125
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": true,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.121
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.112
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.136
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.108
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.105
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.12
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.127
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.124
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": true,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.131
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.145
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.109
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.129
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.13
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.115
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.122
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 86,
+     "crashed": true,
+     "seconds": 0.176
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 86,
+     "crashed": false,
+     "seconds": 0.186
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 86,
+     "crashed": true,
+     "seconds": 0.177
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 86,
+     "crashed": false,
+     "seconds": 0.197
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 86,
+     "crashed": false,
+     "seconds": 0.185
+    }
+   ],
+   "said": [
+    "NOTE k7 605 967 1234567890 12345",
+    "NOTE k5 665",
+    "NOTE k3 996 903 511 866 963",
+    "NOTE k5 240 888 966",
+    "NOTE k3 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+   ],
+   "server_still_corrupted": true,
+   "recovery_stopped": "the server dies again on requests it had answered, from each of the last 1 points: this needs Trace"
+  },
+  {
+   "seed": 4,
+   "what": "cause narrowed down",
+   "found": true,
+   "trigger": 77,
+   "trail_went_cold": "the crash is in code without symbols",
+   "method": "leaving requests out",
+   "requests": [
+    1,
+    14,
+    59,
+    60,
+    61,
+    62
+   ],
+   "trigger_is_the_cause": false,
+   "point": 0,
+   "after_the_point": 78,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     40,
+     66,
+     38,
+     46,
+     76
+    ],
+    "proven": true
+   },
+   "seconds": 21.32,
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.133
+    },
+    {
+     "what": "does it crash again",
+     "point": 0,
+     "requests": 78,
+     "batches": 78,
+     "crashed": true,
+     "seconds": 0.211
+    },
+    {
+     "what": "find the instruction",
+     "point": 0,
+     "requests": 77,
+     "batches": 77,
+     "seconds": 0.062
+    },
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 78,
+     "crashed": true,
+     "seconds": 0.181
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 40,
+     "crashed": false,
+     "seconds": 0.17
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 39,
+     "crashed": false,
+     "seconds": 0.163
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.155
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 18,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 58,
+     "crashed": false,
+     "seconds": 0.175
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 58,
+     "crashed": true,
+     "seconds": 0.174
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.147
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 39,
+     "crashed": false,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 39,
+     "crashed": true,
+     "seconds": 0.163
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.156
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.126
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.122
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 9,
+     "crashed": false,
+     "seconds": 0.158
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 29,
+     "crashed": false,
+     "seconds": 0.147
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 29,
+     "crashed": false,
+     "seconds": 0.16
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 29,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 31,
+     "crashed": true,
+     "seconds": 0.157
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.153
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.126
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.159
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.129
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.118
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.122
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.144
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 26,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 26,
+     "crashed": true,
+     "seconds": 0.156
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.13
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.151
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.128
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.13
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.169
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": true,
+     "seconds": 0.152
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.129
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.137
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.16
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": true,
+     "seconds": 0.145
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.143
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.12
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.145
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.147
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.134
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.158
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.145
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.123
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.132
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": false,
+     "seconds": 0.156
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": true,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.155
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.117
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.126
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 10,
+     "crashed": false,
+     "seconds": 0.156
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 10,
+     "crashed": true,
+     "seconds": 0.131
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.13
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.119
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.125
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.109
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.112
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.114
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.135
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": false,
+     "seconds": 0.127
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": false,
+     "seconds": 0.136
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": false,
+     "seconds": 0.136
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": false,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 9,
+     "crashed": true,
+     "seconds": 0.135
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.147
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.128
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.143
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 3,
+     "crashed": false,
+     "seconds": 0.105
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.135
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.111
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.119
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.124
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.153
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.131
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.108
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.105
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.12
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.133
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
+     "crashed": true,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.1
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.129
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.111
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.115
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": true,
+     "seconds": 0.137
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.141
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.142
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.113
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.139
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.121
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.119
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.148
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.116
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.122
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.12
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": false,
+     "seconds": 0.192
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": false,
+     "seconds": 0.181
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": true,
+     "seconds": 0.189
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": false,
+     "seconds": 0.173
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": false,
+     "seconds": 0.182
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": true,
+     "seconds": 0.199
+    }
+   ],
+   "said": [
+    "NOTE k3 490 158 92 68 1234567890",
+    "NOTE k10 935 207 650 647",
+    "NOTE k5 727 1234567890 123456789",
+    "NOTE k10 113 498 805 732 615",
+    "NOTE k3 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "SUM k4 k5"
+   ],
+   "server_still_corrupted": true,
+   "recovery_stopped": null
+  }
+ ],
+ "of_which_never_crashed": 2,
+ "redis_debug_segfault": {
+  "what": "cause found",
+  "found": true,
+  "trigger": 51,
+  "method": "the crashing request alone, on a clean server",
+  "requests": [
+   51
+  ],
+  "trigger_is_the_cause": true,
+  "point": 27,
+  "after_the_point": 25,
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    31,
+    41,
+    29,
+    38,
+    48
+   ],
+   "proven": true
+  },
+  "seconds": 1.81,
+  "replays": [
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": true,
+    "seconds": 0.165
+   }
+  ],
+  "said": [
+   "DEBUG SEGFAULT"
+  ],
+  "server_still_corrupted": false
+ },
+ "test_took_seconds": 90.7
+}

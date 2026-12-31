@@ -38,8 +38,7 @@ More planted bugs in `notes` and memcached with one worker thread are stretch go
 
 ## What runs today
 
-Record and Recover, for `notes` and Redis, in virtual machines or as processes on one computer. Trace, Prove, Immunise
-and Cleanse are not built.
+Record, Recover, Trace and Prove, in virtual machines or as processes on one computer. Immunise and Cleanse are not built.
 
 ```sh
 python3 antibody.py --port 7000          # Redis as a process; needs redis-server and Python 3.11+
@@ -50,12 +49,25 @@ redis-cli -p 7000 get k                  # still there
 ulimit -n 8192
 python3 test_antibody.py                 # ten checks against Redis
 python3 test_points.py                   # points, stepping back and the planted bug, against notes
+python3 test_trace.py                    # Trace and Prove; the watchpoint needs x86-64 Linux and gdb
 ```
 
 `--machines --every 10` runs the server in virtual machines and takes a point every 10 seconds. That needs a cluster:
 [`machines.yml`](.github/workflows/machines.yml) makes one on a GitHub runner and runs
 [`test_machines.py`](test_machines.py) there. As processes, a point is only the list of requests so far, so recovery gets
 slower as the log grows. With `--no-block` it recovers but blocks nothing: the control.
+
+`--trace` looks for the cause of each crash in the background, while the recovered server goes on serving:
+
+1. Does the trigger alone crash a clean server? Then it is itself the cause, and no earlier one is looked for.
+2. Fork A replays up to the crash. gdb gives the instruction that loaded the bad pointer, and the address it read.
+3. Fork B gets the same requests in the same batches, with a hardware watchpoint on that address. The last request to
+   write there is the suspect. If none did since that point, both forks are made again from an older one, and the address
+   is found anew. A long replay goes in batches first, then one by one inside the batch with the last write.
+4. If that trail goes cold, requests are left out until the smallest set that still crashes is left. The report says why
+   and which way gave the answer. Copied values are not followed.
+5. Prove runs 15 forks: five with the suspect, five without it, and five with another random request left out instead.
+   Only 5, 0 and 5 crashes count as proof. Otherwise the suspect is reported as unproven.
 
 **The planted bug** in [`notes.c`](notes.c): `NOTE key text` copies its text into 24 bytes without checking the length. A
 longer text replaces a pointer, and nothing shows until a later `SUM key` follows it and kills the server.
@@ -103,8 +115,30 @@ The proxy itself costs about half of the throughput. In machines it comes out ah
 requests together over one connection, which spares the virtual network. The clients also run elsewhere there, so those two
 rows do not compare the proxy alone.
 
+### Trace and Prove
+
+From one run; each file in [`results/m3`](results/m3) links to it. The same run repeated the recovery tests above, and
+they passed again.
+
+- **20 of 20 random runs** named the right request and line: 200 requests each, the bad note at a random place and the
+  crash at a random later one, with harmless notes of exactly 24 bytes and overwritten keys among them. 12 needed an older
+  point than the latest. Each was proven with 5, 0 and 5 crashes. A trace took 5.7 s (median), 9.0 s at worst.
+- **A replay of 91,497 requests** took 0.7 to 1.1 s, also under the watchpoint, and the whole trace 20.4 s. Clients went on
+  meanwhile and got no wrong answer, but at 7,034 requests per second instead of 13,320, and the slowest answer took
+  1.25 s instead of 0.004 s.
+- **"Does this request write to the address?"** No for a note of 24 bytes; yes for 25, 26 and 27. In that run 25 and 26 gave
+  a wrong sum and 27 crashed. In an earlier run 26 crashed too: it depends on where the machine's memory starts.
+- **Controls:** `kill -9` during a request ends in "no cause found". For `DEBUG SEGFAULT` the request itself is named. With
+  the symbols stripped from `notes`, the trace says that the trail went cold and finds the request by leaving others out.
+- **A note of 200 bytes** also damages its neighbours in memory. Of three such crashes one was traced to its request. The
+  other two were only narrowed down, to 5 and 6 requests with the guilty one among them.
+
 ## Limits
 
+- Trace knows one shape of crash: a bad pointer that was loaded straight from memory. For anything else it leaves requests
+  out, which gives no source line and may end in a set of requests. A server that hangs does not count as crashed.
+- The watchpoint does not see a write that leaves the same bytes, or one made by the kernel.
+- A trace slows clients down while it runs, since its forks share the computer with the server.
 - For Redis, the test crash is its own `DEBUG SEGFAULT` command. It kills the process for real, but it is not a bug, and it
   corrupts nothing beforehand.
 - The block matches the exact request, so a reworded one crashes the server once more before it is blocked too.
@@ -112,5 +146,5 @@ rows do not compare the proxy alone.
 - The log is written without `fsync`, so it survives a crash of Redis but not a power cut. Antibody itself can't
   restart from its log yet.
 - One server at a time, all clients over one connection.
-- Every recovery reports that the server may still be corrupted, also when it is not: only Trace can tell.
+- Every recovery reports that the server may still be corrupted, also when it is not. A trace says so afterwards.
 - The whole log is kept in memory. Disk use of points over hours has not been measured.

@@ -1,0 +1,75 @@
+{
+ "what": "first",
+ "passed": true,
+ "commit": "c6e2b110d7811870d2a6d2771e85328f3b7fd2cd",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53033997666",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "events": [
+  {
+   "what": "point",
+   "at": 1798749281.312,
+   "position": 0,
+   "held": 0.1932,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "point",
+   "at": 1798749283.363,
+   "position": 50,
+   "held": 0.0496,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "died",
+   "at": 1798749283.399,
+   "confirmed": 61,
+   "unanswered": 1
+  },
+  {
+   "what": "recovered",
+   "at": 1798749283.742,
+   "seconds": 0.344,
+   "confirmed": 61,
+   "point": 50,
+   "replayed": 11,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SUM bad"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  }
+ ],
+ "client_waited_seconds": 0.356,
+ "recovery": {
+  "what": "recovered",
+  "at": 1798749283.742,
+  "seconds": 0.344,
+  "confirmed": 61,
+  "point": 50,
+  "replayed": 11,
+  "starts": 2,
+  "stepped_back": 0,
+  "triggers": [
+   "SUM bad"
+  ],
+  "may_still_be_corrupted": true,
+  "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+ },
+ "exit_code": 0,
+ "left_behind": {
+  "machines": 0,
+  "points": 0,
+  "disks": 0
+ },
+ "test_took_seconds": 10.1
+}

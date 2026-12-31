@@ -1,0 +1,88 @@
+{
+ "what": "trace-edges",
+ "passed": true,
+ "commit": "c6e2b110d7811870d2a6d2771e85328f3b7fd2cd",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53033997666",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 16.5,
+ "note_bytes": {
+  "24": {
+   "corrupts": false,
+   "writes": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 79
+    }
+   ],
+   "address": "0x55555b46bcf0",
+   "trigger_crashes": false,
+   "trigger_reply": ":12",
+   "right_answer": ":12"
+  },
+  "25": {
+   "corrupts": true,
+   "writes": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 79
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 81
+    }
+   ],
+   "address": "0x55555b46bcf0",
+   "trigger_crashes": false,
+   "trigger_reply": ":3530822107858468864",
+   "right_answer": ":13"
+  },
+  "26": {
+   "corrupts": true,
+   "writes": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 79
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 81
+    }
+   ],
+   "address": "0x55555b46bcf0",
+   "trigger_crashes": false,
+   "trigger_reply": ":0",
+   "right_answer": ":13"
+  },
+  "27": {
+   "corrupts": true,
+   "writes": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 79
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 81
+    }
+   ],
+   "address": "0x55555b46bcf0",
+   "trigger_crashes": true,
+   "trigger_reply": null,
+   "right_answer": ":14"
+  }
+ },
+ "test_took_seconds": 30.7
+}

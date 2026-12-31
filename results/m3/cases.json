@@ -1,0 +1,19 @@
+{
+ "what": "cases",
+ "passed": true,
+ "commit": "c6e2b110d7811870d2a6d2771e85328f3b7fd2cd",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53033997666",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "corrupted_before_the_point": "trigger blocked, all 41 confirmed writes kept, 20 requests replayed, reported that it may still be corrupted, and it was: a reworded trigger crashed it again",
+ "3_damaged_points": "3 damaged points passed over, 5 requests replayed, nothing lost",
+ "4_damaged_points": "stopped after 4 points: the server dies again on requests it had answered, from each of the last 4 points: this needs Trace",
+ "control_a_changed_reply": "stopped, and named the request",
+ "control_without_the_block": "5 tries, 5 crashes",
+ "test_took_seconds": 43.9
+}

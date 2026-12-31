@@ -1,0 +1,54 @@
+{
+ "what": "rate-processes",
+ "passed": true,
+ "commit": "c6e2b110d7811870d2a6d2771e85328f3b7fd2cd",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53033997666",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpus": 4
+ },
+ "notes_without": {
+  "clients": 100,
+  "seconds": 8.0,
+  "requests": 609702,
+  "wrong": 0,
+  "requests_per_second": 76206,
+  "median_ms": 1.23,
+  "p99_ms": 2.83,
+  "slowest_ms": 3.2
+ },
+ "notes_with": {
+  "clients": 100,
+  "seconds": 8.05,
+  "requests": 242200,
+  "wrong": 0,
+  "requests_per_second": 30103,
+  "median_ms": 3.14,
+  "p99_ms": 4.75,
+  "slowest_ms": 42.3
+ },
+ "redis_without": {
+  "clients": 100,
+  "seconds": 8.0,
+  "requests": 562462,
+  "wrong": 0,
+  "requests_per_second": 70296,
+  "median_ms": 1.32,
+  "p99_ms": 2.88,
+  "slowest_ms": 5.0
+ },
+ "redis_with": {
+  "clients": 100,
+  "seconds": 8.0,
+  "requests": 259000,
+  "wrong": 0,
+  "requests_per_second": 32367,
+  "median_ms": 2.86,
+  "p99_ms": 3.75,
+  "slowest_ms": 326.7
+ },
+ "test_took_seconds": 32.5
+}

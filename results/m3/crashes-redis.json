@@ -1,0 +1,437 @@
+{
+ "what": "crashes-redis",
+ "passed": true,
+ "commit": "c6e2b110d7811870d2a6d2771e85328f3b7fd2cd",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53033997666",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpus": 4
+ },
+ "pool_mib_used_before_and_after": [
+  576,
+  2944
+ ],
+ "summary": {
+  "recovery_seconds": {
+   "count": 20,
+   "median": 1.228,
+   "min": 0.479,
+   "max": 3.012
+  },
+  "replayed": {
+   "count": 20,
+   "median": 56200.0,
+   "min": 0,
+   "max": 174500
+  },
+  "rounds_with_the_corruption_inside_the_point": 0,
+  "pause_per_capture_seconds": {
+   "count": 10,
+   "median": 0.2177,
+   "min": 0.1586,
+   "max": 0.4198
+  },
+  "before_it_until_no_request_was_open_seconds": {
+   "count": 10,
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.7706
+  }
+ },
+ "clients": 100,
+ "crashes": 20,
+ "seconds": 89.9,
+ "confirmed_writes_checked": 1327000,
+ "values_read_back": 663600,
+ "wrong": 0,
+ "dropped_connections": 0,
+ "slowest_answer_seconds": 3.071,
+ "requests_in_the_log": 1990621,
+ "rounds": [
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.819,
+   "confirmed": 64601,
+   "point": 0,
+   "replayed": 64601,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 0"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.106,
+   "confirmed": 105802,
+   "point": 0,
+   "replayed": 105801,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 1"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.704,
+   "confirmed": 213403,
+   "point": 189903,
+   "replayed": 23500,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 2"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.869,
+   "confirmed": 249404,
+   "point": 189903,
+   "replayed": 59500,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 3"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.874,
+   "confirmed": 364405,
+   "point": 189903,
+   "replayed": 174500,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 4"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.728,
+   "confirmed": 383006,
+   "point": 364506,
+   "replayed": 18500,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 5"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.835,
+   "confirmed": 404507,
+   "point": 364506,
+   "replayed": 40000,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 6"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.429,
+   "confirmed": 490008,
+   "point": 364506,
+   "replayed": 125500,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 7"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.166,
+   "confirmed": 532609,
+   "point": 526309,
+   "replayed": 6300,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 8"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.965,
+   "confirmed": 629410,
+   "point": 526309,
+   "replayed": 103100,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 9"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.479,
+   "confirmed": 681411,
+   "point": 681411,
+   "replayed": 0,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 10"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.72,
+   "confirmed": 822912,
+   "point": 681411,
+   "replayed": 141500,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 11"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.29,
+   "confirmed": 936113,
+   "point": 865713,
+   "replayed": 70400,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 12"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.657,
+   "confirmed": 1054314,
+   "point": 1054314,
+   "replayed": 0,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 13"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 2.433,
+   "confirmed": 1090715,
+   "point": 1054314,
+   "replayed": 36400,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 14"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 3.012,
+   "confirmed": 1158016,
+   "point": 1054314,
+   "replayed": 103700,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 15"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.575,
+   "confirmed": 1161317,
+   "point": 1158117,
+   "replayed": 3200,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 16"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 2.604,
+   "confirmed": 1225918,
+   "point": 1158117,
+   "replayed": 67800,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 17"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 0.812,
+   "confirmed": 1277219,
+   "point": 1273919,
+   "replayed": 3300,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 18"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "seconds": 1.618,
+   "confirmed": 1326820,
+   "point": 1273919,
+   "replayed": 52900,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 19"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  }
+ ],
+ "points": [
+  {
+   "what": "point",
+   "position": 0,
+   "held": 1.0255,
+   "until_quiet": 0.0,
+   "waiting": 1
+  },
+  {
+   "what": "point",
+   "position": 189903,
+   "held": 0.1595,
+   "until_quiet": 0.0009,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "position": 364506,
+   "held": 1.1003,
+   "until_quiet": 0.9278,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "position": 526309,
+   "held": 0.2085,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "position": 681411,
+   "held": 0.2111,
+   "until_quiet": 0.0,
+   "waiting": 101
+  },
+  {
+   "what": "point",
+   "position": 865713,
+   "held": 0.1711,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "position": 1054314,
+   "held": 0.4226,
+   "until_quiet": 0.0028,
+   "waiting": 101
+  },
+  {
+   "what": "point",
+   "position": 1158117,
+   "held": 2.0606,
+   "until_quiet": 1.7706,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "position": 1273919,
+   "held": 0.273,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "position": 1504521,
+   "held": 0.3132,
+   "until_quiet": 0.0,
+   "waiting": 500
+  },
+  {
+   "what": "point",
+   "position": 1939521,
+   "held": 0.2242,
+   "until_quiet": 0.0,
+   "waiting": 500
+  }
+ ],
+ "no_point": 0,
+ "stepped_back": 0,
+ "test_took_seconds": 115.9
+}
