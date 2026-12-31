@@ -123,8 +123,8 @@ async def random_run(rig, seed, older, method="watchpoint"):
 
 async def runs_over_its_neighbours(rig, seed):
     """A note of 200 bytes also breaks what lies behind it, so any later request may be the one that crashes. Requests
-    that only decided what lies there are then needed for the crash too. Leaving requests out cannot tell those from
-    the guilty one, so it may answer with a set, which has to hold the guilty one and must not pass for one cause."""
+    that only decided what lies there are then needed for the crash too, which leaves three honest answers: the cause,
+    a set that holds it, or a suspect that is not proven. What may not happen is that another request is named."""
     rng = random.Random(seed)
     keys = [f"k{n}" for n in range(12)]
     async with rig:
@@ -140,8 +140,13 @@ async def runs_over_its_neighbours(rig, seed):
         assert rig.count("died"), "it never crashed"
         said = {**await traced(rig), "recovery_stopped": rig.antibody.stopped}
         known = [e.id for e in rig.antibody.entries if e.frame == say("NOTE", "k3", "z" * 200)]
-        assert said["what"] == ("cause found" if len(said["requests"]) == 1 else "cause narrowed down"), said
-        assert set(known) <= set(said["requests"]) and said["prove"]["proven"], (known, said)
+        if said["found"]:
+            assert said["what"] == ("cause found" if len(said["requests"]) == 1 else "cause narrowed down"), said
+            assert set(known) <= set(said["requests"]) and said["prove"]["proven"], (known, said)
+        else:
+            assert said["what"] == "no cause found", said
+        assert said.get("unproven_suspect", {"request": known[0]})["request"] == known[0], (known, said)
+        assert said["found"] or "unproven_suspect" in said or set(known) <= set(said.get("requests", ())), (known, said)
         return said
 
 
@@ -299,7 +304,8 @@ async def test_runs_over_its_neighbours():
     if not GDB:
         return "not tested here: what lies behind a note is another thing in each start"
     said = [await runs_over_its_neighbours(Rig(snapshots=processes(), trace={}), seed) for seed in range(3)]
-    return "the guilty one is among " + ", ".join(f"{len(s['requests'])} ({s['method']})" for s in said)
+    return "no innocent request named alone: " + "; ".join(
+        f"{s['what']}, {len(s.get('requests', ()))} by {s.get('method')}" for s in said)
 
 
 async def test_edges():

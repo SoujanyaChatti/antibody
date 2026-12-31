@@ -109,7 +109,8 @@ class Trace:
                     point, request, site, turn, loaded_by = await self.follow()
                     proof = await self.proof(point, [request])
                     if not proof["proven"]:
-                        raise Cold(f"request {request.id} wrote last, but it is not proven: {proof}")
+                        said["unproven_suspect"] = {"request": request.id, **site, "prove": proof}  # for a person
+                        raise Cold(f"request {request.id} wrote last, but it is not proven")
                     if request is not self.trigger:
                         self.case = Case(point, self.after(point), request, self.trigger, site, self.load, turn)
                     return self.report(said, [request], "watchpoint", point, proof, **site, loaded_by=loaded_by)
