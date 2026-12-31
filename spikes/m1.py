@@ -88,6 +88,20 @@ def gone(client, machine):
     client.machine.remove(machine, disks="all")
 
 
+def describe(client):
+    """What the cluster says about every machine, for a run that went wrong."""
+    for machine in client.machine.list():
+        print("machine", machine.name, "phase", machine.phase, "wanted", machine.wanted, "on", machine.on,
+              "waiting", machine.waiting, "ended", machine.ended, "called off", machine.called_off)
+        for _ in range(12):
+            try:
+                print("  exec:", run(client, machine, "uname", "-a", seconds=5))
+                break
+            except virtax.VirtaxError as error:
+                print(f"  {time.monotonic():.2f} exec refused: {error}; phase {client.machine.get(machine).phase}")
+                time.sleep(0.5)
+
+
 def used(client):
     return sum(v.used for v in client.cluster.pool().volumes)
 
@@ -298,6 +312,9 @@ def main():
         began = time.monotonic()
         try:
             measure(client, probe, result, save)
+        except Exception:
+            describe(client)
+            raise
         finally:
             result["seconds"] = round(time.monotonic() - began, 1)
             clean(client)

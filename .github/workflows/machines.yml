@@ -77,6 +77,6 @@ jobs:
       - name: What went wrong
         if: failure()
         run: |
-          sudo journalctl --no-pager -p warning -n 80 -u 'virtax-*' || true
+          sudo journalctl --no-pager -o cat --since -10min -u virtax-worker -u virtax-control | grep -vE 'lsm_tree|openraft' | tail -80 || true
           sudo dmesg | tail -15 || true
           free -h; df -h /
