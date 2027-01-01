@@ -197,11 +197,12 @@ class Watched(Fork):
             self.mark = len(hits())
             async with self.snapshots.gate.armed(self.watch):
                 await super().__aenter__()
-            armed = [h.split() for h in hits()[self.mark:] if " armed " in h]
+            # One line for each processor the VMM armed, each with the VMM's process id.
+            armed = {h.split()[0] for h in hits()[self.mark:] if " armed " in h}
             if len(armed) != 1:
                 await super().__aexit__()
                 raise NoDebugger(f"the watch was set by {len(armed)} machines, not one: is the VMM the patched one?")
-            self.vmm = armed[0][0]
+            self.vmm = armed.pop()
         machine = self.server.machine
         await self.core.fetch(machine)
         self.pid = await self.core.pid(machine)
