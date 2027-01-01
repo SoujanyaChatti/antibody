@@ -121,8 +121,9 @@ class Variations:
     async def touches(self, plan, address):
         """Fork B: the places in the source that touched the address while the server did the first request.
 
-        It may be another address than in fork A, probably since a batch can reach the server in one piece or in two,
-        which moves what it allocates next. So this fork also says where its own trigger read, and if nobody watched
+        It may be another address than in fork A: a batch that reaches the server in two pieces grows its buffers
+        otherwise, and so moves what it allocates next (spikes/forks_same.py, condition D). We think it happens here
+        since this fork runs under gdb for the whole plan, but have not shown that. So this fork also says where its own trigger read, and if nobody watched
         there, that address is watched as well in the next.
         """
         watched = [address]

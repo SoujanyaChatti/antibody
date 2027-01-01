@@ -295,6 +295,8 @@ class Report:
         ready, call = cost["capture_until_ready_seconds"]["median"], cost["capture_call_seconds"]["median"]
         given = cost["pool_mib_given_back_5_10_15_20_seconds_after_removing_all_points"]
         moved = sum(len(i["rule"]["addresses_moved_for_requests_of"]) for i in self.immune + self.full)
+        forks = self.all["forks-same"]
+        same = forks["summary"]
         assert all(m1[k]["answer"] for k in m1 if k[:2] in ("1_", "2_", "3_"))
         return "\n".join([
             "- **A request can slip into a point after the capture call has returned.** With requests let on as soon as `machine.capture` "
@@ -307,11 +309,20 @@ class Report:
             f"{cost['start_until_the_server_answers_seconds']['median']:.2f} s until the server in it answers. The longest silence of the "
             f"running server around a capture was {1000 * cost['longest_silence_during_a_capture_seconds']['median']:.0f} ms (median of ten), "
             f"against {1000 * cost['control_longest_silence_without_a_capture_seconds']:.0f} ms without one.",
-            "- **Two forks hold the same bytes at the same addresses**, and give the same requests the same new addresses. A second start "
-            "of the program, the control, does neither.",
-            f"- **But not always.** In {len(self.immune) + len(self.full)} searches for a rule, an address was another one than in the fork "
-            f"before {moved} time{'s' * (moved != 1)}. We think that a batch of requests reached the server in one piece in one fork and in two in the other. "
-            "We have not shown that.",
+            f"- **Forks of one point hold the same bytes as the source.** {same['C_forks_identical_to_the_source']} of "
+            f"{len(forks['C_fork_at_start_against_the_source'])} forks, compared byte for byte with the source in every writable "
+            "mapping of the server process except `[vvar]` and `[vdso]` (the clock), were identical. Whole guest memory was not compared.",
+            f"- **Given the same requests the same way, they stay the same.** After {forks['requests']['after']:,} requests more, "
+            f"in batches as Trace sends them: {same['A_batched_as_trace_does_identical_to_the_first']} of "
+            f"{same['A_batched_as_trace_does_forks'] - 1} forks identical to the first; one at a time: "
+            f"{same['B_one_at_a_time_identical_to_the_first'] } of {same['B_one_at_a_time_forks'] - 1}; five forks at a time: "
+            f"{same['E_identical_to_A']} of {len(forks['E_five_forks_at_once'])} identical to the first batched fork.",
+            f"- **The same requests in other pieces are placed elsewhere.** With each batch written in two pieces, "
+            f"{same['D_identical_to_A']} of {len(forks['D_each_batch_in_two_pieces'])} forks matched the batched one, and "
+            f"{same['D_identical_to_the_first_D']} of {len(forks['D_each_batch_in_two_pieces']) - 1} matched each other: the server's "
+            "buffers grow by what one read brings, which moves what it allocates next. This is the server, not Virtax. It is probably why, "
+            f"in {len(self.immune) + len(self.full)} searches for a rule, an address was another one than in the fork before {moved} "
+            f"time{'s' * (moved != 1)}: we think because the fork that watches runs under gdb the whole time and so reads its batches in more pieces; that part we have not shown. The search then watches the new address too.",
             "- **Hardware watchpoints work in a fork**, and name the function and line that wrote.",
             "- **A fork can have less reach than its source.** The source could reach the outside; its forks, made with `egress=False`, "
             "could not.",
