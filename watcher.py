@@ -51,13 +51,14 @@ def value(address):
 
 
 def site():
-    """Where the program is, in its own source: a library has none, so its caller stands for it."""
+    """Where the program is, in its own source. For a library its caller stands, also when the library's source lines are
+    known: every memcpy is the same line there, so it would say nothing about which one went wrong."""
     frame, newest = gdb.selected_frame(), True
     while frame:
         # A watchpoint stops after the write, which may be on the next line already.
         line = gdb.find_pc_line(frame.pc() - 1) if newest and isinstance(stops[-1], gdb.BreakpointEvent) \
             else frame.find_sal()
-        if frame.function() and line.symtab and line.line:
+        if frame.function() and line.symtab and line.line and not gdb.solib_name(frame.pc()):
             return {"function": frame.name(), "file": os.path.basename(line.symtab.filename), "line": line.line}
         frame, newest = frame.older(), False
     return {"function": gdb.selected_frame().name(), "file": None, "line": None}

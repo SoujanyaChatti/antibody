@@ -274,6 +274,12 @@ class Antibody:
             if any(rule.refuses(suspect) for rule in self.rules):
                 raise NoRule("there is one already that refuses this request")
             async with Variations(self.snapshots, trace.case, same_reply, words, say) as variations:
+                # Every verdict rests on telling the faulty line from others, so that is tried on the one sure case first.
+                sure = await variations.judge(suspect, fully=True)
+                if "writes to the address" not in sure["why"]:
+                    seen = ", ".join(f"{t['file']}:{t['line']}" for t in sure["touched_by"]) or "nothing"
+                    raise NoRule(f"the write of the cause itself is not seen at {trace.case.site['file']}:"
+                                 f"{trace.case.site['line']}, only {seen}, so no variation can be called harmless")
                 search = Search(suspect, variations.judge_all, self.build)
                 rule = await search.rule()
                 judged = await self.fits_the_log(rule, variations, trace.case.suspect)

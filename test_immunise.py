@@ -314,9 +314,18 @@ async def refuses_a_harmless_one(rig):
                 alone = str(await Search(words(trace.case.suspect.frame), crashes_only, rig.antibody.build).rule())
             except NoRule as why:
                 alone = f"no rule: {why}"
+        # The trace names a line that the forks never see writing there, as happened with the source lines of libc.
+        site, made = trace.case.site, rig.count("no rule")
+        rig.antibody.rules, trace.case.site = [], {"function": "memcpy", "file": "memmove.S", "line": 345}
+        await rig.antibody.immunise(trace, [trace.case.suspect.id])
+        trace.case.site = site
+        assert not rig.antibody.rules and rig.count("no rule") == made + 1, rig.antibody.events[-1]
+        unseen = rig.antibody.events[-1]
+        assert "is not seen at memmove.S:345" in unseen["why"] and not unseen["tried"], unseen
         number = int(re.search(r"refuse request (\d+)", said)[1])
         assert len(words(rig.antibody.entries[number].frame)[2]) == FITS, said
-        return {"too_strict": said, "harmful_only_by_a_later_reply": quiet, "with_crashes_as_the_only_harm": alone}
+        return {"too_strict": said, "harmful_only_by_a_later_reply": quiet,
+                "a_wrong_line_from_the_trace": unseen["why"], "with_crashes_as_the_only_harm": alone}
 
 
 async def no_case_no_rule(rig):
