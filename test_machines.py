@@ -344,6 +344,7 @@ async def on_soak(result, minutes=60, clients=100):
 
         running = [asyncio.create_task(one(n)) for n in range(clients)]
         began, samples, counted = clock(), [], 0
+        result["clients"], result["keep_seconds"] = clients, KEEP
         result["samples"] = samples
         try:
             for minute in range(1, minutes + 1):
