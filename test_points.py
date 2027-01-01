@@ -161,6 +161,10 @@ async def crash_rounds(rig, kind, crashes, every_seconds, clients=100):
                     corrupted = len(rig.antibody.entries)
                     await asyncio.sleep(random.uniform(0, every_seconds))
                     got = await client.ask("SUM", f"bad:{turn}")
+                elif kind == "hrandfield":      # CVE-2023-22458, as Redis's own regression test sends it
+                    assert await client.ask("HSET", f"hr:{turn}", "a", "1") == b":1\r\n"
+                    await asyncio.sleep(random.uniform(0, every_seconds))
+                    got = await client.ask("HRANDFIELD", f"hr:{turn}", "-9223372036854770000", "WITHVALUES")
                 else:
                     got = await client.ask("DEBUG", "SEGFAULT", turn)
                 assert got == BLOCKED, got
@@ -178,6 +182,8 @@ async def crash_rounds(rig, kind, crashes, every_seconds, clients=100):
                for name, steps in confirmed.items() for step in range(1, steps + 1)]
     if kind == "notes":
         wanted += [(("GET", f"bad:{turn}"), bulk(FATAL)) for turn in range(crashes)]
+    if kind == "hrandfield":
+        wanted += [(("HGET", f"hr:{turn}", "a"), bulk(1)) for turn in range(crashes)]
     answers = ask_many(client, [said for said, _ in wanted])
     for _, right in wanted:
         wrong += await anext(answers) != right
@@ -190,7 +196,7 @@ async def crash_rounds(rig, kind, crashes, every_seconds, clients=100):
         after = each["confirmed"] - each["point"]
         assert after - crashes <= each["replayed"] <= after, each       # less the triggers that were left out
     return {"clients": clients, "crashes": crashes, "seconds": round(took, 1),
-            "confirmed_writes_checked": sum(confirmed.values()) * 2 + (crashes if kind == "notes" else 0),
+            "confirmed_writes_checked": sum(confirmed.values()) * 2 + (crashes if kind in ("notes", "hrandfield") else 0),
             "values_read_back": len(wanted), "wrong": wrong, "dropped_connections": len(dropped),
             "slowest_answer_seconds": round(slowest, 3), "requests_in_the_log": len(entries), "rounds": rounds,
             "points": [e for e in rig.antibody.events if e["what"] == "point"],

@@ -62,12 +62,14 @@ async def smallest(requests, crashes):
 
 
 class Trace:
-    def __init__(self, snapshots, points, requests, trigger, same_reply, watch=True, one_by_one=ONE_BY_ONE):
+    def __init__(self, snapshots, points, requests, trigger, same_reply, watch=True, one_by_one=ONE_BY_ONE, tame=None):
         """`points`: latest first. `requests`: all that the server had been given, in order, the trigger last and
-        without triggers of earlier crashes. `watch=False` goes straight to leaving requests out."""
+        without triggers of earlier crashes. `watch=False` goes straight to leaving requests out. `tame(frame, earlier)`
+        gives versions of a request with one argument changed that names none of the data the earlier ones left."""
         self.snapshots, self.points, self.requests, self.trigger = snapshots, points, requests, trigger
-        self.same_reply, self.watch, self.one_by_one = same_reply, watch, one_by_one
+        self.same_reply, self.watch, self.one_by_one, self.tame = same_reply, watch, one_by_one, tame
         self.replays, self.case, self.load, self.single = [], None, None, [trigger]
+        self.alone = self.instead = None        # the point to vary a trigger from that is the cause itself
 
     def plan(self, requests):
         """The batches for a replay. Whether damage kills can depend on how much a server reads at once, so all the
@@ -92,7 +94,7 @@ class Trace:
             clean = self.points[-1]
             if clean.position == 0 and await self.dies("the trigger alone", clean, [self.trigger]):
                 # It needs nothing before it, so there is no earlier cause to look for.
-                point = self.points[0]
+                point = self.alone = self.points[0]
                 return self.report(said, [self.trigger], "the crashing request alone, on a clean server", point,
                                    await self.proof(point, [self.trigger]))
             trigger = await self.where(self.points[0])
@@ -103,6 +105,8 @@ class Trace:
             if trigger is not self.trigger:         # an earlier one, that did no harm the first time
                 self.requests = self.requests[:self.requests.index(trigger) + 1]
                 self.trigger, said["trigger"] = trigger, trigger.id
+            if self.tame and (alone := await self.by_itself(said)):
+                return alone
             if self.watch:
                 try:
                     point, request, site, loaded_by = await self.follow()
@@ -123,6 +127,24 @@ class Trace:
             return said
         finally:
             said.update(seconds=round(time.monotonic() - began, 2), replays=self.replays)
+
+    async def by_itself(self, said):
+        """Is the trigger harmful by itself, with the data before it in place? It is when a version of it with one
+        argument changed, an argument that names no data, survives where it dies. Proven as any cause is, with that
+        version in its place."""
+        point = self.points[0]
+        before = self.after(point)[:-1]
+        for frame in self.tame(self.trigger.frame, [r.frame for r in self.requests[:-1]]):
+            instead = Request(-3, frame)
+            if await self.dies("the trigger with one argument changed", point, [*before, instead]):
+                continue
+            proof = await prove(self.snapshots, point, self.after(point), [self.trigger], self.trigger, self.plan,
+                                instead=instead)
+            if proof["proven"]:
+                self.alone, self.instead = point, instead
+                return self.report(said, [self.trigger], "the crashing request itself, with the data before it in place",
+                                   point, proof)
+        return None
 
     async def where(self, point):
         """The request that a fork dies of, or None. A short replay goes one by one, as from a client that waits, and

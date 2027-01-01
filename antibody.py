@@ -14,6 +14,7 @@ import signal
 import time
 
 from cleanse import LISTED, NotCleansed, cleanse
+from alone import Alone
 from immunise import NoRule, Search
 from points import Point, thin, to_try
 from rules import Shelf
@@ -70,6 +71,13 @@ def same_reply(frame, before, now):
     if words(frame)[0].upper() in VARIABLE:
         return before[:1] == now[:1]
     return before == now
+
+
+def tamed(frame, earlier):
+    """Versions of a request with one argument put to 1, of each argument that no earlier request used: it names no
+    data. If one of them is harmless where the request is not, the request itself does the harm."""
+    said, taken = words(frame), {w for f in earlier for w in words(f)[1:]}
+    return [say(*said[:n], b"1", *said[n + 1:]) for n in range(1, len(said)) if said[n] not in taken and said[n] != b"1"]
 
 
 def printable(frame):
@@ -210,10 +218,12 @@ class Antibody:
         """One trace after another, beside the server that clients are using."""
         while True:
             points, requests, trigger = await self.traces.get()
-            trace, kept = Trace(self.snapshots, points, requests, trigger, same_reply, **self.trace), None
+            trace, kept = Trace(self.snapshots, points, requests, trigger, same_reply, tame=tamed, **self.trace), None
             try:
                 said = await trace.find()
                 said["said"] = [printable(r.frame) for r in requests if r.id in said.get("requests", ())]
+                if trace.instead:
+                    said["harmless_version"] = printable(trace.instead.frame)
                 if said["found"]:
                     # Recovery replayed the cause, unless that is the trigger, which it left out.
                     said["server_still_corrupted"] = not said["trigger_is_the_cause"]
@@ -267,22 +277,30 @@ class Antibody:
         cause: without a case, the faulty line is not known."""
         began, search = time.monotonic(), None
         try:
-            if not trace.case:
-                raise NoRule("the crashing request is itself the cause, so there is no earlier write to look for"
-                             if requests == [trace.trigger.id] else "the trace did not find the faulty line")
-            suspect = words(trace.case.suspect.frame)
+            if trace.alone:
+                cause = trace.trigger
+                variations = Alone(self.snapshots, trace.alone, trace.after(trace.alone)[:-1], words(cause.frame),
+                                   {w for r in trace.requests[:-1] for w in words(r.frame)[1:]})
+            elif trace.case:
+                cause = trace.case.suspect
+                variations = Variations(self.snapshots, trace.case, same_reply, words, say)
+            else:
+                raise NoRule("the trace did not find the faulty line")
+            suspect = words(cause.frame)
             if any(rule.refuses(suspect) for rule in self.rules):
                 raise NoRule("there is one already that refuses this request")
-            async with Variations(self.snapshots, trace.case, same_reply, words, say) as variations:
-                # Every verdict rests on telling the faulty line from others, so that is tried on the one sure case first.
-                sure = await variations.judge(suspect, fully=True)
-                if "writes to the address" not in sure["why"]:
-                    seen = ", ".join(f"{t['file']}:{t['line']}" for t in sure["touched_by"]) or "nothing"
-                    raise NoRule(f"the write of the cause itself is not seen at {trace.case.site['file']}:"
-                                 f"{trace.case.site['line']}, only {seen}, so no variation can be called harmless")
-                search = Search(suspect, variations.judge_all, self.build)
+            async with variations:
+                if trace.case:
+                    # Every verdict rests on telling the faulty line from others, so that is tried on the one sure case
+                    # first.
+                    sure = await variations.judge(suspect, fully=True)
+                    if "writes to the address" not in sure["why"]:
+                        seen = ", ".join(f"{t['file']}:{t['line']}" for t in sure["touched_by"]) or "nothing"
+                        raise NoRule(f"the write of the cause itself is not seen at {trace.case.site['file']}:"
+                                     f"{trace.case.site['line']}, only {seen}, so no variation can be called harmless")
+                search = Search(suspect, variations.judge_all, self.build, keep=variations.names if trace.alone else ())
                 rule = await search.rule()
-                judged = await self.fits_the_log(rule, variations, trace.case.suspect)
+                judged = await self.fits_the_log(rule, variations, cause)
             # Nothing was awaited since the last request in the log was looked at, so none has slipped through.
             self.rules.append(rule)
             self.shelf.put(rule)
@@ -335,7 +353,7 @@ class Antibody:
         while True:
             upto = min(self.first_unanswered(), at + 2000)
             new = [e for e in self.entries[at:upto] if not e.skipped and e is not suspect
-                   and len(e.frame) > rule.longest and rule.refuses(words(e.frame))]
+                   and (rule.longest is None or len(e.frame) > rule.longest) and rule.refuses(words(e.frame))]
             at, refused = upto, refused + new
             for entry, verdict in zip(new, await variations.judge_all([words(e.frame) for e in new]) if new else ()):
                 if not verdict["harmful"]:
