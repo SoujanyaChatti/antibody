@@ -172,6 +172,9 @@ class Processes:
         with open(shutil.which(self.binary), "rb") as file:
             return hashlib.file_digest(file, "sha256").hexdigest()
 
+    async def rehearse(self, server):
+        """Makes gdb start faster in forks of a snapshot that is taken next. Here it would change nothing."""
+
     async def debug(self, server):
         gdb = await asyncio.create_subprocess_exec(
             *gdb_command(os.path.join(HERE, "watcher.py")), env={**os.environ, "PID": str(server.process.pid)},

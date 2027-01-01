@@ -41,6 +41,7 @@ class Variations:
                 async with Fork(self.snapshots, self.point) as fork:
                     for batch in batches(self.before):
                         await fork.give(batch)
+                    await self.snapshots.rehearse(fork.server)
                     self.made = await self.snapshots.capture(
                         fork.server, lambda: [*self.point.snapshot, *(r.frame for r in self.before)])
                     await self.snapshots.ready(self.made)
@@ -121,8 +122,9 @@ class Variations:
     async def touches(self, plan, address):
         """Fork B: the places in the source that touched the address while the server did the first request.
 
-        A long request may reach the server in one piece or in two, which moves what it allocates next. So this fork
-        also says where its own trigger read, and if nobody watched there, that address is watched as well in the next.
+        It may be another address than in fork A, probably since a batch can reach the server in one piece or in two,
+        which moves what it allocates next. So this fork also says where its own trigger read, and if nobody watched
+        there, that address is watched as well in the next.
         """
         watched = [address]
         while len(watched) <= WATCHED:

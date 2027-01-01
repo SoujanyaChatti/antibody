@@ -368,6 +368,89 @@ async def on_cleanse_clients(result):
         result["pauses_for_points"] = pauses(made.antibody.events)
 
 
+async def on_everything_clients(result):
+    """The same with Immunise before Cleanse, so the clients write for longer until the switch."""
+    with tempfile.TemporaryDirectory() as shared:
+        async with tracing_rigs(result) as rig:
+            made = rig()
+            made.antibody.cleansing, made.antibody.shelf = True, rules.Shelf(shared)
+            result.update(await cleanse.throughout(made))
+
+
+class Program:
+    """antibody.py itself, and what it says."""
+
+    def __init__(self, port, *options):
+        self.port, self.options, self.events = port, options, []
+
+    async def __aenter__(self):
+        self.process = await asyncio.create_subprocess_exec(
+            sys.executable, os.path.join(HERE, "antibody.py"), "--machines", "--server", "notes", "--binary",
+            os.path.join(HERE, "notes"), "--port", str(self.port), "--log", tempfile.mktemp(), *self.options,
+            stdout=asyncio.subprocess.PIPE)
+        self.listening = asyncio.create_task(self.listen())
+        return self
+
+    async def listen(self):
+        async for line in self.process.stdout:
+            self.events.append(json.loads(line))
+            print(self.port, line.decode().strip()[:600], flush=True)
+
+    async def until(self, what, seconds, count=1):
+        async with asyncio.timeout(seconds):
+            while len(found := [e for e in self.events if e["what"] in what]) < count:
+                assert self.process.returncode is None, "antibody ended"
+                await asyncio.sleep(0.02)
+        return found[count - 1]
+
+    async def __aexit__(self, *_):
+        self.process.send_signal(signal.SIGTERM)
+        await self.process.wait()
+        await self.listening
+
+
+async def on_everything_program(result):
+    """Two of the program itself, each with a server of its own. One crashes: it finds the cause, makes a rule, and
+    takes the cause out. The other never crashes, and has the rule by then."""
+    with tempfile.TemporaryDirectory() as shared:
+        one = Program(7000, "--every", "2", "--trace", "--cleanse", "--rules", shared)
+        two = Program(7100, "--rules", shared)
+        async with one, two:
+            try:
+                await asyncio.gather(one.until(["point"], 200), two.until(["point"], 200))
+                client, other = await Client().open(7000), await Client().open(7100)
+                assert await client.ask("NOTE", "shopping", "12 eggs") == b"+OK\r\n"
+                for n in range(40):
+                    assert await client.ask("NOTE", f"k{n % 9}", f"{n} {n}") == b"+OK\r\n"
+                await one.until(["point"], 20, 2)
+                assert await client.ask("NOTE", "shopping", "12 eggs, 3 loaves of bread and 1 cake") == b"+OK\r\n"
+                for n in range(40):
+                    assert await client.ask("INCR", "n") == b":%d\r\n" % (n + 1)
+                await one.until(["point"], 20, 3)
+                assert await client.ask("SUM", "shopping") == BLOCKED
+                end = await one.until(cleanse.ENDS, 200)
+                assert end["what"] == "unblocked", end
+                assert await client.ask("SUM", "shopping") == b":12\r\n" and await client.ask("GET", "n") == bulk(40)
+                taken = await two.until(["rule taken"], 5)
+                died = await one.until(["died"], 1)
+                result["seconds_from_the_crash"] = {
+                    what: round((await one.until([what], 1))["at"] - died["at"], 2)
+                    for what in ("recovered", "cause found", "rule made", "cleansed", "unblocked")}
+                result["seconds_from_the_crash"]["the other server is protected"] = round(taken["at"] - died["at"], 2)
+                for each in client, other:
+                    assert b"is refused" in await each.ask("note", "list", "6 apples, 3 pears and a melon")
+                    assert await each.ask("NOTE", "list", "6 apples, 3 pears") == b"+OK\r\n"
+                    assert await each.ask("SUM", "list") == b":9\r\n"
+                assert not [e for e in two.events if e["what"] == "died"]
+            finally:
+                result["program_said"], result["other_said"] = one.events, two.events
+        assert one.process.returncode == 0 and two.process.returncode == 0
+    async with virtax.AsyncClient() as cluster:
+        result["left_behind"] = {"machines": len(await cluster.machine.list()),
+                                 "points": len(await cluster.point.list()), "disks": len(await cluster.disk.list())}
+    assert not any(result["left_behind"].values()), result["left_behind"]
+
+
 async def on_cleanse_controls(result):
     async with tracing_rigs(result) as rig:
         made = rig()

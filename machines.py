@@ -230,6 +230,12 @@ class Machines:
             raise Stopped(f"the server's program cannot be hashed: {said}")
         return said.split()[0]
 
+    async def rehearse(self, server):
+        """Runs gdb once, so that the snapshot has it in memory and its forks need not read it from the disk."""
+        if self.base:
+            await self.run(server.machine, "gdb", "-q", "-nx", "-batch", "-ex", "python import json, re",
+                           "-ex", "info scope main", self.command[0])
+
     async def debug(self, server):
         if not self.base:
             raise NoDebugger("there is no gdb in this machine")

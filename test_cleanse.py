@@ -77,6 +77,10 @@ async def throughout(rig, clients=100, before=3, between=3, pace=0):
         # The request that crashed it, and a reworded one: both right, as if the bad note had never been.
         assert await client.ask("SUM", "bad") == b":6\r\n" and await client.ask("GET", "bad") == bulk("1 2 3")
         assert await client.ask("SUM", "bad", "none") == b":6\r\n"
+        if antibody.shelf:
+            assert rig.count("rule made") == 1, [e for e in antibody.events if e["what"] == "no rule"]
+            assert b"is refused" in await client.ask("nOtE", "bad", FATAL + "B")
+            assert await client.ask("SUM", "bad") == b":6\r\n"
         newest = antibody.points[-1].position
         # The server is crashed again, from outside, while a request is open.
         await kill(rig, antibody.server, "STOP")
@@ -107,7 +111,9 @@ async def throughout(rig, clients=100, before=3, between=3, pace=0):
                 "values_read_back": len(wanted), "dropped_connections": 0, "cleansed": cleansed, "unblocked": last,
                 "slowest_answer_around_the_switch_seconds": round(max(around, default=0), 3),
                 "trigger_answered_after_it": 6, "requests_in_the_log": len(antibody.entries),
-                "second_crash": again}
+                "second_crash": again,
+                "rule": next(({k: v for k, v in e.items() if k != "tried"} for e in antibody.events
+                              if e["what"] == "rule made"), None)}
 
 
 async def not_if_a_reply_differs(rig):
