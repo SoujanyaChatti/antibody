@@ -1,16 +1,14 @@
-# The steps that make a runner into a one-server cluster follow the vendor's one-server guide, and learnt from
-# AryanMashalkar/vx-karpenter, .github/workflows/install.yml: SSH to itself, and the FORWARD rules.
+# Everything, on a cluster that each job makes for itself. Start it by hand, with nothing to fill in; its summary has the
+# results as a table.
 name: machines
 on:
   workflow_dispatch:
     inputs:
       tests:
-        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis, rate-processes, trace-first, trace-runs-1 to -4, trace-edges, trace-controls, trace-long, immune-servers-1 and on, immune-controls, cleanse-clients, cleanse-controls, everything-clients-1 and on, everything-program"
-        default: '["first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes"]'
+        description: "Which, as a JSON list: the names in test_machines.py, m1 and demo. As it stands, all"
+        default: '["demo", "m1", "first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes", "trace-first", "trace-runs-1", "trace-runs-2", "trace-runs-3", "trace-runs-4", "trace-edges", "trace-controls", "trace-long", "immune-servers-1", "immune-servers-2", "immune-servers-3", "immune-controls", "cleanse-clients", "cleanse-controls", "everything-clients-1", "everything-clients-2", "everything-clients-3", "everything-program"]'
 permissions:
   contents: read
-env:
-  RELEASE: 0.1.28
 jobs:
   test:
     runs-on: ubuntu-26.04
@@ -22,60 +20,14 @@ jobs:
     name: ${{ matrix.what }}
     steps:
       - uses: actions/checkout@v7
-      - name: Look at the host
-        run: |
-          uname -r; nproc; free -h; df -h /
-          ls -l /dev/kvm
-          grep -m1 'model name' /proc/cpuinfo
-      - name: Let the installer reach this host over SSH
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq openssh-server jq gcc python3-venv redis-server
-          sudo systemctl start ssh
-          chmod go-w "$HOME"
-          install -d -m 700 ~/.ssh
-          ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519
-          cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys
-          chmod 600 ~/.ssh/authorized_keys
-          route=$(ip -j route get 1.1.1.1)
-          IP=$(jq -r '.[0].prefsrc' <<< "$route")
-          CARD=$(jq -r '.[0].dev' <<< "$route")
-          echo "IP=$IP" >> "$GITHUB_ENV"
-          echo "CARD=$CARD" >> "$GITHUB_ENV"
-          ssh-keyscan -H "$IP" >> ~/.ssh/known_hosts
-          ssh "$USER@$IP" 'sudo -n true'
-          # Docker on the runner sets the FORWARD policy to DROP, which would cut the machines off.
-          sudo iptables -I FORWARD -s 10.64.0.0/10 -j ACCEPT
-          sudo iptables -I FORWARD -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
-      - name: Install the cluster
-        run: |
-          mkdir -p ~/cluster && cd ~/cluster
-          base=https://storage.googleapis.com/virtax-releases/releases/$RELEASE
-          bin=virtax-install-linux-x86_64
-          curl -fsSLO "$base/$bin"
-          curl -fsSLO "$base/SHA256SUMS"
-          grep " $bin\$" SHA256SUMS | sha256sum -c
-          install -m 755 "$bin" virtax-install
-          ./virtax-install init --example single-node
-          sed -i "s/ubuntu@192\.0\.2\.10/$USER@$IP/; s/192\.0\.2\.10/$IP/g; s/^outside = .*/outside = \"$CARD\"/
-                  s/\"64GiB\"/\"30GiB\"/; s/^version = \"latest\"/version = \"$RELEASE\"/" cluster.toml
-          grep -Fx "version = \"$RELEASE\"" cluster.toml
-          grep -vE '^\s*(#|$)' cluster.toml
-          ./virtax-install up cluster.toml --dry-run
-          ./virtax-install up cluster.toml
-      - name: Install the client, the same release
-        run: |
-          python3 -m venv ~/venv
-          ~/venv/bin/pip install -q "virtax==$RELEASE"
-          key=$(cat ~/cluster/.virtax-state/api-key)
-          echo "::add-mask::$key"
-          echo "VIRTAX_API_KEY=$key" >> "$GITHUB_ENV"
-          echo "VIRTAX_API=$IP" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/cluster
       - name: Test ${{ matrix.what }}
         timeout-minutes: 10
         run: |
           ulimit -n 8192
-          if [ "${{ matrix.what }}" = m1 ]; then
+          if [ "${{ matrix.what }}" = demo ]; then
+            make demo DEMO="--cast demo.cast --result demo.json"
+          elif [ "${{ matrix.what }}" = m1 ]; then
             gcc -static-pie -g -O0 -Wall spikes/probe.c -o /tmp/probe
             ~/venv/bin/python spikes/m1.py /tmp/probe m1.json
           else
@@ -87,10 +39,23 @@ jobs:
         if: always()
         with:
           name: ${{ matrix.what }}
-          path: ${{ matrix.what }}.json
+          path: |
+            ${{ matrix.what }}.json
+            ${{ matrix.what }}.cast
       - name: What went wrong
         if: failure()
         run: |
           sudo journalctl --no-pager -o cat --since -10min -u virtax-worker -u virtax-control | grep -vE 'lsm_tree|openraft' | tail -40 || true
           sudo dmesg | tail -15 || true
           free -h; df -h /
+  summary:
+    needs: test
+    if: always()
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: new
+          merge-multiple: true
+      - run: python3 report.py new >> "$GITHUB_STEP_SUMMARY"

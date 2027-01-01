@@ -1,0 +1,24 @@
+# One click, for people without a cluster: makes one on the runner, then runs `make demo` on it.
+name: demo
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cluster
+      - name: make demo
+        timeout-minutes: 5
+        run: |
+          make demo DEMO="--cast demo.cast --result demo.json" | tee demo.txt
+          { echo '```'; sed 's/\x1b\[[0-9]*m//g' demo.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo
+          path: |
+            demo.cast
+            demo.json
