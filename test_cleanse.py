@@ -11,7 +11,7 @@ import sys
 import time
 
 import test_points
-from snapshots import Processes, notes_arguments
+from snapshots import Processes, Server, Stopped, notes_arguments
 from test_antibody import Rig, say
 from test_points import BLOCKED, FATAL, HERE, NOTES, ask_many, bulk
 from test_trace import GDB, kill, processes, traffic
@@ -52,7 +52,7 @@ async def throughout(rig, clients=100, before=3, between=3, pace=0):
                     dropped.append(f"client {name}: {why}")
                     return
                 longest.append((clock() - began, began))
-                assert got == right, (said, got)
+                assert got == right, (said, got, right)
             confirmed[name] = step
             await asyncio.sleep(pace)
         client.writer.close()
@@ -154,8 +154,8 @@ def here(**more):
 
 
 async def test_clients_write_throughout():
-    # Without gdb the cause is found by replaying everything again and again, so there is less of it.
-    said = await throughout(here(), 20, 0.3, 0.3, 0 if GDB else 0.05)
+    # As processes, each fork replays the whole log, so there is less of it than on machines.
+    said = await throughout(here(), 20, 0.3, 0.3, 0.05)
     return (f"{said['confirmed_writes_checked']} confirmed writes checked, {said['cleansed']['removed'][0]['said'][:12]}... "
             f"removed, pause {said['cleansed']['pause']} s for the last {said['cleansed']['replayed_in_the_pause']} of "
             f"{said['cleansed']['replayed']} requests, the trigger is answered, also after a second crash")
@@ -215,6 +215,27 @@ async def test_a_crash_while_it_catches_up():
         assert await client.ask("GET", "n") == bulk(700)
         assert await client.ask("SUM", "bad") == b":0\r\n" and await client.ask("SUM", "worse") == b":0\r\n"
         return "the crash is recovered from, and both causes are removed in turn"
+
+
+async def test_a_start_that_is_called_off():
+    """It must leave no server behind, and a port that is in use must not be taken for our own."""
+    source, left = processes(), []
+    server = await source.start()
+    for _ in range(20):
+        starting = asyncio.create_task(source.fork([say("INCR", "n")] * 300))
+        await asyncio.sleep(random.uniform(0, 0.03))
+        starting.cancel()
+        await asyncio.gather(starting, return_exceptions=True)
+    running = subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout.splitlines()
+    left = [line for line in running if line.startswith(NOTES + " ") or f" {NOTES} " in line]
+    assert len(left) == 1, left
+    try:
+        await Server(NOTES, server.port, notes_arguments).start()
+        raise AssertionError("it took another server's port")
+    except Stopped as why:
+        return f"20 called off, none left; {str(why).split(',')[0]}"
+    finally:
+        await server.end()
 
 
 async def main():

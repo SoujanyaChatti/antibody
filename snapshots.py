@@ -114,6 +114,17 @@ class Server(Connected):
         self.binary, self.port, self.arguments, self.before, self.process = binary, port, arguments, before, None
 
     async def start(self):
+        """Or nothing: a start that is called off leaves no server behind, which would answer whoever comes next."""
+        with socket.socket() as other:
+            if not other.connect_ex(("127.0.0.1", self.port)):
+                raise Stopped(f"port {self.port} is in use, and requests would go to another server")
+        try:
+            return await self.launch()
+        except BaseException:
+            await self.end()
+            raise
+
+    async def launch(self):
         self.process = await asyncio.create_subprocess_exec(
             *self.before, self.binary, *self.arguments(self.port), stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL)
@@ -196,12 +207,12 @@ class Processes:
     async def fork(self, snapshot):
         """A server that goes on from the snapshot. Died when it does not live."""
         server = await self.start()
-        for frame in snapshot:
-            try:
+        try:
+            for frame in snapshot:
                 await server.ask(frame)
-            except Died:
-                await server.end()
-                raise
+        except BaseException:
+            await server.end()
+            raise
         return server
 
     async def remove(self, snapshot):
