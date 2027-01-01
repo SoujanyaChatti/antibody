@@ -5,14 +5,16 @@ a later request gets another reply than it should. A crash alone would not do: a
 to memory that can be read, and then the server gives a wrong answer and lives.
 """
 import asyncio
+import contextlib
 import random
+import time
 
 from points import Point
 from replay import Fork, batches
 from snapshots import Died
 from trace import Cold, Request
 
-AT_ONCE = 6         # forks running at one time beside the server that clients use
+AT_ONCE = 3         # forks at one time. Six are no faster on 4 CPUs, and their addresses repeat less often
 BETWEEN = 200       # of the requests between the cause and the crash, how many each fork is given
 
 
@@ -22,6 +24,7 @@ class Variations:
     def __init__(self, snapshots, case, same_reply, words, say):
         self.snapshots, self.case, self.same_reply, self.words, self.say = snapshots, case, same_reply, words, say
         self.gate, self.point, self.made, self.forks = asyncio.Semaphore(AT_ONCE), case.point, None, 0
+        self.retries, self.spent = 0, {"starting": 0.0, "attaching gdb": 0.0, "all": 0.0}
         at = case.requests.index(case.suspect)
         self.before, self.between = case.requests[:at], case.requests[at + 1:-1][:BETWEEN]
         self.suspect, self.trigger = words(case.suspect.frame), words(case.trigger.frame)
@@ -65,9 +68,19 @@ class Variations:
             await self.snapshots.remove(self.made)
             self.made = None
 
-    def fork(self):
+    @contextlib.asynccontextmanager
+    async def fork(self):
         self.forks += 1
-        return Fork(self.snapshots, self.point)
+        began = time.monotonic()
+        async with Fork(self.snapshots, self.point) as fork:
+            self.spent["starting"] += time.monotonic() - began
+            yield fork
+        self.spent["all"] += time.monotonic() - began
+
+    async def attach(self, fork, order):
+        began = time.monotonic()
+        await fork.attach(order)
+        self.spent["attaching gdb"] += time.monotonic() - began
 
     def renamed(self, said):
         """The same with names of the same length that nothing else uses. Otherwise a variation could change other
@@ -96,7 +109,7 @@ class Variations:
             try:
                 for batch in plan[:-1]:
                     replies += await fork.give(batch)
-                await fork.attach({"load": self.case.load})
+                await self.attach(fork, {"load": self.case.load})
                 try:
                     return replies, loads, False, (await fork.give(plan[-1]))[0]
                 finally:
@@ -107,7 +120,7 @@ class Variations:
     async def touches(self, plan, address):
         """Fork B: the places in the source that touched the address while the server did the first request."""
         async with self.fork() as fork:
-            await fork.attach({"touch": address})
+            await self.attach(fork, {"touch": address})
             try:
                 for batch in plan:
                     await fork.give(batch)
@@ -128,6 +141,7 @@ class Variations:
                     places = await self.touches(plan, address)
             if places is not None:
                 break
+            self.retries += 1
         else:
             raise Cold("addresses did not repeat three times in a row")
         other = [r.id for r, now in zip(self.between, replies[1:])

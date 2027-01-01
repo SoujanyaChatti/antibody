@@ -275,6 +275,8 @@ class Antibody:
             self.shelf.put(rule)
             self.event("rule made", rule=str(rule), build=rule.build, variations=len(search.tried),
                        harmful=sum(t["harmful"] for t in search.tried), forks=variations.forks,
+                       addresses_did_not_repeat=variations.retries,
+                       seconds_in_all_forks={k: round(v, 1) for k, v in variations.spent.items()},
                        seconds=round(time.monotonic() - began, 2), log_checked=judged, tried=search.tried)
         except (NoRule, Cold, NoDebugger) as why:
             self.event("no rule", why=str(why), seconds=round(time.monotonic() - began, 2),
