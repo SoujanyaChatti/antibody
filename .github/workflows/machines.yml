@@ -32,6 +32,9 @@ jobs:
             make demo DEMO="--cast demo.cast --result demo.json"
           elif [ "${{ matrix.what }}" = demo-outside ]; then
             make demo-outside DEMO="--cast demo-outside.cast --result demo-outside.json"
+          elif [ "${{ matrix.what }}" = forks-same ]; then
+            gcc -static-pie -g -O0 -U_FORTIFY_SOURCE -Wall -Werror notes.c -o notes
+            ~/venv/bin/python spikes/forks_same.py notes forks-same.json
           elif [ "${{ matrix.what }}" = vmm-watch ]; then
             gcc -static-pie -g -O0 -Wall spikes/probe.c -o spikes/probe
             ~/venv/bin/python spikes/vmm_watch.py spikes/probe vmm-watch.json
