@@ -11,6 +11,7 @@ import faulthandler
 import json
 import os
 import platform
+import secrets
 import signal
 import statistics
 import subprocess
@@ -26,6 +27,8 @@ import test_immunise as rules
 import test_points as points
 import test_real as real
 import test_trace as traces
+from datetime import timedelta
+
 from machines import PORT, Machine, Machines
 from snapshots import Died, Processes, Server, notes_arguments, redis_arguments
 from test_antibody import Client, Rig, say
@@ -191,6 +194,109 @@ async def on_real_immune(result):
     seed = f"{os.environ.get('GITHUB_RUN_ID')}-real"
     rule = await real.whole(real_rig, seed, result)
     result["controls"] = await real.controls(real_rig, seed, rule)
+
+
+CODE = ["antibody.py", "alone.py", "cleanse.py", "immunise.py", "points.py", "prove.py", "replay.py", "rules.py",
+        "share.py", "snapshots.py", "trace.py", "variations.py", "watcher.py"]
+
+
+class Inside:
+    """antibody.py in a machine of its own, and what it says."""
+
+    def __init__(self, shop, machine, *options, key):
+        self.shop, self.machine, self.options, self.key, self.events, self.noise = shop, machine, options, key, [], []
+
+    async def __aenter__(self):
+        # Without address randomisation, as on any computer where Trace runs servers as processes.
+        self.running = await self.shop.client.inside.exec(
+            self.machine, ["setarch", "-R", "python3", "/app/antibody.py", "--server", "notes", "--binary", "/notes",
+                           "--host", "0.0.0.0", "--log", "/tmp/antibody.log", *self.options],
+            env={"ANTIBODY_RULES_KEY": self.key, "PYTHONUNBUFFERED": "1"}, timeout=timedelta(minutes=30))
+        self.listening = asyncio.create_task(self.listen())
+        return self
+
+    async def listen(self):
+        rest = b""
+        async for said in self.running:
+            if isinstance(said, (virtax.Output, virtax.Errors)):
+                *lines, rest = (rest + said.bytes).split(b"\n")
+                for line in lines:
+                    try:
+                        self.events.append(json.loads(line))
+                    except ValueError:
+                        self.noise.append(line.decode(errors="replace"))
+
+    async def until(self, what, seconds, count=1):
+        async with asyncio.timeout(seconds):
+            while len(found := [e for e in self.events if e["what"] in what]) < count:
+                assert not self.listening.done(), f"antibody ended: {self.noise[-10:]}"
+                await asyncio.sleep(0.05)
+        return found[count - 1]
+
+    async def __aexit__(self, *_):
+        self.listening.cancel()
+        await asyncio.gather(self.listening, return_exceptions=True)
+
+
+async def on_rules_network(result):
+    """Two proxies on two machines. The one whose server crashes makes a rule and serves it, signed; the other one takes
+    it over their network, and takes no rule that is not signed with the shared key."""
+    files = [(f"/app/{name}", open(os.path.join(HERE, name), "rb").read()) for name in CODE]
+    files.append(("/notes.c", open(os.path.join(HERE, "notes.c"), "rb").read()))
+    shop = Machines(virtax.AsyncClient(), "docker.io/library/debian:13", [], files,
+                    packages=("python3", "gdb", "gcc", "libc6-dev"),
+                    build=("gcc", "-g", "-O0", "-U_FORTIFY_SOURCE", "/notes.c", "-o", "/notes"))
+    key = secrets.token_hex(24)
+    try:
+        await shop.join_network()
+        base = await shop.prepare()
+        one, two = [await shop.machine(await shop.client.image.point(base), memory=1024 * virtax.MiB) for _ in "12"]
+        address = next(d.address for d in one.shape.devices if isinstance(d, virtax.NetDevice))
+        result["machines"] = {"one": one.id, "two": two.id, "address_of_one": str(address)}
+        async with Inside(shop, one, "--trace", "--every", "1", "--rules", "/rules", "--serve-rules", "7070",
+                          key=key) as first, \
+                Inside(shop, two, "--rules", f"http://{address}:7070", key=key) as second:
+            try:
+                await asyncio.gather(first.until(["point"], 60), second.until(["point"], 60))
+                here, there = await Machine(shop, one).open(), await Machine(shop, two).open()
+                assert await here.ask(say("NOTE", "witness", "1 2")) == b"+OK\r\n"
+                for n in range(30):
+                    await here.ask(say("INCR", "n"))
+                await first.until(["point"], 10, 2)
+                assert await here.ask(say("NOTE", "bad", FATAL)) == b"+OK\r\n"
+                for n in range(30):
+                    await here.ask(say("INCR", "n"))
+                assert await here.ask(say("SUM", "bad")) == BLOCKED
+                made = await first.until(["rule made", "no rule"], 300)
+                assert made["what"] == "rule made", made
+                taken = await second.until(["rule taken"], 15)
+                died = next(e for e in first.events if e["what"] == "died")
+                result["rule"] = made["rule"]
+                result["seconds_from_the_crash"] = {"rule_made": round(made["at"] - died["at"], 2),
+                                                    "taken_on_the_other_machine": round(taken["at"] - died["at"], 2)}
+                assert b"is refused" in await there.ask(say("nOtE", "k", "x" * 40))
+                assert await there.ask(say("NOTE", "k", "1 2 3")) == b"+OK\r\n"
+                # Forged rules, left where the first proxy serves from: the second one has to turn them down.
+                other = {"build": made["build"], "command": "SET", "words": 3, "argument": 2, "longest": 0}
+                forged = {"unsigned.json": json.dumps(other),
+                          "another_key.json": json.dumps({"rule": other, "signature": "0" * 64})}
+                for name, text in forged.items():
+                    await shop.client.fs.write(one, f"/rules/{name}", text.encode())
+                await second.until(["not a rule"], 15, len(forged))
+                refused = [e for e in second.events if e["what"] == "not a rule"]
+                assert sorted(e["file"] for e in refused) == sorted(forged), refused
+                assert await there.ask(say("SET", "k", "v")) == b"+OK\r\n", "a forged rule was taken"
+                assert not [e for e in second.events if e["what"] == "rule taken" and "SET" in e["rule"]]
+                result["forged"] = {e["file"]: e["why"] for e in refused}
+                result["other_server_crashed"] = any(e["what"] == "died" for e in second.events)
+                assert not result["other_server_crashed"]
+                await here.hang_up()
+                await there.hang_up()
+            finally:
+                result["first_said"] = [{k: v for k, v in e.items() if k not in ("tried", "replays")} for e in first.events]
+                result["second_said"], result["noise"] = second.events, (first.noise + second.noise)[-20:]
+    finally:
+        await shop.close()
 
 
 async def on_disk(result):

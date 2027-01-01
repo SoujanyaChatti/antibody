@@ -17,7 +17,9 @@ from cleanse import LISTED, NotCleansed, cleanse
 from alone import Alone
 from immunise import NoRule, Search
 from points import Point, thin, to_try
+import share
 from rules import Shelf
+from share import Remote
 from snapshots import Died, NoDebugger, NoPoint, Processes, Stopped, notes_arguments, read_frame, redis_arguments
 from trace import Cold, Trace
 from variations import Variations
@@ -108,7 +110,7 @@ class Antibody:
         self.idle.set()
         self.events, self.stopped = [], None
         self.trace, self.traces, self.traced, self.kept = trace, asyncio.Queue(), [], None
-        self.shelf, self.rules, self.build = Shelf(rules) if rules else None, [], None
+        self.shelf, self.rules, self.build = rules if rules is None or isinstance(rules, Shelf) else Shelf(rules), [], None
         self.cleansing = cleanse
 
     def record(self, kind, number, data):
@@ -261,16 +263,23 @@ class Antibody:
 
     async def take_rules(self):
         """Takes what other proxies leave on the shelf, if it is for this build."""
+        unread = None
         while True:
-            for name, rule in self.shelf.new():
+            for name, rule, why in await self.shelf.look():
+                if name is None:        # the shelf could not be read; said once until it can be again
+                    if why != unread:
+                        self.event("rules not read", why=why)
+                    unread = why
+                    continue
+                unread = None
                 if not rule:
-                    self.event("not a rule", file=name)
+                    self.event("not a rule", file=name, why=why)
                 elif rule.build != self.build:
                     self.event("rule for another build", rule=str(rule), build=rule.build, this_build=self.build)
                 elif rule not in self.rules:
                     self.rules.append(rule)
                     self.event("rule taken", rule=str(rule), build=rule.build)
-            await asyncio.sleep(0.05)
+            await asyncio.sleep(0.05 if isinstance(self.shelf, Shelf) and not isinstance(self.shelf, Remote) else 0.5)
 
     async def immunise(self, trace, requests):
         """Looks for a rule that refuses the cause and everything like it, and nothing else. `requests` are the proven
@@ -552,9 +561,16 @@ def source(options):
 
 
 async def serve(options):
+    key = share.key_from_environment() if options.serve_rules or (options.rules or "").startswith("http") else None
+    rules = None if not options.rules else share.Remote(options.rules, key) if options.rules.startswith("http") \
+        else Shelf(options.rules, key)
     antibody = Antibody(source(options), options.log, not options.no_block, options.every,
-                        trace={} if options.trace else None, rules=options.rules, cleanse=options.cleanse)
-    listener = await asyncio.start_server(antibody.client, "127.0.0.1", options.port, limit=1 << 26, backlog=4096)
+                        trace={} if options.trace else None, rules=rules, cleanse=options.cleanse)
+    listener = await asyncio.start_server(antibody.client, options.host, options.port, limit=1 << 26, backlog=4096)
+    if options.serve_rules:
+        if not isinstance(rules, Shelf) or isinstance(rules, share.Remote):
+            raise SystemExit("--serve-rules needs --rules with a directory")
+        await share.serve(rules, options.serve_rules)
     running = asyncio.create_task(antibody.run())
     stop = asyncio.Event()
     for name in (signal.SIGTERM, signal.SIGINT):
@@ -579,8 +595,12 @@ if __name__ == "__main__":
     parser.add_argument("--every", type=float, help="seconds between points; none but the first unless given")
     parser.add_argument("--trace", action="store_true", help="look for the cause of each crash, in the background")
     parser.add_argument("--rules", help="a directory shared with other proxies: take rules from it, and with --trace "
-                                        "make one for each cause that is found")
+                                        "make one for each cause that is found. Or http://HOST:PORT, another computer's "
+                                        "--serve-rules, with the key in " + "ANTIBODY_RULES_KEY")
     parser.add_argument("--cleanse", action="store_true", help="with --trace: take a proven cause out of the server")
+    parser.add_argument("--serve-rules", type=int, metavar="PORT",
+                        help="serve the rules in --rules to other computers, signed with the key in " + share.KEY)
+    parser.add_argument("--host", default="127.0.0.1", help="where clients connect: 0.0.0.0 for every network")
     parser.add_argument("--log", default="antibody.log")
     parser.add_argument("--no-block", action="store_true", help="the control: recover, but block nothing")
     asyncio.run(serve(parser.parse_args()))

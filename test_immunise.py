@@ -6,17 +6,21 @@ judges in place of the forks, for answers that `notes` does not give. What needs
 `test_machines.py` runs the same on machines.
 """
 import asyncio
+import hashlib
 import os
 import random
 import re
 import subprocess
 import sys
 import tempfile
+import json
+from dataclasses import asdict
 
 import test_points
 from antibody import same_reply, say, words
 from immunise import NoRule, Search, cases, contents
-from rules import Rule, Shelf
+import share
+from rules import Rule, Shelf, sign
 from snapshots import Died, Processes, notes_arguments, read_frame, redis_arguments
 from test_antibody import REDIS, Rig
 from test_points import BLOCKED, HERE, NOTES, bulk
@@ -146,7 +150,7 @@ async def test_a_number_rule_is_narrow():
         assert not rule.refuses(said), said
     with tempfile.TemporaryDirectory() as shared:
         Shelf(shared).put(rule)
-        assert [r for _, r in Shelf(shared).new()] == [rule]
+        assert [r for _, r, _ in Shelf(shared).new()] == [rule]
     for wrong in ({"lowest": 5, "highest": 1}, {}, {"lowest": 1, "keywords": [[2, "X"]]}, {"lowest": "1"}):
         try:
             Rule(BUILD, "HRANDFIELD", 4, 2, **wrong)
@@ -164,9 +168,60 @@ async def test_the_shelf():
                                   '"argument": 9, "longest": 1}' % BUILD)):
             with open(os.path.join(shared, f"bad{n}.json"), "w") as file:
                 file.write(text)
-        got = [rule for _, rule in other.new()]
+        got = [rule for _, rule, _ in other.new()]
         assert got.count(rule) == 1 and got.count(None) == 4 and not list(other.new())
     return "a rule comes over once, and four files that hold none are passed over"
+
+
+async def test_rules_over_the_network():
+    """A proxy takes signed rules from another one's shelf over HTTP, and none that is not signed with the shared key."""
+    key, rule = b"k" * 32, Rule(BUILD, "NOTE", 3, 2, FITS)
+    with tempfile.TemporaryDirectory() as shared:
+        served = Shelf(shared, key)
+        server = await share.serve(served, 0, "127.0.0.1")
+        url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+        try:
+            reader, wrong_key = share.Remote(url, key), share.Remote(url, b"w" * 32)
+            served.put(rule)
+            assert [(r, why) for _, r, why in await reader.look()] == [(rule, None)]
+            other = Rule(BUILD, "SET", 3, 2, 1)
+            forged = {"unsigned.json": json.dumps(asdict(other)),
+                      "signed_with_another_key.json": json.dumps({"rule": asdict(other),
+                                                                  "signature": sign(b"x" * 32, asdict(other))}),
+                      "changed_after_signing.json": json.dumps({"rule": {**asdict(rule), "longest": 0},
+                                                                "signature": sign(key, asdict(rule))})}
+            for name, text in forged.items():
+                with open(os.path.join(shared, name), "w") as file:
+                    file.write(text)
+            got = {name: (r, why) for name, r, why in await reader.look()}
+            assert set(got) == set(forged) and all(r is None for r, _ in got.values()), got
+            assert all(why for _, why in got.values())
+            assert all(r is None for _, r, _ in await wrong_key.look()), "a reader with another key took a rule"
+            assert [r for _, r, _ in Shelf(shared, key).new()].count(None) == 3, "the directory is checked as well"
+            missing = await share.Remote("http://127.0.0.1:1", key).look()
+            assert missing[0][0] is None and "could not be read" in missing[0][2]
+        finally:
+            server.close()
+        # Two proxies: one serves its shelf, the other takes the rule from it, and refuses what the rule says.
+        with open(NOTES, "rb") as program:
+            rule = Rule(hashlib.file_digest(program, "sha256").hexdigest(), "NOTE", 3, 2, FITS)
+        served.put(rule)
+        rig = Rig(snapshots=processes(), rules=share.Remote(url, key))
+        server = await share.serve(served, int(url.rsplit(":", 1)[1]), "127.0.0.1")
+        try:
+            async with rig:
+                async with asyncio.timeout(10):
+                    while not rig.count("rule taken"):
+                        await asyncio.sleep(0.05)
+                assert rig.count("not a rule") == 3 and rig.antibody.rules == [rule], rig.antibody.events
+                assert rig.count("rule for another build") == 1
+                client = await rig.client()
+                assert b"is refused" in await client.ask("NOTE", "k", "x" * 25)
+                assert await client.ask("NOTE", "k", "x" * 24) == b"+OK\r\n"
+        finally:
+            server.close()
+    return (f"1 signed rule taken over HTTP, {len(forged)} forged ones refused: {sorted(w for _, w in got.values())}; "
+            "a reader with another key takes none")
 
 
 # What a right `notes` would answer. The server is never asked for it.
