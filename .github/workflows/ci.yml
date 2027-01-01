@@ -7,7 +7,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {what: test_antibody, about: "Record and Recover, against a real Redis"}
+          - {what: test_points, about: "recovery from points, against notes and its planted bug"}
+          - {what: test_trace, about: "Trace and Prove, against processes at fixed addresses"}
+          - {what: test_immunise, about: "Immunise, against processes at fixed addresses"}
+          - {what: spike, about: "the first spike, a planted overflow traced from its crash to its cause"}
+    name: ${{ matrix.what }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Redis, gcc and gdb
@@ -21,27 +31,16 @@ jobs:
           redis-server --version
           gcc --version | head -1
           gdb --version | head -1
-      - name: Record and Recover, against a real Redis
+      - name: Test ${{ matrix.about }}
         run: |
-          ulimit -n 8192
-          python3 test_antibody.py
-      - name: Recovery from points, against notes and its planted bug
-        run: |
-          ulimit -n 8192
-          python3 test_points.py
-      - name: Trace and Prove, against processes at fixed addresses
-        run: |
-          ulimit -n 8192
-          sudo sysctl -q kernel.yama.ptrace_scope=0
-          python3 test_trace.py
-      - name: Immunise, against processes at fixed addresses
-        run: |
-          ulimit -n 8192
-          python3 test_immunise.py
-      - name: The first spike, a planted overflow traced from its crash to its cause
-        working-directory: spikes
-        run: |
-          set -o pipefail
-          gcc -g -O0 victim.c -o victim
-          gdb -batch -x trace.py ./victim | tee trace.out
-          grep -Fx 'LAST WRITER: request 10, line 7' trace.out
+          if [ "${{ matrix.what }}" = spike ]; then
+            cd spikes
+            set -o pipefail
+            gcc -g -O0 victim.c -o victim
+            gdb -batch -x trace.py ./victim | tee trace.out
+            grep -Fx 'LAST WRITER: request 10, line 7' trace.out
+          else
+            ulimit -n 8192
+            sudo sysctl -q kernel.yama.ptrace_scope=0
+            python3 ${{ matrix.what }}.py
+          fi

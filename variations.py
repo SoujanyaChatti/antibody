@@ -12,7 +12,7 @@ from replay import Fork, batches
 from snapshots import Died
 from trace import Cold, Request
 
-AT_ONCE = 3         # forks running at one time beside the server that clients use
+AT_ONCE = 6         # forks running at one time beside the server that clients use
 BETWEEN = 200       # of the requests between the cause and the crash, how many each fork is given
 
 

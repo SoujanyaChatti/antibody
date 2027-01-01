@@ -172,6 +172,7 @@ async def first_crash(rig, seed, seconds=240):
     """200 harmless requests with a bad note among them, then the crash. What the search for a rule ended in."""
     rng, keys = random.Random(seed), [f"k{n}" for n in range(12)]
     client, bad_at = await rig.client(), rng.randrange(20, 180)
+    assert await client.ask("NOTE", "witness", "1 2") == b"+OK\r\n"
     for n in range(200):
         if n == bad_at:
             text = bytes(rng.choices(b"abcdefgh 0123456789", k=rng.randrange(29, 41))).decode()
@@ -180,6 +181,7 @@ async def first_crash(rig, seed, seconds=240):
             await client.ask(*traffic(rng, keys))
         if n == 100:
             await rig.antibody.take()
+    assert await client.ask("SUM", "witness") == b":3\r\n"
     assert await client.ask("SUM", "k1", "bad") == BLOCKED
     await traced(rig)
     async with asyncio.timeout(seconds):
@@ -300,6 +302,11 @@ async def refuses_a_harmless_one(rig):
                 said = str(why)
             else:
                 raise AssertionError("a rule that refuses a harmless request got through")
+            # A request that only changes what another one is answered is harmful too. A rename would prevent it here.
+            names, variations.names = variations.names, set()
+            quiet = await variations.judge([b"NOTE", b"witness", b"5"])
+            variations.names = names
+            assert quiet["why"] == ["wrong later reply"] and len(quiet["replies_changed"]) == 1, quiet
             # And what a search would find that calls only crashes harmful.
             async def crashes_only(several):
                 return [{**v, "harmful": v["trigger_crashes"]} for v in await variations.judge_all(several)]
@@ -309,7 +316,7 @@ async def refuses_a_harmless_one(rig):
                 alone = f"no rule: {why}"
         number = int(re.search(r"refuse request (\d+)", said)[1])
         assert len(words(rig.antibody.entries[number].frame)[2]) == FITS, said
-        return {"too_strict": said, "with_crashes_as_the_only_harm": alone}
+        return {"too_strict": said, "harmful_only_by_a_later_reply": quiet, "with_crashes_as_the_only_harm": alone}
 
 
 async def no_case_no_rule(rig):
