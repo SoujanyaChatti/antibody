@@ -440,6 +440,11 @@ class Antibody:
                 bad.append(points.pop(0))
                 self.event("stepped back", position=bad[-1].position)
                 continue
+            except Stopped:
+                # A confirmed reply has changed. Damage in memory can do that too, and a person will ask what did it.
+                if self.trace is not None:
+                    self.trace_later(open_ones[0], upto)
+                raise
             answers = []
             for entry in open_ones:
                 if entry.skipped:

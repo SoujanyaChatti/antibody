@@ -366,6 +366,24 @@ async def test_a_stop_is_traced_too():
         return f"stopped, then named request {said['requests'][0]}, with the crash at {said['trigger']}"
 
 
+async def test_a_changed_reply_is_traced_too():
+    """Recovery stops when a confirmed reply comes out differently. What crashed the server is looked for all the same."""
+    async with Rig(snapshots=processes(), trace={} if GDB else {"watch": False}) as rig:
+        client = await rig.client()
+        for n in range(10):
+            await client.ask("NOTE", f"k{n}", n)
+        assert await client.ask("INCR", "n") == b":1\r\n"
+        # Stands for an answer that damaged memory changed: the log has one, and a replay gives another.
+        rig.antibody.entries[-1].reply = b":3\r\n"
+        await client.ask("NOTE", "bad", FATAL)
+        assert b"stopped" in await client.ask("SUM", "bad") and "and now" in rig.antibody.stopped
+        said = await traced(rig)
+        # Under the watchpoint every reply has to be that of the first time, so this goes the other way.
+        right(rig, said, say("NOTE", "bad", FATAL), "leaving requests out")
+        assert not GDB or "answered differently" in said["trail_went_cold"], said
+        return f"stopped, then named request {said['requests'][0]}"
+
+
 async def test_prove_refuses_an_innocent():
     """The control for Prove: blame another request, and it has to say no."""
     async with Rig(snapshots=processes()) as rig:
