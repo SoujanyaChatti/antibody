@@ -36,7 +36,6 @@ class Case:
     trigger: object
     site: dict          # where in the source the bad write was
     load: int           # the instruction that loads the pointer
-    turn: int           # how many times it runs in the trigger before the time that matters
 
 
 async def smallest(requests, crashes):
@@ -106,13 +105,13 @@ class Trace:
                 self.trigger, said["trigger"] = trigger, trigger.id
             if self.watch:
                 try:
-                    point, request, site, turn, loaded_by = await self.follow()
+                    point, request, site, loaded_by = await self.follow()
                     proof = await self.proof(point, [request])
                     if not proof["proven"]:
                         said["unproven_suspect"] = {"request": request.id, **site, "prove": proof}  # for a person
                         raise Cold(f"request {request.id} wrote last, but it is not proven")
                     if request is not self.trigger:
-                        self.case = Case(point, self.after(point), request, self.trigger, site, self.load, turn)
+                        self.case = Case(point, self.after(point), request, self.trigger, site, self.load)
                     return self.report(said, [request], "watchpoint", point, proof, **site, loaded_by=loaded_by)
                 except (Cold, NoDebugger) as why:
                     said["trail_went_cold"] = str(why)
@@ -170,7 +169,7 @@ class Trace:
             self.single = [self.trigger]
             for _ in range(4):      # batches, then one by one inside one of them; more only if the last write moves
                 plan = self.plan(requests)
-                address, turn, crash = await self.address(point, plan)
+                address, crash = await self.address(point, plan)
                 hit = await self.last_write(point, plan, address, crash)
                 if not hit or len(hit[0]) == 1:
                     break
@@ -181,7 +180,7 @@ class Trace:
                 (request,), site = hit
                 if not site["line"]:
                     raise Cold(f"request {request.id} wrote last, in code without lines")
-                return point, request, site, turn, self.loaded_by
+                return point, request, site, self.loaded_by
         raise Cold("the address is not written after any of the points")
 
     async def play(self, fork, plan, what):
@@ -229,7 +228,7 @@ class Trace:
             loads = fork.during(plan[-1], "load")
         if not loads or loads[-1]["value"] != crash["pointer"]:
             raise Cold("the pointer that crashed is not the one that was loaded")
-        return loads[-1]["address"], len(loads) - 1, crash
+        return loads[-1]["address"], crash
 
     async def last_write(self, point, plan, address, crash):
         """Fork B: the batch that wrote to the address last, and where in the source. None: it was not written."""
@@ -270,38 +269,3 @@ class Trace:
                 found = needed if len(needed) == 1 else found
             return point, found
         raise Cold("the damage is inside every point")
-
-    async def writes(self, case, request):
-        """Does this request, in the place of the suspect, write to the address that the pointer is read from?
-
-        The address is found anew, since another request may move it. A correct request may write there too, when it
-        sets the pointer up, so `corrupts` asks for a write from the place in the source that the trace named. A write
-        that leaves the same bytes there is not seen.
-        """
-        requests = [request if r is case.suspect else r for r in case.requests]
-        plan = batches(requests, requests if len(requests) <= self.one_by_one else [request, case.trigger])
-
-        async def run(*orders):
-            async with Fork(self.snapshots, case.point) as fork:
-                await fork.attach({"load": case.load}, *orders)
-                reply = None
-                try:
-                    for batch in plan:
-                        reply = await fork.give(batch)
-                except Died:
-                    if batch is not plan[-1]:
-                        raise Cold("the server died before the trigger")
-                    reply = None
-                loads = fork.during(plan[-1], "load")
-                if len(loads) <= case.turn:
-                    raise Cold("the trigger does not load the pointer any more")
-                own = next(b for b in plan if request in b)
-                return loads[case.turn]["address"], fork.during(own, "write"), reply and reply[0]
-
-        address, _, _ = await run()
-        again, writes, reply = await run({"watch": address})
-        if again != address:
-            raise Cold("addresses did not repeat")
-        places = [{k: w[k] for k in ("function", "file", "line")} for w in writes]
-        return {"corrupts": case.site in places, "writes": places, "address": hex(address),
-                "trigger_crashes": reply is None, "trigger_reply": reply and reply.decode("latin1").strip()}

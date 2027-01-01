@@ -21,6 +21,7 @@ import traceback
 
 import virtax
 
+import test_immunise as rules
 import test_points as points
 import test_trace as traces
 from machines import PORT, Machine, Machines
@@ -331,6 +332,31 @@ async def on_trace_controls(result):
 async def on_trace_long(result):
     async with tracing_rigs(result) as rig:
         result.update(await traces.long_replay(rig(), 50_000))
+
+
+def maker(rig):
+    """Rigs for `rules.whole`: gdb only where a crash is traced, and the fixed build in one."""
+    def make(kind, shared):
+        if kind == "first":
+            made = rig()
+            made.antibody.shelf = rules.Shelf(shared)
+            return made
+        return Rig(snapshots=Machines.notes(os.path.join(HERE, "notes-fixed" if kind == "fixed" else "notes")),
+                   rules=shared)
+    return make
+
+
+async def on_immune_servers(result):
+    async with tracing_rigs(result) as rig:
+        result.update(await rules.whole(maker(rig), os.environ.get("GITHUB_RUN_ID")))
+
+
+async def on_immune_controls(result):
+    with tempfile.TemporaryDirectory() as shared:
+        async with tracing_rigs(result) as rig:
+            result["the_log_is_checked"] = await rules.refuses_a_harmless_one(maker(rig)("first", shared))
+        result["redis_debug_segfault"] = await rules.no_case_no_rule(
+            Rig(snapshots=machines("redis"), trace={}, rules=shared))
 
 
 async def load(host, port, seconds, clients=100):

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis, rate-processes, trace-first, trace-runs-1 to -4, trace-edges, trace-controls, trace-long"
+        description: "Which, as a JSON list: m1, first, hold, cases, crashes-notes, crashes-redis, disk, rate-notes, rate-redis, rate-processes, trace-first, trace-runs-1 to -4, trace-edges, trace-controls, trace-long, immune-servers, immune-controls"
         default: '["first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes"]'
 permissions:
   contents: read
@@ -80,6 +80,7 @@ jobs:
             ~/venv/bin/python spikes/m1.py /tmp/probe m1.json
           else
             gcc -static-pie -g -O0 -U_FORTIFY_SOURCE -Wall -Werror notes.c -o notes
+            gcc -static-pie -g -O0 -U_FORTIFY_SOURCE -Wall -Werror -DFIXED notes.c -o notes-fixed
             ~/venv/bin/python test_machines.py ${{ matrix.what }} ${{ matrix.what }}.json
           fi
       - uses: actions/upload-artifact@v7

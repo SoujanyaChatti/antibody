@@ -224,6 +224,12 @@ class Machines:
             raise Stopped(f"no machine from the point: {why}")      # the cluster's trouble, not the server's
         return await self.connect(machine, 5)
 
+    async def build(self, server):
+        code, said = await self.run(server.machine, "sh", "-c", 'sha256sum "$(command -v "$0")"', self.command[0])
+        if code:
+            raise Stopped(f"the server's program cannot be hashed: {said}")
+        return said.split()[0]
+
     async def debug(self, server):
         if not self.base:
             raise NoDebugger("there is no gdb in this machine")

@@ -15,13 +15,14 @@ import sys
 import time
 
 import test_points
-from antibody import shape
+from antibody import same_reply, say as say_words, shape, words
 from prove import prove
 from replay import batches
 from snapshots import Processes, notes_arguments, redis_arguments
 from test_antibody import REDIS, Rig, say
 from test_points import BLOCKED, FATAL, HERE, NOTES, bulk
 from trace import Request
+from variations import Variations
 
 GDB = platform.system() == "Linux" and platform.machine() == "x86_64" and shutil.which("gdb")
 with open(os.path.join(HERE, "notes.c")) as source:
@@ -177,11 +178,13 @@ async def edges(rig):
         assert await client.ask("SUM", "bad") == BLOCKED
         right(rig, await traced(rig), say(*note(32)), "watchpoint")
         trace, out = rig.antibody.traced[-1], {}
-        for size in 24, 25, 26, 27:
-            out[size] = {**await trace.writes(trace.case, Request(-1, say(*note(size)))),
-                         "right_answer": f":{(size + 1) // 2}"}
+        async with Variations(rig.antibody.snapshots, trace.case, same_reply, words, say_words) as variations:
+            for size in 24, 25, 26, 27:
+                said = await variations.judge(words(say(*note(size))), fully=True)
+                out[size] = {"corrupts": "writes to the address" in said["why"], **said,
+                             "right_answer": f":{(size + 1) // 2}"}
         assert [out[s]["corrupts"] for s in out] == [False, True, True, True], out
-        assert out[24]["writes"] and out[24]["trigger_reply"] == out[24]["right_answer"], out
+        assert out[24]["touched_by"] and out[24]["trigger_reply"] == out[24]["right_answer"], out
         # Where the few replaced bytes make the pointer lead depends on where the memory starts in this machine. So a
         # crash is not certain, and neither is its absence; what is certain is that the answer is not the right one.
         for size in 25, 26, 27:

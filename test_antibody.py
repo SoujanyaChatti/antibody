@@ -8,6 +8,7 @@ import os
 import random
 import sys
 import tempfile
+import time
 
 from antibody import Antibody
 from snapshots import Processes, Server, read_frame
@@ -40,7 +41,8 @@ class Rig:
         self.at = Rig.port
         self.log = tempfile.mktemp(prefix="antibody-", suffix=".log")
         self.antibody = Antibody(snapshots or Processes(REDIS, self.at + 1), self.log, blocking, **more)
-        self.antibody.event = lambda what, **more: self.antibody.events.append({"what": what, **more})
+        self.antibody.event = lambda what, **more: self.antibody.events.append(
+            {"what": what, "at": time.time(), **more})
 
     async def __aenter__(self):
         self.listener = await asyncio.start_server(self.antibody.client, "127.0.0.1", self.at, limit=1 << 26,

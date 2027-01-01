@@ -4,12 +4,15 @@
 replaying them, so it costs time but behaves alike. `machines.Machines` has the same calls and takes real ones.
 """
 import asyncio
+import hashlib
 import itertools
 import json
 import os
+import shutil
 import socket
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
 
 class Died(Exception):
     """The server went away."""
@@ -152,6 +155,11 @@ class Processes:
         if not taken:
             self.first = server
         return await server.start()
+
+    async def build(self, server):
+        """Which build of the server this is: the hash of its program."""
+        with open(shutil.which(self.binary), "rb") as file:
+            return hashlib.file_digest(file, "sha256").hexdigest()
 
     async def debug(self, server):
         gdb = await asyncio.create_subprocess_exec(

@@ -3,6 +3,7 @@ instruction, and the crash, and after each report it waits to be told to go on. 
 whoever sent it a request knows which one the report belongs to.
 
 A report is a line of JSON after "antibody ". Orders are lines of JSON on descriptor 3: {"watch": ADDRESS},
+{"touch": ADDRESS},
 {"load": ADDRESS OF THE INSTRUCTION} and "go". x86-64 Linux only.
 """
 import json
@@ -114,7 +115,7 @@ def main():
     quiet("handle SIGPIPE nostop noprint pass")
     gdb.events.stop.connect(stops.append)
     gdb.events.exited.connect(stops.append)
-    orders, watch, watched, load = os.fdopen(3), None, None, None
+    orders, watch, watched, load, touch = os.fdopen(3), None, None, None, None
     tell("ready", pid=int(pid))
     while True:
         for line in orders:
@@ -124,6 +125,9 @@ def main():
             if "watch" in order:
                 watched = order["watch"]
                 watch = gdb.Breakpoint(f"*(long*){watched}", gdb.BP_WATCHPOINT, gdb.WP_WRITE)
+            if "touch" in order:    # reads too, and writes that change nothing, which a watch does not see
+                watched = order["touch"]
+                touch = gdb.Breakpoint(f"*(long*){watched}", gdb.BP_WATCHPOINT, gdb.WP_ACCESS)
             if "load" in order:
                 load = Load(order["load"])
         else:
@@ -147,6 +151,8 @@ def main():
             report["load"] = {"address": load.address(), "value": value(load.address())}
         if watch in stop.breakpoints:
             report["write"] = {"hardware": watch.type == gdb.BP_HARDWARE_WATCHPOINT, "value": value(watched), **site()}
+        if touch in stop.breakpoints:
+            report["touch"] = {"value": value(watched), **site()}
         tell("stop", **report)
 
 

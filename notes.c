@@ -5,7 +5,8 @@
  * PING · SET key value · GET key · INCR key · NOTE key text · SUM key [key ...] (adds up the numbers in the notes)
  *
  * PLANTED BUG 1, on purpose: NOTE copies its text into 24 bytes without checking the length. A longer text runs over
- * the pointer behind it. Nothing happens then; a later SUM of that key follows the pointer.
+ * the pointer behind it. Nothing happens then; a later SUM of that key follows the pointer. With -DFIXED the length is
+ * checked: another build, for the tests.
  */
 #include <arpa/inet.h>
 #include <errno.h>
@@ -117,6 +118,12 @@ static void answer(struct client *to, struct word *said, int count) {
         entry->value = copy(line, sprintf(line, "%ld", number + 1));
         say_number(to, number + 1);
     } else if (is(said[0], "NOTE") && count == 3) {
+#ifdef FIXED
+        if (said[2].size > (long)sizeof entry->note->text) {
+            say_text(to, "-ERR the text is too long\r\n");
+            return;
+        }
+#endif
         take_note(said[1], said[2]);
         say_text(to, "+OK\r\n");
     } else if (is(said[0], "SUM") && count >= 2) {

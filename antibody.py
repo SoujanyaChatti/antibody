@@ -13,9 +13,12 @@ import json
 import signal
 import time
 
+from immunise import NoRule, Search
 from points import Point, thin, to_try
-from snapshots import Died, NoPoint, Processes, Stopped, notes_arguments, read_frame, redis_arguments
-from trace import Trace
+from rules import Shelf
+from snapshots import Died, NoDebugger, NoPoint, Processes, Stopped, notes_arguments, read_frame, redis_arguments
+from trace import Cold, Trace
+from variations import Variations
 
 # One upstream connection carries every client, so commands that change the connection's state are refused.
 STATEFUL = {b"MULTI", b"EXEC", b"DISCARD", b"WATCH", b"UNWATCH", b"SELECT", b"SUBSCRIBE", b"PSUBSCRIBE", b"SSUBSCRIBE",
@@ -38,6 +41,10 @@ def words(frame):
         out.append(frame[end + 2:end + 2 + size])
         at = end + 2 + size + 2
     return out
+
+
+def say(*said):
+    return b"*%d\r\n" % len(said) + b"".join(b"$%d\r\n%s\r\n" % (len(w), w) for w in said)
 
 
 def shape(frame):
@@ -77,10 +84,11 @@ class Entry:
 
 class Antibody:
     def __init__(self, snapshots, log, blocking=True, every=None, release_early=False, patience=5,
-                 trace=None):
+                 trace=None, rules=None):
         """`every` is the time between points in seconds; without it only the first is taken, before any request.
         `release_early` is a control: it lets requests on before the point is ready. `trace` turns on the search for
-        the cause of each crash; it is a dictionary of options for Trace."""
+        the cause of each crash; it is a dictionary of options for Trace. `rules` is the directory that rules are taken
+        from, and where one goes that this server's crash has led to."""
         self.snapshots, self.blocking, self.every = snapshots, blocking, every
         self.release_early, self.patience = release_early, patience
         self.log = open(log, "wb", buffering=0)     # unbuffered: a record is with the kernel before anything goes on
@@ -89,7 +97,8 @@ class Antibody:
         self.held, self.unanswered, self.idle, self.taking = False, 0, asyncio.Event(), asyncio.Lock()
         self.idle.set()
         self.events, self.stopped = [], None
-        self.trace, self.traces, self.traced = trace, asyncio.Queue(), []
+        self.trace, self.traces, self.traced, self.kept = trace, asyncio.Queue(), [], None
+        self.shelf, self.rules, self.build = Shelf(rules) if rules else None, [], None
 
     def record(self, kind, number, data):
         self.log.write(b"%s %d %d\n" % (kind, number, len(data)) + data + b"\n")
@@ -99,12 +108,15 @@ class Antibody:
         print(json.dumps(self.events[-1]), flush=True)
 
     async def run(self):
-        ticking, tracing = None, asyncio.create_task(self.trace_all())
+        ticking, taking, tracing = None, None, asyncio.create_task(self.trace_all())
         try:
             self.server = await self.snapshots.start()
             await self.take()
             if not self.points:
                 raise Stopped("the first point could not be taken")
+            if self.shelf:
+                self.build = await self.snapshots.build(self.server)
+                taking = asyncio.create_task(self.take_rules())
             if self.every:
                 ticking = asyncio.create_task(self.tick())
             while True:
@@ -121,7 +133,7 @@ class Antibody:
             self.stop(str(why))
             await self.traces.join()        # earlier crashes are still looked into
         finally:
-            for task in filter(None, (ticking, tracing)):
+            for task in filter(None, (ticking, taking, tracing)):
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
 
@@ -207,14 +219,85 @@ class Antibody:
                 if trace.case:
                     self.traced.append(trace)
                     kept = trace.case.point     # to try variations of the cause from
+                if said["found"] and self.shelf:
+                    await self.immunise(trace, said["requests"])
             except Exception as why:        # whatever it is, clients must not notice, and the next trace must run
                 self.event("trace failed", trigger=trigger.id, why=f"{type(why).__name__}: {why}")
             finally:
+                if kept:        # only the last one
+                    points, self.kept = [*points, *filter(None, [self.kept])], kept
+                    points.remove(kept)
                 for point in points:
-                    if point is not kept:
-                        point.holders -= 1
-                        await self.let_go(point)
+                    point.holders -= 1
+                    await self.let_go(point)
                 self.traces.task_done()
+
+    def refused(self, frame):
+        if self.blocking and shape(frame) in self.blocked:
+            return b"-ERR antibody: this request crashed the server and is blocked\r\n"
+        if self.rules:
+            said = words(frame)
+            for rule in self.rules:
+                if rule.refuses(said):
+                    return f"-ERR antibody: {rule} corrupts this build of the server and is refused\r\n".encode()
+        return refusal(frame)
+
+    async def take_rules(self):
+        """Takes what other proxies leave on the shelf, if it is for this build."""
+        while True:
+            for name, rule in self.shelf.new():
+                if not rule:
+                    self.event("not a rule", file=name)
+                elif rule.build != self.build:
+                    self.event("rule for another build", rule=str(rule), build=rule.build, this_build=self.build)
+                elif rule not in self.rules:
+                    self.rules.append(rule)
+                    self.event("rule taken", rule=str(rule), build=rule.build)
+            await asyncio.sleep(0.05)
+
+    async def immunise(self, trace, requests):
+        """Looks for a rule that refuses the cause and everything like it, and nothing else. `requests` are the proven
+        cause: without a case, the faulty line is not known."""
+        began, search = time.monotonic(), None
+        try:
+            if not trace.case:
+                raise NoRule("the crashing request is itself the cause, so there is no earlier write to look for"
+                             if requests == [trace.trigger.id] else "the trace did not find the faulty line")
+            suspect = words(trace.case.suspect.frame)
+            if any(rule.refuses(suspect) for rule in self.rules):
+                raise NoRule("there is one already that refuses this request")
+            async with Variations(self.snapshots, trace.case, same_reply, words, say) as variations:
+                search = Search(suspect, variations.judge_all, self.build)
+                rule = await search.rule()
+                judged = await self.fits_the_log(rule, variations, trace.case.suspect)
+            # Nothing was awaited since the last request in the log was looked at, so none has slipped through.
+            self.rules.append(rule)
+            self.shelf.put(rule)
+            self.event("rule made", rule=str(rule), build=rule.build, variations=len(search.tried),
+                       harmful=sum(t["harmful"] for t in search.tried), forks=variations.forks,
+                       seconds=round(time.monotonic() - began, 2), log_checked=judged, tried=search.tried)
+        except (NoRule, Cold, NoDebugger) as why:
+            self.event("no rule", why=str(why), seconds=round(time.monotonic() - began, 2),
+                       tried=search.tried if search else [])
+        except Exception as why:        # as in trace_all: clients must not notice
+            self.event("no rule", why=f"it failed: {type(why).__name__}: {why}")
+
+    async def fits_the_log(self, rule, variations, suspect):
+        """Goes through every confirmed request, also those that come meanwhile. One that the rule would refuse is
+        tried in a fork: if it is harmless, there will be no rule."""
+        at, refused = 0, []
+        while True:
+            upto = min(self.first_unanswered(), at + 2000)
+            new = [e for e in self.entries[at:upto] if not e.skipped and e is not suspect
+                   and len(e.frame) > rule.longest and rule.refuses(words(e.frame))]
+            at, refused = upto, refused + new
+            for entry, verdict in zip(new, await variations.judge_all([words(e.frame) for e in new]) if new else ()):
+                if not verdict["harmful"]:
+                    raise NoRule(f"{rule}: that would refuse request {entry.id}, which is harmless")
+            if at == self.first_unanswered():
+                return {"confirmed_requests": at, "would_be_refused": [suspect.id, *(e.id for e in refused)],
+                        "of_these_harmless": 0}
+            await asyncio.sleep(0)      # clients come first
 
     async def send(self):
         """Gives requests their order: logged first, then sent, one after another on one connection."""
@@ -223,8 +306,7 @@ class Antibody:
                 self.work.clear()
                 await self.work.wait()
             frame, answer = self.waiting.popleft()
-            no = b"-ERR antibody: this request crashed the server and is blocked\r\n" \
-                if self.blocking and shape(frame) in self.blocked else refusal(frame)
+            no = self.refused(frame)
             if no:
                 answer.set_result(no)
                 continue
@@ -402,7 +484,7 @@ def source(options):
 
 async def serve(options):
     antibody = Antibody(source(options), options.log, not options.no_block, options.every,
-                        trace={} if options.trace else None)
+                        trace={} if options.trace else None, rules=options.rules)
     listener = await asyncio.start_server(antibody.client, "127.0.0.1", options.port, limit=1 << 26, backlog=4096)
     running = asyncio.create_task(antibody.run())
     stop = asyncio.Event()
@@ -426,6 +508,8 @@ if __name__ == "__main__":
     parser.add_argument("--machines", action="store_true", help="run the server in virtual machines")
     parser.add_argument("--every", type=float, help="seconds between points; none but the first unless given")
     parser.add_argument("--trace", action="store_true", help="look for the cause of each crash, in the background")
+    parser.add_argument("--rules", help="a directory shared with other proxies: take rules from it, and with --trace "
+                                        "make one for each cause that is found")
     parser.add_argument("--log", default="antibody.log")
     parser.add_argument("--no-block", action="store_true", help="the control: recover, but block nothing")
     asyncio.run(serve(parser.parse_args()))
