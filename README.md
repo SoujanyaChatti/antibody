@@ -49,17 +49,19 @@ summary has the tables of this page.
 ## What is new
 
 Each part has been done before. **Sweeper** (2007) already went from a checkpoint to the cause of an attack, to "antibodies" for
-other hosts and to recovery, for one process; see [Credits](#credits). This is what we add, for a whole machine that is not changed
-for it, with clients connected:
+other hosts and to recovery, for one process; see [Credits](#credits). Antibody does this for a whole machine, with the server
+unchanged and its clients connected:
 
-- **From a crash to an older request, by the address.** The crash shows a bad pointer. Forks of one point repeat addresses, so
-  a second fork can watch the very address that the first one read, and names the request and the source line that wrote it.
-- **The cause is proven, not guessed.** 15 more forks: with the request, without it, and without some other one instead.
-- **A rule for servers that have not crashed.** The limit comes out of forks, one thing varied at a time. "Harmful" includes the
+- **From a crash to a source line.** The crash shows a bad pointer. Forks of one point repeat addresses, so a second fork can
+  watch the very address that the crash read, and names the request and the line that wrote it, however long before. 15 more
+  forks then prove it: with the request, without it, and without some other one instead.
+- **Recovery with clients connected.** The server comes back from a point and a replay. Clients wait and are not disconnected, and
+  every confirmed reply is checked.
+- **Protection for servers that never crashed.** The limit comes out of forks, one thing varied at a time. "Harmful" includes the
   wrong answers of a server that lives on. A rule that does not fit every variation, or that would refuse a harmless request in
   the log, is not made.
-- **The damage is taken out while clients write.** The server is replaced by one that never had the request, if every other
-  confirmed reply stays the same.
+- **Damage removed while clients write.** The server is replaced by one that never had the request, if every other confirmed
+  reply stays the same.
 
 ## How it uses Virtax
 
@@ -275,15 +277,3 @@ fixed build.
   recording of the execution, by starting again from a point.
 - **Delta debugging** (Zeller and Hildebrandt, 2002): `ddmin`, for when the trail goes cold.
 - [`AryanMashalkar/vx-karpenter`](https://github.com/AryanMashalkar/vx-karpenter) showed how to make a GitHub runner a cluster.
-
-**The closest other entries we know**, as their READMEs described them on 1 January 2027:
-
-- [**MITOSIS**](https://github.com/zalana28/mitosis) also forks a service before requests and throws away the forks that die. Its
-  SENTINEL finds the one request behind a broken rule by bisecting points, and heals by replaying the rest without it. So removing a
-  request in this way is not new with us. It starts from a rule that someone wrote, and has a point for every request it lets
-  through. Antibody starts from a crash, has a point every few seconds, goes from a memory address to a source line, derives the
-  rule itself and gives it to other servers.
-- [**RewindLens**](https://github.com/alexandrubala/RewindLens) replays parts of a recorded incident in forks of one moment, finds the
-  smallest set of events that gives the failure, and tests repairs. It asks more thoroughly than we do whether a smaller set would
-  do. It works on recorded incidents, in applications that wait at gates it gives them. Antibody works on a server that is serving
-  clients, needs no change to it, and goes on to keep it and others running.
