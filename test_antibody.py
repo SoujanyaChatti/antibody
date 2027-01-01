@@ -232,6 +232,32 @@ async def test_log_order():
         return f"{len(asked)} requests, each logged once before its one reply"
 
 
+async def test_old_requests_are_forgotten():
+    """With `forget`, points age out, the oldest too, and the log before the oldest point left goes. Crashes after
+    that are recovered as before. The control: without it nothing is forgotten, and the log only grows."""
+    import antibody as module
+    saved, module.FORGET_AT_ONCE, said = module.FORGET_AT_ONCE, 200, {}
+    try:
+        for forget in (1.0, None):
+            async with Rig(every=0.2, forget=forget) as rig:
+                client = await rig.client()
+                for n in range(500):
+                    assert await client.ask("SET", f"a:{n}", n) == b"+OK\r\n"
+                await asyncio.sleep(1.5)
+                confirmed, _ = await load(rig, 20, 20, 2)
+                await check(rig, confirmed, 20, 20)
+                for n in range(500):
+                    assert await client.ask("GET", f"a:{n}") == b"$%d\r\n%d\r\n" % (len(str(n)), n)
+                said[forget] = {"forgotten": rig.antibody.entries.start, "in_all": len(rig.antibody.entries),
+                                "recovered": rig.count("recovered")}
+    finally:
+        module.FORGET_AT_ONCE = saved
+    assert said[1.0]["forgotten"] >= 500 and said[1.0]["recovered"] == 2, said
+    assert said[None]["forgotten"] == 0 and said[None]["recovered"] == 2, said
+    return (f"{said[1.0]['forgotten']} of {said[1.0]['in_all']} requests forgotten, 2 crashes recovered after; "
+            "without it none")
+
+
 async def main():
     only, failed = sys.argv[1:], 0
     for name, test in list(globals().items()):

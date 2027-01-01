@@ -147,11 +147,13 @@ def main():
             return tell("crash", signal=stop.stop_signal, instruction=code, **site(), **found,
                         watched_value=value(watched) if watched else None)
         report = {}     # one for each stop, though both may have caused it
-        if load in stop.breakpoints:
+        # A stop that is neither a breakpoint nor a signal comes as a plain StopEvent, which names no breakpoints.
+        hit = getattr(stop, "breakpoints", ())
+        if load in hit:
             report["load"] = {"address": load.address(), "value": value(load.address())}
-        if watch in stop.breakpoints:
+        if watch in hit:
             report["write"] = {"hardware": watch.type == gdb.BP_HARDWARE_WATCHPOINT, "value": value(watched), **site()}
-        if touched := [at for at, each in touch.items() if each in stop.breakpoints]:
+        if touched := [at for at, each in touch.items() if each in hit]:
             report["touch"] = {"addresses": touched, **site()}
         tell("stop", **report)
 
