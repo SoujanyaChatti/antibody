@@ -347,9 +347,9 @@ def maker(rig):
     return make
 
 
-async def on_immune_servers(result):
+async def on_immune_servers(result, part="1"):
     async with tracing_rigs(result) as rig:
-        result.update(await rules.whole(maker(rig), os.environ.get("GITHUB_RUN_ID")))
+        result.update(await rules.whole(maker(rig), f"{os.environ.get('GITHUB_RUN_ID')}-{part}"))
 
 
 async def on_immune_controls(result):
@@ -368,7 +368,7 @@ async def on_cleanse_clients(result):
         result["pauses_for_points"] = pauses(made.antibody.events)
 
 
-async def on_everything_clients(result):
+async def on_everything_clients(result, _=None):
     """The same with Immunise before Cleanse, so the clients write for longer until the switch."""
     with tempfile.TemporaryDirectory() as shared:
         async with tracing_rigs(result) as rig:

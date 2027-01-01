@@ -41,7 +41,6 @@ class Variations:
                 async with Fork(self.snapshots, self.point) as fork:
                     for batch in batches(self.before):
                         await fork.give(batch)
-                    await self.snapshots.rehearse(fork.server)
                     self.made = await self.snapshots.capture(
                         fork.server, lambda: [*self.point.snapshot, *(r.frame for r in self.before)])
                     await self.snapshots.ready(self.made)
