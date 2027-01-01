@@ -15,6 +15,7 @@ import asyncio
 import contextlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -50,12 +51,13 @@ class Gate:
                 self.changed.notify_all()
 
     @contextlib.asynccontextmanager
-    async def armed(self, address):
+    async def armed(self, watch):
+        """`watch`: what the VMM reads, as "w ADDRESS" and "x ADDRESS"."""
         async with self.changed:
             await self.changed.wait_for(lambda: self.arming is None and not self.starting)
             self.arming = asyncio.current_task()
         try:
-            await sudo("sh", "-c", f'echo {address:#x} > "$0"', WATCH)
+            await sudo("sh", "-c", f'echo {watch} > "$0"', WATCH)
             yield
         finally:
             await sudo("rm", "-f", WATCH)
@@ -173,18 +175,21 @@ async def read(client, machine, path):
 
 
 class Watched(Fork):
-    """A fork whose processors have a hardware watchpoint on `address` from their start, set by the VMM."""
+    """A fork whose processors have, from their start, hardware breakpoints set by the VMM: on writes to `address`,
+    and before the instruction at `load` runs."""
 
-    def __init__(self, snapshots, point, core, address=None):
+    def __init__(self, snapshots, point, core, address=None, load=None):
         super().__init__(snapshots, point)
-        self.core, self.address, self.vmm, self.mark, self.pid = core, address, None, 0, None
+        self.core, self.vmm, self.mark, self.pid = core, None, 0, None
+        self.watch = " ".join([*([f"w {address:#x}"] if address is not None else []),
+                               *([f"x {load:#x}"] if load is not None else [])])
 
     async def __aenter__(self):
-        if self.address is None:
+        if not self.watch:
             await super().__aenter__()
         else:
             self.mark = len(hits())
-            async with self.snapshots.gate.armed(self.address):
+            async with self.snapshots.gate.armed(self.watch):
                 await super().__aenter__()
             armed = [h.split() for h in hits()[self.mark:] if " armed " in h]
             if len(armed) != 1:
@@ -209,10 +214,15 @@ class Watched(Fork):
             if words[0] != self.vmm or words[1] != "hit":
                 continue
             said = dict(zip(words[2::2], words[3::2]))
-            stack = [int(w, 16) for w in said["stack"].split(",") if w != "-"]
-            site = self.core.where(int(said["rip"], 16), stack)
-            self.seen.append({"at": "stop", "during": batch,
-                              "write": {"hardware": True, "value": None, "rip": said["rip"], **site}})
+            dr6 = int(said["dr6"], 16)
+            if dr6 & 0b10:      # before the loading instruction: its registers
+                registers = {k: int(v, 16) for k, v in said.items() if re.fullmatch(r"r(\w\w|\d+)", k)}
+                self.seen.append({"at": "stop", "during": batch, "load": {"registers": registers}})
+            if dr6 & 0b1:
+                stack = [int(w, 16) for w in said["stack"].split(",") if w != "-"]
+                site = self.core.where(int(said["rip"], 16), stack)
+                self.seen.append({"at": "stop", "during": batch,
+                                  "write": {"hardware": True, "value": None, "rip": said["rip"], **site}})
 
     async def give(self, batch):
         try:
@@ -227,7 +237,7 @@ class Outside(Trace):
 
     def __init__(self, *args, **more):
         super().__init__(*args, **more)
-        self.core, self.loaded_by = Core(self.snapshots, self.snapshots.command[0]), None
+        self.core, self.loaded_by, self.how = Core(self.snapshots, self.snapshots.command[0]), None, None
 
     async def crashed(self, fork, plan, watched=None):
         try:
@@ -237,15 +247,34 @@ class Outside(Trace):
         raise Cold("the server survives the trigger")
 
     async def address(self, point, plan):
-        async with Watched(self.snapshots, point, self.core) as fork:
-            await self.play(fork, plan, "find the address, from a core file")
-            crash = await self.crashed(fork, plan)
-        if "address" not in crash:
-            raise Cold(crash.get("why", "the core does not say where the pointer came from"))
-        if crash["value_at_address"] != crash["pointer"]:
+        """Fork A, as Trace's: the loading instruction from the crash, here read from a core file; then, in a fork
+        that the VMM stops before that instruction, the address from the registers at its last run in the trigger."""
+        if not self.load:
+            async with Watched(self.snapshots, point, self.core) as fork:
+                await self.play(fork, plan, "find the instruction, from a core file")
+                crash = await self.crashed(fork, plan)
+            if "load" not in crash:
+                raise Cold(crash["why"])
+            self.load, self.loaded_by, self.how = crash["load"], crash["loaded_by"], crash
+        async with Watched(self.snapshots, point, self.core, load=self.load) as fork:
+            await self.play(fork, plan, "find the address, stopped at the load from outside the machine")
+            try:
+                await fork.give(plan[-1])
+                raise Cold("the server survives the trigger")
+            except Died:
+                pass
+            loads = fork.during(plan[-1], "load")
+            if not loads:
+                raise Cold("the loading instruction did not run in the trigger")
+            base, offset = self.how["load_base"], self.how["load_offset"]
+            at = self.load + self.how["load_length"] if base == "rip" else loads[-1]["registers"].get(base)
+            if at is None:
+                raise Cold(f"the VMM does not say what {base} held")
+            address = (at + offset) & (1 << 64) - 1
+            crash = await self.core.crash(fork.server.machine, fork.pid, address)
+        if crash["watched_value"] != crash["pointer"]:
             raise Cold("the pointer that crashed is not the one at the address it was loaded from")
-        self.load, self.loaded_by = crash["load"], crash["loaded_by"]
-        return crash["address"], crash
+        return address, crash
 
     async def last_write(self, point, plan, address, crash):
         async with Watched(self.snapshots, point, self.core, address) as fork:
