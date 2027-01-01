@@ -1,8 +1,79 @@
 # Antibody
 
-**When a bug crashes a server in a virtual machine, Antibody brings the server back with every confirmed
-write, except any that caused the corruption, which it names. Then it makes every other server running that build
-immune.**
+**When a bug crashes a server in a [Virtax](https://virtax.dev) machine, Antibody brings the server back with every confirmed
+write, except any that caused the corruption, which it names. Then it makes every other server running that build immune.**
+
+An entry for the Virtax Holiday Hackathon, 21 December 2026 to 2 January 2027. The bug that it is shown on is **planted**, in
+[`notes.c`](notes.c), a small server of our own.
+
+<!-- summary -->
+<!-- /summary -->
+
+<!-- source -->
+<!-- /source -->
+
+## Run it
+
+**On a Virtax cluster**, from any computer with Python 3.11 or later and `make`:
+
+```sh
+export VIRTAX_API=...  VIRTAX_API_KEY=...
+make demo
+```
+
+One real run, from the crash to the cure, with its times. It is made to end within five minutes, and removes what it made. The
+cluster needs x86-64 processors and a way out to fetch `debian:13` and packages, and room for a few machines of 512 MiB. For a
+cluster of another release than 0.1.28, name the client that goes with it: `make demo VIRTAX=...`.
+<!-- demo -->
+<!-- /demo -->
+
+**Without a cluster:** fork this repository, and start the workflow [`demo`](.github/workflows/demo.yml) under *Actions*. It makes
+a cluster on the GitHub runner first. [`machines`](.github/workflows/machines.yml) runs every test in the same way, and its
+summary has the tables of this page.
+
+**Without Virtax:** `make test` runs the checks on processes, where a list of requests stands in for a point. It needs
+`redis-server` and a C compiler. What needs gdb runs on x86-64 Linux, and says elsewhere that it is not tested.
+
+## What is new
+
+Each part has been done before. **Sweeper** (2007) already went from a checkpoint to the cause of an attack, to "antibodies" for
+other hosts and to recovery, for one process; see [Credits](#credits). This is what we add, for a whole machine that is not changed
+for it, with clients connected:
+
+- **From a crash to an older request, by the address.** The crash shows a bad pointer. Forks of one point repeat addresses, so
+  a second fork can watch the very address that the first one read, and names the request and the source line that wrote it.
+- **The cause is proven, not guessed.** 15 more forks: with the request, without it, and without some other one instead.
+- **A rule for servers that have not crashed.** The limit comes out of forks, one thing varied at a time. "Harmful" includes the
+  wrong answers of a server that lives on. A rule that does not fit every variation, or that would refuse a harmless request in
+  the log, is not made.
+- **The damage is taken out while clients write.** The server is replaced by one that never had the request, if every other
+  confirmed reply stays the same.
+
+## How it uses Virtax
+
+- **Points of a running machine, memory included.** `notes` and Redis here write nothing to disk, so all they know is in
+  memory. A point brings that back without replaying the whole log. It also keeps the state from before the damage, which is
+  what Trace and Cleanse start from.
+- **Forks.** Recovery tries requests in them that may kill the server. Trace needs two that hold the same bytes at the same
+  addresses: a process that is started anew does not have that. Prove and Immunise need dozens of equal starts, and each ends in a
+  crash or is thrown away. Cleanse needs one that goes on as the new server.
+- **Networks without a way out.** Forks are given requests that real clients sent, and some are attacks. Whatever a server does
+  with them, it must not reach anything twice, or at all. Every net is made with `egress=False`, and the server is reached through
+  the machine's own channel, `inside.tunnel`. One machine has a way out: the workshop, which fetches gdb and a compiler, and
+  never serves anyone.
+- **Commands inside.** `inside.exec` runs gdb beside the server in a fork, and hashes the program to know its build.
+
+## Found about Virtax
+
+<!-- virtax -->
+<!-- /virtax -->
+
+## Built during the hackathon
+
+All of this repository. Its first commit, of 31 December 2026, holds the first version of Record and Recover, for Redis as a
+process, and the spike that traces a planted overflow. Everything on Virtax came after it: points and forks, Trace, Prove, Immunise,
+Cleanse, `notes` and the demo. Not ours: Virtax and its Python client, Redis, gdb, and the Debian and Redis images, each under its
+own license.
 
 ## The design
 
@@ -36,23 +107,7 @@ A *point* is a snapshot of the running machine, memory included. A *fork* is a n
 **Servers:** `notes`, a small C server of our own with a planted bug, and Redis, crashed by its own `DEBUG SEGFAULT`.
 More planted bugs in `notes` and memcached with one worker thread are stretch goals.
 
-## What runs today
-
-All six, in virtual machines or as processes on one computer.
-
-```sh
-python3 antibody.py --port 7000          # Redis as a process; needs redis-server and Python 3.11+
-redis-cli -p 7000 set k v
-redis-cli -p 7000 debug segfault         # crashes Redis for real
-redis-cli -p 7000 get k                  # still there
-
-ulimit -n 8192
-python3 test_antibody.py                 # ten checks against Redis
-python3 test_points.py                   # points, stepping back and the planted bug, against notes
-python3 test_trace.py                    # Trace and Prove; the watchpoint needs x86-64 Linux and gdb
-python3 test_immunise.py                 # the search for a rule; its forks need x86-64 Linux and gdb
-python3 test_cleanse.py                  # the switch to a server without the cause
-```
+## Details
 
 `--machines --every 10` runs the server in virtual machines and takes a point every 10 seconds. That needs a cluster:
 [`machines.yml`](.github/workflows/machines.yml) makes one on a GitHub runner and runs
@@ -93,96 +148,47 @@ taken. The block on the trigger is lifted once a fork of that has answered it.
 **The planted bug** in [`notes.c`](notes.c): `NOTE key text` copies its text into 24 bytes without checking the length. A
 longer text replaces a pointer, and nothing shows until a later `SUM key` follows it and kills the server.
 
-## Measured on virtual machines
 
-[`spikes/m1.py`](spikes/m1.py) checks what the next stages rest on, with a small test server in a machine of 512 MiB.
-From [`results/m1.json`](results/m1.json), which links to its run; two more runs beside it agree.
+Everything is off unless it is asked for:
 
-- Two machines started from one snapshot hold the same bytes at the same heap address, and give the same requests the
-  same addresses. A second start of the program, the control, has other bytes at another address.
-- A hardware watchpoint fires in such a machine and names the function and line that wrote.
-- A snapshot is ready after 0.06 s, and a server started from one answers after 0.20 s (medians of ten). The longest
-  the running server was silent around a snapshot was 0.04 s (median), against 0.003 s without one.
+```sh
+python3 antibody.py --machines --server notes --every 10 --trace --cleanse --rules rules   # clients connect to port 7000
+```
 
-### Recovery
+## All measurements
 
-One run, on GitHub runners with 4 CPUs. Each file in [`results/m2`](results/m2) links to it.
+One run; each file in [`results`](results) links to it. Results of earlier runs are in [`results/earlier`](results/earlier).
 
-| 100 clients writing without a pause, 20 crashes | `notes` | Redis |
-|---|---|---|
-| Confirmed writes checked, wrong, connections dropped | 1,352,820, 0, 0 | 1,598,600, 0, 0 |
-| Recovery, median and worst | 1.10 s, 1.83 s | 1.57 s, 2.54 s |
-| Requests replayed, median and most | 87,953, 211,802 | 91,600, 175,000 |
-| Pause for a point, median and worst | 0.18 s, 0.19 s | 0.07 s, 0.08 s |
+### Recover
 
-- **Holding requests until a point is ready is needed.** A counter was compared with the log in forks of 60 points, taken
-  while 20 clients wrote. It matched in all 60. When requests were let on as soon as the capture call returned, the
-  control, it was off in 59 of 60.
-- **Corruption inside the latest point.** The trigger is blocked, every confirmed write is kept, and recovery says that
-  the server may still be corrupted. It is: a reworded trigger crashes it again. Only Cleanse will change that.
-- **Damaged points.** Recovery steps back over three. At a fourth it stops, says that it needs Trace, and keeps the points.
-- **Nothing is written to disk**, under load, around points or in a crash, by the count of the machine's own kernel.
+<!-- recover -->
+<!-- /recover -->
 
-Requests per second, 100 clients that each wait for their answer:
+The proxy itself costs throughput, as the two rows for one computer show. In machines it sends many clients' requests together over
+one connection, which spares the virtual network. The clients also run elsewhere there, so those two rows do not compare the proxy
+alone.
 
-| | `notes` | Redis |
-|---|---|---|
-| Processes on one computer, without Antibody | 59,115 | 51,312 |
-| The same, with Antibody | 24,472 | 25,099 |
-| In a machine, clients in a second machine, without Antibody | 8,667 | 14,763 |
-| In a machine, with Antibody and a point every 10 s | 14,030 | 21,221 |
-
-The proxy itself costs about half of the throughput. In machines it comes out ahead only because it sends many clients'
-requests together over one connection, which spares the virtual network. The clients also run elsewhere there, so those two
-rows do not compare the proxy alone.
+- **Corruption inside the latest point.** The trigger is blocked, every confirmed write is kept, and recovery says that the server
+  may still be corrupted. It is, until Cleanse: a reworded trigger crashes it again.
+- **Damaged points.** Recovery steps back over three. At a fourth it stops, keeps the points, and hands over to Trace.
 
 ### Trace and Prove
 
-From one run; each file in [`results/m3`](results/m3) links to it. The same run repeated the recovery tests above, and
-they passed again.
-
-- **20 of 20 random runs** named the right request and line: 200 requests each, the bad note at a random place and the
-  crash at a random later one, with harmless notes of exactly 24 bytes and overwritten keys among them. 12 needed an older
-  point than the latest. Each was proven with 5, 0 and 5 crashes. A trace took 5.7 s (median), 9.0 s at worst.
-- **A replay of 91,497 requests** took 0.7 to 1.1 s, also under the watchpoint, and the whole trace 20.4 s. Clients went on
-  meanwhile and got no wrong answer, but at 7,034 requests per second instead of 13,320, and the slowest answer took
-  1.25 s instead of 0.004 s.
-- **"Does this request write to the address?"** No for a note of 24 bytes; yes for 25, 26 and 27. In that run 25 and 26 gave
-  a wrong sum and 27 crashed. In [an earlier run](results/m3/trace-edges-earlier-run.json) 26 crashed
-  too: it depends on where the machine's memory starts.
-- **Controls:** `kill -9` during a request ends in "no cause found". For `DEBUG SEGFAULT` the request itself is named. With
-  the symbols stripped from `notes`, the trace says that the trail went cold and finds the request by leaving others out.
-- **A note of 200 bytes** also damages its neighbours in memory. Of three such crashes one was traced to its request. The
-  other two were only narrowed down, to 5 and 6 requests with the guilty one among them.
+<!-- trace -->
+<!-- /trace -->
 
 ### Immunise
 
-Three runs of one test; each file in [`results/m4`](results/m4) links to them. One server crashes. Three others of its build,
-which never crashed, are running already, and so is one of a fixed build.
+Three runs of one test. One server crashes. Three others of its build, which never crashed, are running already, and so is one of a
+fixed build.
 
-- **The rule** was the same each time: `NOTE` with more than 24 bytes in argument 2. It took 47 or 48 variations in 68 to 70
-  forks. 32 variations were harmful, 4 or 5 of them without a crash.
-- **From the first crash to the three others being protected:** 28.7, 30.5 and 42.4 s. The cause was known after 6 to 7 s.
-- **Each of the three others** refused 100 of 100 reworded attacks and answered 1,000 of 1,000 normal requests right, among
-  them notes of exactly 24 bytes, long `SET` values and long keys. Every sum was right, from the same process as before.
-- **Without the rule**, 100 of the same attacks, each on a fresh server: 92 to 98 crashed it, 1 to 7 gave a wrong answer, and
-  1 or 2 did no harm that showed.
-- **Controls:** the fixed build does not take the rule. A rule one byte too strict is turned down, since it would refuse a
-  harmless request in the log. With crashes as the only harm, the search ends at 26 bytes, which is wrong.
+<!-- immunise -->
+<!-- /immunise -->
 
 ### Cleanse
 
-Each file in [`results/m5`](results/m5) links to its run. 100 clients write throughout, past the bad note, the crash, the
-switch, a second crash and its recovery.
-
-- **Four of four runs:** 437,100 to 605,400 confirmed writes checked, none wrong, no connection dropped. Three of them made a
-  rule first. The one write that was removed is named.
-- **The switch held clients for 4 to 6 ms**, for the last 100 to 500 of up to 743,200 replayed requests.
-- **The `SUM` that had crashed the server** then gives the right answer, also after the server is killed and recovers.
-- **Controls:** when a client had read the bad note, there was no switch, and that `GET` was listed. Without Cleanse, five
-  reworded requests crashed the server five times.
-- **The program itself**, beside a second one: back after 0.28 s, cause after 5.9 s, the other server protected after 31.5 s,
-  cause taken out after 31.5 s.
+<!-- cleanse -->
+<!-- /cleanse -->
 
 ## Limits
 
@@ -192,7 +198,6 @@ switch, a second crash and its recovery.
 - Proxies share rules through a directory, and trust what is in it. Whoever can write there can have requests refused.
 - Cleanse removes one request. A reply that a client was given because of it stands in the way, and then a person decides.
 - Until the switch the server stays corrupted, and clients can read wrong values from it.
-
 - Trace knows one shape of crash: a bad pointer that was loaded straight from memory. For anything else it leaves requests
   out, which gives no source line and may end in a set of requests. A server that hangs does not count as crashed.
 - The watchpoint does not see a write that leaves the same bytes, or one made by the kernel.
@@ -206,3 +211,27 @@ switch, a second crash and its recovery.
 - One server for each proxy, all clients over one connection.
 - Every recovery reports that the server may still be corrupted, also when it is not. Trace and Cleanse say so afterwards.
 - The whole log is kept in memory. Disk use of points over hours has not been measured.
+
+## Credits
+
+- **Rx** (Qin and others, SOSP 2005) rolls a program back after a failure and runs it again in a changed environment.
+- **Sweeper** (Tucek and others, EuroSys 2007) keeps light checkpoints of a server, analyses a suspicious request in replays from
+  them, makes antibodies against the same vulnerability, and recovers by running again. It is the closest earlier work, and did this
+  in far less time than we do. Antibody works with machines in place of processes, and is made for damage that shows only many
+  requests later, and for confirmed writes that must not be lost.
+- **rr** made it common to go back from a bad value to its write with a hardware watchpoint. Antibody does the same without a
+  recording of the execution, by starting again from a point.
+- **Delta debugging** (Zeller and Hildebrandt, 2002): `ddmin`, for when the trail goes cold.
+- [`AryanMashalkar/vx-karpenter`](https://github.com/AryanMashalkar/vx-karpenter) showed how to make a GitHub runner a cluster.
+
+**The closest other entries we know**, as their READMEs described them on 1 January 2027:
+
+- [**MITOSIS**](https://github.com/zalana28/mitosis) also forks a service before requests and throws away the forks that die. Its
+  SENTINEL finds the one request behind a broken rule by bisecting points, and heals by replaying the rest without it. So removing a
+  request in this way is not new with us. It starts from a rule that someone wrote, and has a point for every request it lets
+  through. Antibody starts from a crash, has a point every few seconds, goes from a memory address to a source line, derives the
+  rule itself and gives it to other servers.
+- [**RewindLens**](https://github.com/alexandrubala/RewindLens) replays parts of a recorded incident in forks of one moment, finds the
+  smallest set of events that gives the failure, and tests repairs. It asks more thoroughly than we do whether a smaller set would
+  do. It works on recorded incidents, in applications that wait at gates it gives them. Antibody works on a server that is serving
+  clients, needs no change to it, and goes on to keep it and others running.

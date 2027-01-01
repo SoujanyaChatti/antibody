@@ -13,6 +13,7 @@ jobs:
       - name: make demo
         timeout-minutes: 5
         run: |
+          set -o pipefail
           make demo DEMO="--cast demo.cast --result demo.json" | tee demo.txt
           { echo '```'; sed 's/\x1b\[[0-9]*m//g' demo.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7

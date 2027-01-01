@@ -167,7 +167,7 @@ async def story_of_two(story, result, one, two, rng):
     got = await ask("SUM", "shopping")
     waited = time.monotonic() - asked
     died, back = await one.event("died"), await one.event("recovered")
-    tell("3 seconds later:  SUM shopping.  Server 1 dies of a segmentation fault.", RED)
+    tell("3 seconds later:  SUM shopping.  Server 1 dies.", RED)
     assert "blocked" in got, got
 
     story.part("2  Recover")
@@ -209,9 +209,10 @@ async def story_of_two(story, result, one, two, rng):
 
     story.part("5  Cleanse")
     gone = await one.event("cleansed")
+    pause = f"{1000 * gone['pause']:.1f} ms" if gone["pause"] >= 0.0001 else "less than 0.1 ms"
     tell(f"Server 1 is replaced by a fork that was given all {gone['replayed']:,} requests since the last clean point but "
          "the bad one.", GREEN)
-    tell(f"Clients waited {1000 * gone['pause']:.1f} ms for the switch. Removed:  {gone['removed'][0]['said']}")
+    tell(f"Clients waited {pause} for the switch. Removed:  {gone['removed'][0]['said']}")
     await one.event("unblocked")
     answer = await ask("SUM", "shopping")
     assert answer == ":12", answer
