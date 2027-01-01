@@ -4,6 +4,7 @@ A rule belongs to one build of a server, known by the hash of its program: what 
 another. The shelf is a directory that all proxies can read.
 """
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -72,25 +73,66 @@ class Rule:
             f", when argument {at} is {word}" for at, word in self.keywords)
 
 
+def sign(key, fields):
+    """HMAC-SHA256 of a rule's fields under the shared key."""
+    return hmac.new(key, json.dumps(fields, sort_keys=True).encode(), hashlib.sha256).hexdigest()
+
+
+def read(text, key):
+    """A rule from the text of its file, or ValueError with why not. With a key, only a rule signed with it."""
+    data = json.loads(text)
+    if key is None:
+        data = data.get("rule", data) if isinstance(data, dict) else data
+    elif not (isinstance(data, dict) and isinstance(data.get("rule"), dict) and isinstance(data.get("signature"), str)):
+        raise ValueError("it is not signed")
+    elif not hmac.compare_digest(sign(key, data["rule"]), data["signature"]):
+        raise ValueError("its signature is not that of the shared key")
+    else:
+        data = data["rule"]
+    if not isinstance(data, dict):
+        raise ValueError("it holds no rule")
+    try:
+        return Rule(**data)
+    except TypeError as why:
+        raise ValueError(str(why))
+
+
 class Shelf:
-    def __init__(self, directory):
-        self.directory, self.seen = directory, set()
+    """A directory of rules. With a key, each is signed, and one that is not signed with it is not taken."""
+
+    def __init__(self, directory, key=None):
+        self.directory, self.key, self.seen = directory, key, set()
         os.makedirs(directory, exist_ok=True)
 
     def put(self, rule):
-        text = json.dumps(asdict(rule), indent=1)
+        fields = asdict(rule)
+        text = json.dumps({"rule": fields, "signature": sign(self.key, fields)} if self.key else fields, indent=1)
         path = os.path.join(self.directory, hashlib.sha256(text.encode()).hexdigest()[:16] + ".json")
         with open(f"{path}.{os.getpid()}", "w") as file:
             file.write(text)
         os.replace(file.name, path)     # so that nobody reads half a rule
 
-    def new(self):
-        """What has come since the last look: pairs of a file's name and its rule, or None if it holds none."""
-        names = {n for n in os.listdir(self.directory) if n.endswith(".json")} - self.seen
-        self.seen |= names
-        for name in sorted(names):
+    def files(self):
+        out = {}
+        for name in sorted(n for n in os.listdir(self.directory) if n.endswith(".json")):
             try:
                 with open(os.path.join(self.directory, name)) as file:
-                    yield name, Rule(**json.load(file))
-            except (ValueError, TypeError, OSError):
-                yield name, None
+                    out[name] = file.read()
+            except OSError:
+                pass
+        return out
+
+    def taken(self, files):
+        """Of these files, what is new since the last look: a file's name, its rule or None, and why not."""
+        for name in sorted(set(files) - self.seen):
+            self.seen.add(name)
+            try:
+                yield name, read(files[name], self.key), None
+            except ValueError as why:
+                yield name, None, str(why)
+
+    def new(self):
+        return self.taken(self.files())
+
+    async def look(self):
+        return list(self.new())
