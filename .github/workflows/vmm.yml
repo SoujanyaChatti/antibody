@@ -25,6 +25,13 @@ jobs:
             ~/.cargo/git
             ~/vmm-target
           key: vmm-${{ env.VMM_BASE }}-1
+      - name: Zig, which virtax-host-module's build needs (the version and sum of Virtax's own setup)
+        run: |
+          curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+          echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  /tmp/zig.tar.xz" | sha256sum -c
+          sudo tar -xJf /tmp/zig.tar.xz -C /usr/local/lib
+          sudo ln -sfn /usr/local/lib/zig-x86_64-linux-0.17.1/zig /usr/local/bin/zig
+          zig version
       - name: Build virtax-vmm with the patch
         env:
           VMM_PATCH: ${{ secrets.VMM_PATCH }}
