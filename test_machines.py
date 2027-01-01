@@ -526,7 +526,9 @@ async def tracing_rigs(result):
         result["installing_gdb_seconds"] = round(time.monotonic() - began, 1)
         yield rig
     except BaseException:
-        result["events"] = made[-1].antibody.events[-20:] if made else None
+        events = made[-1].antibody.events if made else []
+        result["events"] = [{k: v for k, v in e.items() if k not in ("tried", "replays")}
+                            for e in events if e["what"] != "point"][-60:] + events[-3:]
         raise
     finally:
         await shop.close()
