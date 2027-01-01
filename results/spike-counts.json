@@ -1,0 +1,1368 @@
+{
+ "7.0.7": {
+  "rows": [
+   {
+    "said": "HRANDFIELD myhash -9223372036854770000 WITHVALUES",
+    "end": "died",
+    "seconds": 0.02,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -9223372036854770000",
+    "end": "died",
+    "seconds": 4.874,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -9223372036854775808 WITHVALUES",
+    "end": "died",
+    "seconds": 12.987,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -9223372036854775808",
+    "end": "died",
+    "seconds": 0.032,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387905 WITHVALUES",
+    "end": "died",
+    "seconds": 0.037,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387905",
+    "end": "died",
+    "seconds": 10.274,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387904 WITHVALUES",
+    "end": "died",
+    "seconds": 0.033,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387904",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387903 WITHVALUES",
+    "end": "died",
+    "seconds": 4.753,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387903",
+    "end": "died",
+    "seconds": 4.076,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -2305843009213693952 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -2305843009213693952",
+    "end": "died",
+    "seconds": 10.868,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1099511627776 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1099511627776",
+    "end": "died",
+    "seconds": 9.04,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000000 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.013,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000000",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000000 WITHVALUES",
+    "end": "died",
+    "seconds": 6.869,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000000",
+    "end": "died",
+    "seconds": 4.968,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -30000000 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -30000000",
+    "end": "answers",
+    "seconds": 2.239,
+    "bytes": 210000024,
+    "first": [
+     1.803,
+     "*30000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -10000000 WITHVALUES",
+    "end": "answers",
+    "seconds": 1.309,
+    "bytes": 140000024,
+    "first": [
+     1.01,
+     "*20000000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -10000000",
+    "end": "answers",
+    "seconds": 0.776,
+    "bytes": 70000024,
+    "first": [
+     0.619,
+     "*10000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -3000000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.432,
+    "bytes": 42000023,
+    "first": [
+     0.326,
+     "*6000000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -3000000",
+    "end": "answers",
+    "seconds": 0.27,
+    "bytes": 21000023,
+    "first": [
+     0.202,
+     "*3000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.172,
+    "bytes": 14000023,
+    "first": [
+     0.124,
+     "*2000000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000",
+    "end": "answers",
+    "seconds": 0.119,
+    "bytes": 7000023,
+    "first": [
+     0.099,
+     "*1000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.044,
+    "bytes": 1400022,
+    "first": [
+     0.034,
+     "*200000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000",
+    "end": "answers",
+    "seconds": 0.036,
+    "bytes": 700022,
+    "first": [
+     0.025,
+     "*100000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.005,
+    "bytes": 14020,
+    "first": [
+     0.005,
+     "*2000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000",
+    "end": "answers",
+    "seconds": 0.005,
+    "bytes": 7020,
+    "first": [
+     0.005,
+     "*1000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.004,
+    "bytes": 31,
+    "first": [
+     0.004,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 24,
+    "first": [
+     0.002,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 0 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.004,
+    "bytes": 17,
+    "first": [
+     0.004,
+     "*0\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 0",
+    "end": "answers",
+    "seconds": 0.004,
+    "bytes": 17,
+    "first": [
+     0.004,
+     "*0\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.005,
+    "bytes": 31,
+    "first": [
+     0.005,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 24,
+    "first": [
+     0.002,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 31,
+    "first": [
+     0.002,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1000",
+    "end": "answers",
+    "seconds": 0.003,
+    "bytes": 24,
+    "first": [
+     0.003,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 4611686018427387904 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.003,
+    "bytes": 31,
+    "first": [
+     0.003,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 4611686018427387904",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 24,
+    "first": [
+     0.002,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 9223372036854775807 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.001,
+    "bytes": 31,
+    "first": [
+     0.001,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 9223372036854775807",
+    "end": "answers",
+    "seconds": 0.004,
+    "bytes": 24,
+    "first": [
+     0.004,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854770000 WITHSCORES",
+    "end": "died",
+    "seconds": 0.044,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854770000",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854775808 WITHSCORES",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854775808",
+    "end": "died",
+    "seconds": 0.028,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387905 WITHSCORES",
+    "end": "died",
+    "seconds": 0.04,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387905",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387904 WITHSCORES",
+    "end": "died",
+    "seconds": 0.028,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387904",
+    "end": "died",
+    "seconds": 5.487,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   }
+  ],
+  "build": "44634262cf25d10f9520a0355008d27c798694f43a4a10e6202aae954b7eab51"
+ },
+ "7.0.8": {
+  "rows": [
+   {
+    "said": "HRANDFIELD myhash -9223372036854770000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 41,
+    "first": [
+     0.002,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -9223372036854770000",
+    "end": "no end in 15 s",
+    "seconds": 15.008,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -9223372036854775808 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.003,
+    "bytes": 41,
+    "first": [
+     0.003,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -9223372036854775808",
+    "end": "died",
+    "seconds": 0.045,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387905 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.003,
+    "bytes": 41,
+    "first": [
+     0.003,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387905",
+    "end": "died",
+    "seconds": 4.851,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387904 WITHVALUES",
+    "end": "died",
+    "seconds": 0.031,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387904",
+    "end": "died",
+    "seconds": 5.215,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387903 WITHVALUES",
+    "end": "died",
+    "seconds": 3.025,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -4611686018427387903",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -2305843009213693952 WITHVALUES",
+    "end": "died",
+    "seconds": 5.041,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -2305843009213693952",
+    "end": "died",
+    "seconds": 4.332,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1099511627776 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.007,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1099511627776",
+    "end": "died",
+    "seconds": 5.229,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000000 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.016,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000000",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000000 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.003,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000000",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -30000000 WITHVALUES",
+    "end": "no end in 15 s",
+    "seconds": 15.008,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -30000000",
+    "end": "answers",
+    "seconds": 2.228,
+    "bytes": 210000024,
+    "first": [
+     1.809,
+     "*30000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -10000000 WITHVALUES",
+    "end": "answers",
+    "seconds": 1.31,
+    "bytes": 140000024,
+    "first": [
+     1.031,
+     "*20000000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -10000000",
+    "end": "answers",
+    "seconds": 0.773,
+    "bytes": 70000024,
+    "first": [
+     0.623,
+     "*10000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -3000000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.436,
+    "bytes": 42000023,
+    "first": [
+     0.332,
+     "*6000000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -3000000",
+    "end": "answers",
+    "seconds": 0.269,
+    "bytes": 21000023,
+    "first": [
+     0.201,
+     "*3000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.164,
+    "bytes": 14000023,
+    "first": [
+     0.119,
+     "*2000000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000000",
+    "end": "answers",
+    "seconds": 0.113,
+    "bytes": 7000023,
+    "first": [
+     0.083,
+     "*1000000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.043,
+    "bytes": 1400022,
+    "first": [
+     0.037,
+     "*200000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -100000",
+    "end": "answers",
+    "seconds": 0.037,
+    "bytes": 700022,
+    "first": [
+     0.029,
+     "*100000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.005,
+    "bytes": 14020,
+    "first": [
+     0.005,
+     "*2000\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\na\r\n$1\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1000",
+    "end": "answers",
+    "seconds": 0.005,
+    "bytes": 7020,
+    "first": [
+     0.005,
+     "*1000\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\na\r\n$1\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 31,
+    "first": [
+     0.002,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash -1",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 24,
+    "first": [
+     0.002,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 0 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.007,
+    "bytes": 17,
+    "first": [
+     0.007,
+     "*0\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 0",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 17,
+    "first": [
+     0.002,
+     "*0\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 31,
+    "first": [
+     0.002,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 24,
+    "first": [
+     0.002,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1000 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 31,
+    "first": [
+     0.002,
+     "*2\r\n$1\r\na\r\n$1\r\n1\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 1000",
+    "end": "answers",
+    "seconds": 0.004,
+    "bytes": 24,
+    "first": [
+     0.004,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 4611686018427387904 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.003,
+    "bytes": 41,
+    "first": [
+     0.003,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 4611686018427387904",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 24,
+    "first": [
+     0.002,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 9223372036854775807 WITHVALUES",
+    "end": "answers",
+    "seconds": 0.004,
+    "bytes": 41,
+    "first": [
+     0.004,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "HRANDFIELD myhash 9223372036854775807",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 24,
+    "first": [
+     0.002,
+     "*1\r\n$1\r\na\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854770000 WITHSCORES",
+    "end": "answers",
+    "seconds": 0.001,
+    "bytes": 41,
+    "first": [
+     0.001,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854770000",
+    "end": "no end in 15 s",
+    "seconds": 15.006,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854775808 WITHSCORES",
+    "end": "answers",
+    "seconds": 0.003,
+    "bytes": 41,
+    "first": [
+     0.003,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -9223372036854775808",
+    "end": "died",
+    "seconds": 0.038,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387905 WITHSCORES",
+    "end": "answers",
+    "seconds": 0.002,
+    "bytes": 41,
+    "first": [
+     0.002,
+     "-ERR value is out of range\r\n$7\r\nthe end\r\n"
+    ],
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387905",
+    "end": "no end in 15 s",
+    "seconds": 15.015,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387904 WITHSCORES",
+    "end": "died",
+    "seconds": 0.031,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "0",
+     "1"
+    ]
+   },
+   {
+    "said": "ZRANDMEMBER myset -4611686018427387904",
+    "end": "no end in 15 s",
+    "seconds": 15.013,
+    "bytes": 0,
+    "first": null,
+    "kernel": [
+     "oom_kill",
+     "1",
+     "1"
+    ]
+   }
+  ],
+  "build": "dd3f6c010317b6533de8bb9f994e32cc7902196137db6cf6f5344346619f5176"
+ }
+}
