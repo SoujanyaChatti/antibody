@@ -6,7 +6,7 @@ on:
     inputs:
       tests:
         description: "Which, as a JSON list: the names in test_machines.py, m1 and demo. As it stands, all"
-        default: '["demo", "m1", "first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes", "trace-first", "trace-runs-1", "trace-runs-2", "trace-runs-3", "trace-runs-4", "trace-edges", "trace-controls", "trace-long", "immune-servers-1", "immune-servers-2", "immune-servers-3", "immune-controls", "cleanse-clients", "cleanse-controls", "everything-clients-1", "everything-clients-2", "everything-clients-3", "everything-program", "crashes-hrandfield", "real-immune-1", "real-immune-2", "real-immune-3", "rules-network", "stress-three", "stress-twenty"]'
+        default: '["demo", "m1", "first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes", "trace-first", "trace-runs-1", "trace-runs-2", "trace-runs-3", "trace-runs-4", "trace-edges", "trace-controls", "trace-long", "immune-servers-1", "immune-servers-2", "immune-servers-3", "immune-controls", "cleanse-clients", "cleanse-controls", "everything-clients-1", "everything-clients-2", "everything-clients-3", "everything-program", "crashes-hrandfield", "real-immune-1", "real-immune-2", "real-immune-3", "rules-network", "stress-three", "stress-twenty", "vmm-watch", "trace-outside", "demo-outside"]'
 permissions:
   contents: read
 jobs:
@@ -21,12 +21,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/cluster
+      # Stage 4: the VMM with Antibody's patch, only for what needs it. The others run on the released one.
+      - uses: ./.github/actions/patched-vmm
+        if: contains(fromJSON('["vmm-watch", "trace-outside", "demo-outside"]'), matrix.what)
+        with: {patch: "${{ secrets.VMM_PATCH }}"}
       - name: Test ${{ matrix.what }}
         timeout-minutes: ${{ matrix.what == 'soak' && 80 || startsWith(matrix.what, 'stress') && 42 || startsWith(matrix.what, 'real') && 26 || 10 }}
         run: |
           ulimit -n 8192
           if [ "${{ matrix.what }}" = demo ]; then
             make demo DEMO="--cast demo.cast --result demo.json"
+          elif [ "${{ matrix.what }}" = demo-outside ]; then
+            make demo-outside DEMO="--cast demo-outside.cast --result demo-outside.json"
+          elif [ "${{ matrix.what }}" = vmm-watch ]; then
+            gcc -static-pie -g -O0 -Wall spikes/probe.c -o spikes/probe
+            ~/venv/bin/python spikes/vmm_watch.py spikes/probe vmm-watch.json
           elif [ "${{ matrix.what }}" = m1 ]; then
             gcc -static-pie -g -O0 -Wall spikes/probe.c -o /tmp/probe
             ~/venv/bin/python spikes/m1.py /tmp/probe m1.json

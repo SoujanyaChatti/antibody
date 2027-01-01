@@ -263,6 +263,28 @@ class Report:
                 f"cause after {d['cause_seconds']:.1f} s, second server protected after "
                 f"{d['other_server_protected_seconds']:.1f} s, cause taken out after {d['cleansed_seconds']:.1f} s.")
 
+    def outside(self):
+        spike, traced, shown = (self.all[n] for n in ("vmm-watch", "trace-outside", "demo-outside"))
+        assert spike["caught"] and all(spike["verdict"].values()) and not traced["gdb_in_the_machines"]
+        w, runs, cold, demo = spike["watched"], traced["runs"], traced["control_no_watch"], shown["outside"]
+        function, place = w["W 7"]["where"][0]
+        lines = sorted({r["line"] for r in runs})
+        return "\n".join([
+            f"- **The spike.** A probe in a machine with no gdb says where its cell is; a point is taken, and a fork is started "
+            f"while the VMM's watch names the cell. Each write to the cell is one hit ({len(w['W 7']['hits'])} and "
+            f"{len(w['W 8']['hits'])}), at `{function}`, {place.replace(':', ' line ')}. A write to another cell and a read: "
+            "none. A fork of the same point started without the watch, and the machine it came from: none.",
+            f"- **Trace, {len(runs)} random runs of the planted bug, no gdb in any machine:** each found by the watchpoint that "
+            f"the VMM set, at notes.c line {', '.join(map(str, lines))}, in "
+            f"{span([r['seconds'] for r in runs], '{:.1f}')} s, and proven "
+            + ", ".join(f"{r['prove']['crashes_with_it']}/{r['prove']['crashes_without_it']}/"
+                        f"{r['prove']['crashes_without_another_request']}" for r in runs) + ". "
+            f"Control, the VMM not told of the address: \"{cold['why']}\", and Trace left requests out instead "
+            f"(`{cold['method']}`).",
+            f"- **`make demo-outside`:** back after {demo['recovered_seconds']} s, cause after {demo['cause_seconds']} s, at "
+            f"`{demo['function']}`, notes.c line {demo['line']}; {demo['writes_checked']:,} writes checked, "
+            f"{demo['wrong']} wrong. It took {shown['seconds']:.0f} s."])
+
     def virtax(self):
         m1, hold = self.all["m1"], self.all["hold"]
         early, held, cost = hold["control_released_when_the_call_returns"], hold["held_until_ready"], m1["4_cost"]
@@ -290,7 +312,14 @@ class Report:
             "could not.",
             f"- **Points cost room in the pool:** {cost['pool_mib_per_capture_of_a_nearly_idle_machine']['median']:.0f} MiB (median) for a "
             f"nearly idle machine of 512 MiB. All captures together took {cost['pool_mib_grown_by_all_captures']:,.0f} MiB. "
-            f"{given[0]:,.0f} MiB of it was given back within 5 s after they were removed, and {given[-1]:,.0f} MiB in all after 20 s."])
+            f"{given[0]:,.0f} MiB of it was given back within 5 s after they were removed, and {given[-1]:,.0f} MiB in all after 20 s.",
+            "- **KVM guest debugging works on a fork, from outside it.** With a patch of about 200 lines to virtax-vmm 0.1.28 (not "
+            "published: see [Trace from outside the machine](#trace-from-outside-the-machine)), hardware breakpoints set through "
+            "`KVM_SET_GUEST_DEBUG` before a fork's processors run catch writes and stop before an instruction, with no debugger "
+            "in the machine. What they cannot see: which process wrote (they watch a guest linear address, whatever runs), the "
+            "value written (Trace takes the value at the crash, from a core file), writes by devices, and the caller of a write in "
+            "code without lines when the return address is not on top of the stack. `KVM_TRANSLATE` answered that the guest's "
+            "stack was not mapped, so the patch walks the guest's page tables itself."])
 
     def source(self):
         host = self.all["first"]["host"]
@@ -307,7 +336,8 @@ def main(directory, readme=None):
     try:
         report = Report(found)
         blocks = {name: getattr(report, name)() for name in
-                  ("source", "summary", "demo", "real", "recover", "trace", "immunise", "cleanse", "load", "virtax")}
+                  ("source", "summary", "demo", "real", "recover", "trace", "immunise", "cleanse", "load", "outside",
+                   "virtax")}
     except KeyError as missing:
         sys.exit(f"{missing} is not among the results" if readme else print(f"No tables: {missing} was not run."))
     if not readme:

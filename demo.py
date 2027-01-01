@@ -233,6 +233,58 @@ async def story_of_redis(story, result, one, two, three):
         writes_checked=checked, wrong=writers.wrong)
 
 
+async def outside(story, result):
+    """Stage 4, on a cluster whose virtax-vmm has Antibody's patch: the planted bug traced with no gdb in the machine."""
+    tell = story.tell
+    story.part("Getting ready")
+    tell("One machine with a way out fetches gcc, and builds notes. No gdb: not in it, nor in any machine after it.")
+    shop = Machines.notes(None)
+    try:
+        shop.base = await shop.prepare()
+        one = Protected(Machines.notes(None, base=shop.base), every=2, trace={"outside": True})
+        async with one:
+            story.part("A bug planted on purpose, traced from outside the machine")
+            machine = one.antibody.server.machine
+            code, _ = await one.antibody.snapshots.run(machine, "sh", "-c", "command -v gdb")
+            assert code != 0, "gdb is in the machine"
+            tell("notes runs in a machine without gdb, behind Antibody. 20 clients write to it, and check every answer.")
+            writers, ask = Writers(one), await one.client()
+            writers.start()
+            assert await ask("NOTE", "shopping", "12 eggs") == "+OK"
+            await asyncio.sleep(3)
+            assert await ask("NOTE", "shopping", BAD) == "+OK"
+            tell(f'A client writes  NOTE shopping "{BAD}".  The answer is OK, and nothing shows.')
+            await asyncio.sleep(3)
+            got = await ask("SUM", "shopping")
+            died, back = await one.event("died"), await one.event("recovered")
+            assert "blocked" in got, got
+            tell(f"3 seconds later:  SUM shopping.  The server dies, and is back after {back['seconds']} s.", RED)
+            cause = await one.event("cause found")
+            assert cause["method"] == "watchpoint", cause
+            watched = [r for r in cause["replays"] if r.get("by") == "the VMM"]
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), cause["file"])) as source:
+                line = source.read().splitlines()[cause["line"] - 1].split("/*")[0].strip()
+            tell("Trace reads the crash from a core file on the host. Then the VMM, not gdb, stops a fork before the "
+                 "load that crashed, and puts a hardware watchpoint on the address it read, from outside the machine.")
+            tell(f"The cause is request {cause['requests'][0]:,} of {cause['trigger']:,}:  {cause['said'][0]}", GREEN)
+            tell(f"It wrote {watched[-1]['address']} last, in {cause['function']}, {cause['file']} line "
+                 f"{cause['line']}:  {line}", GREEN)
+            proof = cause["prove"]
+            tell(f"Proof, 5 forks each:  {proof['crashes_with_it']} crash with it,  {proof['crashes_without_it']} "
+                 f"without it,  {proof['crashes_without_another_request']} without some other request instead.")
+            assert cause["said"][0].startswith("NOTE shopping 12 eggs, 3"), cause
+            checked = await writers.check()
+            assert not writers.wrong, writers.wrong
+            tell(f"The 20 clients wrote {checked:,} times meanwhile. Every confirmed write is there, and no answer was "
+                 "wrong.", GREEN)
+            result.update(recovered_seconds=back["seconds"], cause_seconds=round(cause["at"] - died["at"], 1),
+                          line=cause["line"], function=cause["function"], address=watched[-1]["address"],
+                          prove=proof, writes_checked=checked, wrong=writers.wrong, gdb_in_the_machine=False)
+        tell("Removing every machine, point, disk and network.")
+    finally:
+        await shop.close()
+
+
 async def story_of_two(story, result, one, two, rng):
     tell = story.tell
     story.part("A bug planted on purpose, for Trace and Cleanse")
@@ -319,7 +371,11 @@ async def main(options):
     story, result = Story(options.cast), {"client": virtax.__version__, "passed": False}
     try:
         async with asyncio.timeout(290):
-            await demo(story, result)
+            if options.outside:
+                result["outside"] = {}
+                await outside(story, result["outside"])
+            else:
+                await demo(story, result)
         result["passed"] = True
     finally:
         result["seconds"] = round(time.monotonic() - story.began, 1)
@@ -333,4 +389,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cast", help="record it to this file")
     parser.add_argument("--result", help="write the times to this file, as JSON")
+    parser.add_argument("--outside", action="store_true",
+                        help="the other demo: Trace with no gdb in the machine. Needs a VMM with Antibody's patch")
     asyncio.run(main(parser.parse_args()))

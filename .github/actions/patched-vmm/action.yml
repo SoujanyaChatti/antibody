@@ -1,0 +1,54 @@
+# Builds virtax-vmm at BASE with Antibody's Stage 4 patch, and puts it in place of the cluster's. Run it after the
+# cluster action. The patch is a repository secret, given as `patch`: Virtax's VMM is under PolyForm Noncommercial
+# 1.0.0, and the patch is not published until its licence allows that. The compiler's output would quote the patch,
+# so only its messages are shown.
+name: patched-vmm
+description: virtax-vmm with the watchpoint patch, in place of the cluster's
+inputs:
+  patch:
+    description: The patch, in base64
+    required: true
+  base:
+    description: The Virtax tag it applies to
+    default: v0.1.28
+runs:
+  using: composite
+  steps:
+    - name: Zig, which virtax-host-module's build needs (the version and sum of Virtax's own setup)
+      shell: bash
+      run: |
+        curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+        echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  /tmp/zig.tar.xz" | sha256sum -c
+        sudo tar -xJf /tmp/zig.tar.xz -C /usr/local/lib
+        sudo ln -sfn /usr/local/lib/zig-x86_64-linux-0.17.1/zig /usr/local/bin/zig
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          ~/vmm-target
+        key: vmm-${{ inputs.base }}-1
+    - name: Build virtax-vmm with the patch
+      shell: bash
+      env:
+        VMM_PATCH: ${{ inputs.patch }}
+        CARGO_TARGET_DIR: /home/runner/vmm-target
+      run: |
+        git clone -q --depth 1 --branch "${{ inputs.base }}" https://github.com/boxd-sh/virtax.git ~/virtax 2>/dev/null
+        cd ~/virtax
+        git log -1 --format=%H
+        printf '%s' "$VMM_PATCH" | base64 -d | git apply
+        git diff --stat
+        if ! cargo build --release -p virtax-vmm > ~/build.log 2>&1; then
+          grep -E '^(error|warning: unused)' ~/build.log | head -40; tail -3 ~/build.log; exit 1
+        fi
+        tail -1 ~/build.log
+        echo "VMM_SHA256=$(sha256sum $CARGO_TARGET_DIR/release/virtax-vmm | cut -d' ' -f1)" >> "$GITHUB_ENV"
+        echo "VMM_BASE=${{ inputs.base }}" >> "$GITHUB_ENV"
+    - name: Put it in place of the cluster's
+      shell: bash
+      run: |
+        sudo cp /usr/local/bin/virtax-vmm /usr/local/bin/virtax-vmm.released
+        sudo install -m 755 ~/vmm-target/release/virtax-vmm /usr/local/bin/virtax-vmm
+        sha256sum /usr/local/bin/virtax-vmm /usr/local/bin/virtax-vmm.released
+        sudo apt-get install -y -qq --no-install-recommends gdb binutils

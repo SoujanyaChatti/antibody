@@ -581,6 +581,46 @@ async def on_trace_long(result):
         result.update(await traces.long_replay(rig(), 50_000))
 
 
+async def on_trace_outside(result):
+    """Stage 4: Trace with no gdb in the machines. The crash is read from a core file here, and the last write is caught
+    by a watchpoint that the cluster's patched virtax-vmm sets from outside the machine. Needs that VMM (vmm.yml).
+    The control: when the VMM is never told of the address, no write is seen, and Trace has to leave requests out."""
+    import outside
+
+    def rig(**options):
+        return Rig(snapshots=Machines.notes(os.path.join(HERE, "notes")), trace={"outside": True, **options})
+
+    probe = Machines.notes(os.path.join(HERE, "notes"))
+    try:
+        await probe.join_network()
+        machine = await probe.bare()
+        result["gdb_in_the_machines"] = (await probe.run(machine, "sh", "-c", "command -v gdb"))[0] == 0
+        result["prlimit_in_the_machines"] = (await probe.run(machine, "prlimit", "--version"))[0] == 0
+    finally:
+        await probe.close()
+    assert not result["gdb_in_the_machines"]
+    result["runs"] = []
+    for n in range(3):
+        made = rig()
+        try:
+            run = await traces.random_run(made, f"{os.environ.get('GITHUB_RUN_ID')}-outside-{n}", older=n < 2)
+        except BaseException:
+            result["events"] = [{k: v for k, v in e.items() if k not in ("tried",)}
+                                for e in made.antibody.events if e["what"] != "point"][-20:]
+            raise
+        run["watched_by"] = sorted({r.get("by") for r in run["replays"] if "address" in r} - {None})
+        assert run["watched_by"] == ["the VMM"], run["replays"]
+        result["runs"].append(run)
+    watch, outside.WATCH = outside.WATCH, "/run/antibody-nothing-is-watched"
+    try:
+        cold = rig()
+        result["control_no_watch"] = await traces.random_run(cold, "outside-control", True, "leaving requests out")
+        result["control_no_watch"]["why"] = [
+            e["trail_went_cold"] for e in cold.antibody.events if e["what"] == "cause found"][0]
+    finally:
+        outside.WATCH = watch
+
+
 def maker(rig):
     """Rigs for `rules.whole`: gdb only where a crash is traced, and the fixed build in one."""
     def make(kind, shared):

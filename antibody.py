@@ -239,7 +239,12 @@ class Antibody:
         """One trace after another, beside the server that clients are using."""
         while True:
             points, requests, trigger = await self.traces.get()
-            trace, kept = Trace(self.snapshots, points, requests, trigger, same_reply, tame=tamed, **self.trace), None
+            options = dict(self.trace)
+            kind = Trace
+            if options.pop("outside", False):      # gdb in the machine unless asked; this one needs virtax
+                from outside import Outside
+                kind = Outside
+            trace, kept = kind(self.snapshots, points, requests, trigger, same_reply, tame=tamed, **options), None
             try:
                 said = await trace.find()
                 said["said"] = [printable(r.frame) for r in requests if r.id in said.get("requests", ())]

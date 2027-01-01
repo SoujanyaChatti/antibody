@@ -12,6 +12,7 @@ from datetime import timedelta
 
 import virtax
 
+from outside import Gate
 from snapshots import (HERE, Connected, Debugger, Died, NoDebugger, NoPoint, Stopped, gdb_command, notes_arguments,
                        redis_arguments)
 
@@ -105,6 +106,7 @@ class Machines:
         self.client, self.image, self.command, self.files, self.memory = client, image, command, files, memory
         self.packages, self.base, self.build_command = packages, base, build
         self.tag, self.network, self.tasks = f"antibody-{uuid.uuid4().hex[:8]}", None, set()
+        self.gate = Gate()      # for Trace from outside the machine: no machine starts while a watch is set
 
     @classmethod
     def notes(cls, binary, gdb=False, base=None):
@@ -141,8 +143,9 @@ class Machines:
 
     async def machine(self, made_from, egress=False, **more):
         net = virtax.NetDevice(name="eth0", network=self.network.id, egress=egress)
-        arrival = await self.client.machine.create(made_from, name=self.tag, tags=[self.tag], devices=[net],
-                                                   wait=True, **more)
+        async with self.gate.start():
+            arrival = await self.client.machine.create(made_from, name=self.tag, tags=[self.tag], devices=[net],
+                                                       wait=True, **more)
         if not isinstance(arrival, virtax.Arrived):
             raise Stopped(f"the machine did not start: {arrival}")
         return arrival.machine
