@@ -197,11 +197,12 @@ class Watched(Fork):
             self.mark = len(hits())
             async with self.snapshots.gate.armed(self.watch):
                 await super().__aenter__()
-            armed = [h.split() for h in hits()[self.mark:] if " armed " in h]
+            # One line for each processor the VMM armed, each with the VMM's process id.
+            armed = {h.split()[0] for h in hits()[self.mark:] if " armed " in h}
             if len(armed) != 1:
                 await super().__aexit__()
                 raise NoDebugger(f"the watch was set by {len(armed)} machines, not one: is the VMM the patched one?")
-            self.vmm = armed[0][0]
+            self.vmm = armed.pop()
         machine = self.server.machine
         await self.core.fetch(machine)
         self.pid = await self.core.pid(machine)
@@ -228,7 +229,7 @@ class Watched(Fork):
                 stack = [int(w, 16) for w in said["stack"].split(",") if w != "-"]
                 site = self.core.where(int(said["rip"], 16), stack)
                 self.seen.append({"at": "stop", "during": batch,
-                                  "write": {"hardware": True, "value": None, "rip": said["rip"],
+                                  "write": {"hardware": True, "value": None, "rip": said["rip"], "cpu": said["cpu"],
                                             "stack": said["stack"], "unread": said.get("unread"), **site}})
 
     async def give(self, batch):
@@ -294,6 +295,7 @@ class Outside(Trace):
         if not writes:
             return None
         last = writes[-1]["write"]
-        self.replays[-1].update(last_write={"rip": last["rip"], "stack": last["stack"], "unread": last["unread"],
+        self.replays[-1].update(last_write={"rip": last["rip"], "cpu": last["cpu"], "stack": last["stack"],
+                                            "unread": last["unread"],
                                             "program": [hex(at) for at in self.core.text]})
         return writes[-1]["during"], {k: last[k] for k in ("function", "file", "line")}

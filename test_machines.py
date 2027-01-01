@@ -581,24 +581,27 @@ async def on_trace_long(result):
         result.update(await traces.long_replay(rig(), 50_000))
 
 
-async def on_trace_outside(result):
+async def on_trace_outside(result, cpus="1"):
     """Stage 4: Trace with no gdb in the machines. The crash is read from a core file here, and the last write is caught
     by a watchpoint that the cluster's patched virtax-vmm sets from outside the machine. Needs that VMM (vmm.yml).
-    The control: when the VMM is never told of the address, no write is seen, and Trace has to leave requests out."""
+    The control: when the VMM is never told of the address, no write is seen, and Trace has to leave requests out.
+    trace-outside-2 runs it in machines of two processors: the VMM sets the breakpoints on each."""
     import outside
 
     def rig(**options):
-        return Rig(snapshots=Machines.notes(os.path.join(HERE, "notes")), trace={"outside": True, **options})
+        return Rig(snapshots=Machines.notes(os.path.join(HERE, "notes"), cpus=int(cpus)),
+                   trace={"outside": True, **options})
 
-    probe = Machines.notes(os.path.join(HERE, "notes"))
+    probe = Machines.notes(os.path.join(HERE, "notes"), cpus=int(cpus))
     try:
         await probe.join_network()
         machine = await probe.bare()
         result["gdb_in_the_machines"] = (await probe.run(machine, "sh", "-c", "command -v gdb"))[0] == 0
         result["prlimit_in_the_machines"] = (await probe.run(machine, "prlimit", "--version"))[0] == 0
+        result["processors_in_the_machines"] = int((await probe.run(machine, "nproc"))[1])
     finally:
         await probe.close()
-    assert not result["gdb_in_the_machines"]
+    assert not result["gdb_in_the_machines"] and result["processors_in_the_machines"] == int(cpus), result
     result["runs"] = []
     for n in range(3):
         made = rig()
@@ -609,6 +612,7 @@ async def on_trace_outside(result):
                                 for e in made.antibody.events if e["what"] != "point"][-20:]
             raise
         run["watched_by"] = sorted({r.get("by") for r in run["replays"] if "address" in r} - {None})
+        run["last_write_on_processor"] = [r["last_write"]["cpu"] for r in run["replays"] if "last_write" in r]
         assert run["watched_by"] == ["the VMM"], run["replays"]
         result["runs"].append(run)
     watch, outside.WATCH = outside.WATCH, "/run/antibody-nothing-is-watched"
