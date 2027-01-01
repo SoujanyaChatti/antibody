@@ -28,11 +28,11 @@ FITS, BUILD = 24, "b" * 64      # what a note holds; the code under test does no
 
 # The search alone.
 
-async def search(harmful, suspect=(b"NOTE", b"bad", b"z" * 33)):
+async def search(harmful, suspect=(b"NOTE", b"bad", b"z" * 33), keep=()):
     async def judge(several):
         return [{"harmful": harmful(said), "why": []} for said in several]
 
-    found = Search(suspect, judge, BUILD)
+    found = Search(suspect, judge, BUILD, keep)
     try:
         return await found.rule(), found
     except NoRule as why:
@@ -87,6 +87,73 @@ async def test_the_rule_is_narrow():
                  [b"NOTES", b"k", b"x" * 25], [b"PING"]):
         assert not rule.refuses(said), said[0]
     return "any case of the command, one argument, nothing else"
+
+
+HRANDFIELD = (b"HRANDFIELD", b"myhash", b"-9223372036854770000", b"WITHVALUES")
+
+
+def harmful_count(said, limit, above):
+    if len(said) != 4 or said[0].upper() != b"HRANDFIELD" or said[3].upper() != b"WITHVALUES":
+        return False
+    if not re.fullmatch(rb"0|-?[1-9][0-9]*", said[2]) or len(said[2]) > 20:
+        return False
+    value = int(said[2])
+    return value < limit or above is not None and value > above
+
+
+def near(said, limit):
+    return len(said) == 4 and bool(re.fullmatch(rb"-?[0-9]{1,19}", said[2])) and abs(int(said[2]) - limit) <= 20
+
+
+async def test_finds_a_number_limit():
+    for limit in -3, -25_000_000, -10**7 - 7, -2**62:
+        rule, found = await search(lambda said: harmful_count(said, limit, None), HRANDFIELD, keep={1})
+        assert isinstance(rule, Rule) and rule.highest is None and rule.keywords == ((3, "WITHVALUES"),), (limit, rule)
+        assert limit <= rule.lowest <= limit + max(1, abs(limit) // 100), (limit, rule)
+        assert {s[1] for s in found.verdicts} == {b"myhash"}, "a name that data is kept under was varied"
+    rule, _ = await search(lambda said: harmful_count(said, -1000, 5 * 10**9), HRANDFIELD, keep={1})
+    assert rule.lowest >= -1000 and 5 * 10**9 * 0.99 <= rule.highest <= 5 * 10**9, rule
+    return f"four limits below, one with a limit above as well: {rule}"
+
+
+async def test_no_number_rule_when_nothing_fits():
+    flaky = random.Random(1)
+    answers = {
+        "a harmless hole": (lambda s: harmful_count(s, -1000, None) and s[2] != b"%d" % -10**12, "no one range"),
+        "WITHVALUES only in capitals": (lambda s: harmful_count(s, -1000, None) and s[3] == b"WITHVALUES",
+                                        "what matters is"),
+        "the command only in capitals": (lambda s: harmful_count(s, -1000, None) and s[0] == b"HRANDFIELD",
+                                         "what matters is"),
+        "a verdict near the limit that changes": (
+            lambda s: harmful_count(s, -1000, None) != (near(s, -1000) and flaky.random() < 0.5),
+            "once and harmless once"),
+        # Every number is harmful, so what tells harm apart is being a number at all, and that is no limit.
+        "any number": (lambda s: len(s) == 4 and s[0].upper() == b"HRANDFIELD" and s[3].upper() == b"WITHVALUES"
+                       and bool(re.fullmatch(rb"-?[0-9]+", s[2])), "what matters is the content of argument 2")}
+    for name, (harmful, why) in answers.items():
+        got, _ = await search(harmful, HRANDFIELD, keep={1})
+        assert isinstance(got, str) and why in got, (name, got)
+    return f"{len(answers)} kinds of answer that one range cannot say, no rule for any"
+
+
+async def test_a_number_rule_is_narrow():
+    rule = Rule(BUILD, "HRANDFIELD", 4, 2, lowest=-1000, keywords=[[3, "WITHVALUES"]])
+    assert rule.refuses([b"hrandfield", b"any", b"-1001", b"withValues"])
+    for said in ([b"HRANDFIELD", b"k", b"-1000", b"WITHVALUES"], [b"HRANDFIELD", b"k", b"-01001", b"WITHVALUES"],
+                 [b"HRANDFIELD", b"k", b"-1001"], [b"HRANDFIELD", b"k", b"-1001", b"WITHSCORES"],
+                 [b"HRANDFIELD", b"k", b"-9" * 30, b"WITHVALUES"], [b"ZRANDMEMBER", b"k", b"-1001", b"WITHSCORES"],
+                 [b"HRANDFIELD", b"k", b"+1001", b"WITHVALUES"], [b"HRANDFIELD", b"k", b"10000", b"WITHVALUES"]):
+        assert not rule.refuses(said), said
+    with tempfile.TemporaryDirectory() as shared:
+        Shelf(shared).put(rule)
+        assert [r for _, r in Shelf(shared).new()] == [rule]
+    for wrong in ({"lowest": 5, "highest": 1}, {}, {"lowest": 1, "keywords": [[2, "X"]]}, {"lowest": "1"}):
+        try:
+            Rule(BUILD, "HRANDFIELD", 4, 2, **wrong)
+        except ValueError:
+            continue
+        raise AssertionError(f"taken: {wrong}")
+    return "a number as Redis reads it, the fixed word in any case, nothing else; it comes over the shelf the same"
 
 
 async def test_the_shelf():
