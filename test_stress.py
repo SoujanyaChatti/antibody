@@ -20,8 +20,12 @@ ENDS = "unblocked", "not cleansed"
 
 
 class Writers:
-    """Clients that write without a pause, each on one connection, until told to stop. What they were told is checked
-    at the end: every counter and every value."""
+    """Clients that write without a pause, each on one connection, until told to stop. Each counts up one counter and
+    sets values in 100 slots of its own, over and over: with a new key for every write, 100 clients fill a 512 MiB
+    server in minutes. Checked at the end: every counter, which every confirmed INCR went into, and the last 100
+    values of each client."""
+
+    SLOTS = 100
 
     def __init__(self, rig, clients=100):
         self.rig, self.clients, self.stop, self.confirmed, self.dropped, self.wrong = rig, clients, asyncio.Event(), {}, [], []
@@ -31,7 +35,7 @@ class Writers:
         while not self.stop.is_set():
             step += 1
             for said, right in ((("INCR", f"n:{name}"), b":%d\r\n" % step),
-                                (("SET", f"v:{name}:{step}", f"{name}-{step}"), b"+OK\r\n")):
+                                (("SET", f"v:{name}:{step % self.SLOTS}", f"{name}-{step}"), b"+OK\r\n")):
                 try:
                     got = await client.ask(*said)
                 except (asyncio.IncompleteReadError, OSError) as why:
@@ -54,14 +58,17 @@ class Writers:
         await asyncio.gather(*self.running)
         client = await self.rig.client()
         wanted = [(("GET", f"n:{name}"), bulk(steps)) for name, steps in self.confirmed.items()]
-        wanted += [(("GET", f"v:{name}:{step}"), bulk(f"{name}-{step}"))
-                   for name, steps in self.confirmed.items() for step in range(1, steps + 1)]
+        wanted += [(("GET", f"v:{name}:{step % self.SLOTS}"), bulk(f"{name}-{step}"))
+                   for name, steps in self.confirmed.items() for step in range(max(1, steps - self.SLOTS + 1), steps + 1)]
         answers, wrong = ask_many(client, [said for said, _ in wanted]), 0
         for _, right in wanted:
             wrong += await anext(answers) != right
         assert not wrong and not self.wrong and not self.dropped and len(self.confirmed) == self.clients, \
             (wrong, self.wrong[:5], self.dropped[:5])
-        return {"clients": self.clients, "confirmed_writes_checked": sum(self.confirmed.values()) * 2,
+        counted = sum(self.confirmed.values())
+        return {"clients": self.clients, "confirmed_incr_checked_by_the_counters": counted,
+                "confirmed_set_checked_one_by_one": len(wanted) - len(self.confirmed),
+                "confirmed_set_overwritten_later": counted - (len(wanted) - len(self.confirmed)),
                 "values_read_back": len(wanted), "wrong": 0, "dropped_connections": 0}
 
 
@@ -86,6 +93,7 @@ async def three_at_once(rig, clients=100, seconds=600):
                 assert await client.ask("SUM", key) == BLOCKED, key
                 async with asyncio.timeout(seconds):
                     while len([e for e in antibody.events if e["what"] in ENDS]) <= n:
+                        assert not antibody.stopped, f"Antibody stopped after SUM {key}: {antibody.stopped}"
                         await asyncio.sleep(0.05)
                 ends.append([e for e in antibody.events if e["what"] in ENDS][n])
             said = await writers.check()
@@ -147,9 +155,9 @@ async def twenty_stops(rig, stops=20, clients=100, seed=1, seconds=1500):
             async with asyncio.timeout(seconds):
                 while len([e for e in antibody.events if e["what"] in
                            ("cause found", "cause narrowed down", "no cause found", "trace failed")]) < stops:
+                    assert not antibody.stopped, f"Antibody stopped: {antibody.stopped}"
                     await asyncio.sleep(0.2)
-                while antibody.traces.unfinished_tasks:
-                    await asyncio.sleep(0.2)
+                await antibody.traces.join()
             said = await writers.check()
         events = antibody.events
         traced = [e for e in events if e["what"] in ("cause found", "cause narrowed down", "no cause found", "trace failed")]
