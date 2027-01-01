@@ -72,9 +72,11 @@ class Writers:
                 "values_read_back": len(wanted), "wrong": 0, "dropped_connections": 0}
 
 
-async def three_at_once(rig, clients=100, seconds=600):
+async def three_at_once(rig, clients=100, seconds=1500):
     """Three bad notes in the log at once, each on a key of its own, with other writes between them. Then the sums that
-    find them, one after another. Each cause is to be found and taken out, or the report has to say which was not."""
+    find them, each after the cause before it is dealt with. Each cause is to be found and taken out, or the report has
+    to say which was not. After a Cleanse the clean points are the ones before the first cause, so each trace replays
+    more of the log than the one before: `seconds` is for all three."""
     keys = ["alpha", "beta", "gamma"]
     fatal = {k: (k[0].upper() * 24 + "ZZZZZZZZ" + k) for k in keys}     # three different requests, all too long
     async with rig:
@@ -89,13 +91,13 @@ async def three_at_once(rig, clients=100, seconds=600):
                 await asyncio.sleep(1)
             await antibody.take()           # all three are inside this point
             ends = []
-            for n, key in enumerate(keys):
-                assert await client.ask("SUM", key) == BLOCKED, key
-                async with asyncio.timeout(seconds):
+            async with asyncio.timeout(seconds):
+                for n, key in enumerate(keys):
+                    assert await client.ask("SUM", key) == BLOCKED, key
                     while len([e for e in antibody.events if e["what"] in ENDS]) <= n:
                         assert not antibody.stopped, f"Antibody stopped after SUM {key}: {antibody.stopped}"
                         await asyncio.sleep(0.05)
-                ends.append([e for e in antibody.events if e["what"] in ENDS][n])
+                    ends.append([e for e in antibody.events if e["what"] in ENDS][n])
             said = await writers.check()
         found = [e for e in antibody.events if e["what"] in ("cause found", "cause narrowed down", "no cause found")]
         report = []
@@ -103,6 +105,8 @@ async def three_at_once(rig, clients=100, seconds=600):
             cause = next((e for e in found if any(s.startswith(f"NOTE {key} ") for s in e.get("said", []))), None)
             report.append({"key": key, "found": bool(cause and cause["what"] == "cause found"),
                            "by": cause and cause.get("method"), "line": cause and cause.get("line"),
+                           "trace_seconds": cause and cause.get("seconds"),
+                           "replayed_from_the_point": cause and cause.get("after_the_point"),
                            "end": ends[n]["what"], "why_not": ends[n].get("why")})
         unaccounted = [r for r in report if not r["found"] and not r["why_not"]]
         assert not unaccounted, unaccounted
