@@ -523,7 +523,7 @@ def source(options):
     notes = options.server == "notes"
     if options.machines:
         from machines import Machines       # only here: without machines nothing has to be installed
-        return Machines.notes(options.binary or "./notes", gdb=options.trace) if notes else Machines.redis()
+        return Machines.notes(options.binary, gdb=options.trace) if notes else Machines.redis()
     return Processes(options.binary or ("./notes" if notes else "redis-server"), options.server_port,
                      notes_arguments if notes else redis_arguments)
 
@@ -549,7 +549,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--port", type=int, default=7000, help="where clients connect")
     parser.add_argument("--server", choices=("redis", "notes"), default="redis")
-    parser.add_argument("--binary", help="the server's program: redis-server, or ./notes")
+    parser.add_argument("--binary", help="the server's program: redis-server, or ./notes. In machines "
+                                         "notes is built there, unless it is given")
     parser.add_argument("--server-port", type=int, default=7001, help="where a server on this computer listens")
     parser.add_argument("--machines", action="store_true", help="run the server in virtual machines")
     parser.add_argument("--every", type=float, help="seconds between points; none but the first unless given")

@@ -2,8 +2,8 @@
 
 It has the calls of `snapshots.Processes`. The server is reached through the machine's own channel, a tunnel, so a
 machine needs no way out, and gets none: every net is made with its egress shut, also in a machine from a point. The
-one exception is the workshop, a machine that never runs the server: it fetches gdb, and is gone once a point of it is
-ready.
+one exception is the workshop, a machine that never serves anyone: it fetches gdb, and a compiler when it has to build
+`notes`, and is gone once a point of it is ready.
 """
 import asyncio
 import os
@@ -97,22 +97,29 @@ class Machine(Connected):
 
 
 class Machines:
-    def __init__(self, client, image, command, files=(), memory=512 * virtax.MiB, packages=(), base=None):
+    def __init__(self, client, image, command, files=(), memory=512 * virtax.MiB, packages=(), base=None,
+                 build=()):
         """`files` are (path in the machine, bytes); `command` starts the server on PORT. `packages` are installed
-        first, or are in `base`, a point that `prepare` of another one has made."""
+        first, or are in `base`, a point that `prepare` of another one has made. `build` is a command that makes the
+        server in the workshop, from `files`."""
         self.client, self.image, self.command, self.files, self.memory = client, image, command, files, memory
-        self.packages, self.base = packages, base
+        self.packages, self.base, self.build_command = packages, base, build
         self.tag, self.network, self.tasks = f"antibody-{uuid.uuid4().hex[:8]}", None, set()
 
     @classmethod
     def notes(cls, binary, gdb=False, base=None):
-        """`binary` is notes, built with -static-pie: the image has nothing it could be linked to."""
-        files = []
-        for at, path in ("/notes", binary), ("/watcher.py", os.path.join(HERE, "watcher.py")):
+        """`binary` is notes, built with -static-pie: the image has nothing it could be linked to. Without one it is
+        built in the workshop, so that this computer needs neither a compiler nor the cluster's kind of processor."""
+        files, packages, build = [], ("gdb",) if gdb else (), ()
+        if not binary:
+            packages = *packages, "gcc", "libc6-dev"
+            build = ("gcc", "-static-pie", "-g", "-O0", "-U_FORTIFY_SOURCE", "/notes.c", "-o", "/notes")
+        for at, path in (("/notes", binary) if binary else ("/notes.c", os.path.join(HERE, "notes.c")),
+                         ("/watcher.py", os.path.join(HERE, "watcher.py"))):
             with open(path, "rb") as file:
                 files.append((at, file.read()))
         return cls(virtax.AsyncClient(), "docker.io/library/debian:13", ["/notes", *notes_arguments(PORT)], files,
-                   packages=("gdb",) if gdb else (), base=base)
+                   packages=packages, base=base, build=build)
 
     @classmethod
     def redis(cls):
@@ -179,6 +186,12 @@ class Machines:
             seconds=200)
         if code:
             raise Stopped(f"{self.packages} could not be installed: {said[-500:]}")
+        if self.build_command:
+            for path, data in self.files:
+                await self.client.fs.write(workshop, path, data, mode=0o755)
+            code, said = await self.run(workshop, *self.build_command, seconds=60)
+            if code:
+                raise Stopped(f"the server could not be built: {said[-500:]}")
         point = await self.client.machine.capture(workshop, name=self.tag, tags=[self.tag])
         await self.ready(point)
         self.later(self.gone(workshop))
