@@ -1,128 +1,60 @@
-# Stage 4 spike: a write watchpoint set on a fork from outside the machine, by a patched virtax-vmm.
-# The patch is a repository secret, not in this repository: Virtax's VMM is under PolyForm Noncommercial 1.0.0, and it
-# is not published until its licence allows that.
+# Stage 4: a write watchpoint set on a fork from outside the machine, by a patched virtax-vmm (the patched-vmm action).
+# gdb is installed on the runner, for core files; never in the machines.
 name: vmm
 on:
   push:
     branches: [stage-4]
-    paths: [spikes/vmm_watch.py, .github/workflows/vmm.yml, outside.py, postmortem.py]
+    paths: [spikes/vmm_watch.py, .github/workflows/vmm.yml, .github/actions/patched-vmm/action.yml, outside.py,
+            postmortem.py, demo.py]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   watch:
+    name: the spike
     runs-on: ubuntu-26.04
     timeout-minutes: 60
-    env:
-      VMM_BASE: v0.1.28
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/cluster
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/vmm-target
-          key: vmm-${{ env.VMM_BASE }}-1
-      - name: Zig, which virtax-host-module's build needs (the version and sum of Virtax's own setup)
-        run: |
-          curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
-          echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  /tmp/zig.tar.xz" | sha256sum -c
-          sudo tar -xJf /tmp/zig.tar.xz -C /usr/local/lib
-          sudo ln -sfn /usr/local/lib/zig-x86_64-linux-0.17.1/zig /usr/local/bin/zig
-          zig version
-      - name: Build virtax-vmm with the patch
-        env:
-          VMM_PATCH: ${{ secrets.VMM_PATCH }}
-          CARGO_TARGET_DIR: /home/runner/vmm-target
-        run: |
-          git clone -q --depth 1 --branch "$VMM_BASE" https://github.com/boxd-sh/virtax.git ~/virtax
-          cd ~/virtax
-          git log -1 --format=%H
-          printf '%s' "$VMM_PATCH" | base64 -d | git apply
-          git diff --stat
-          sudo apt-get install -y -qq --no-install-recommends binutils
-          # The compiler's output would quote the patch, so only its messages are shown.
-          if ! cargo build --release -p virtax-vmm > ~/build.log 2>&1; then
-            grep -E '^(error|warning: unused)' ~/build.log | head -40; tail -3 ~/build.log; exit 1
-          fi
-          tail -1 ~/build.log
-          echo "VMM_SHA256=$(sha256sum $CARGO_TARGET_DIR/release/virtax-vmm | cut -d' ' -f1)" >> "$GITHUB_ENV"
-      - name: Put it in place of the cluster's
-        run: |
-          systemctl cat virtax-worker | grep -iE 'exec|vmm' || true
-          ls -l /usr/local/bin/virtax-vmm
-          sudo cp /usr/local/bin/virtax-vmm /usr/local/bin/virtax-vmm.released
-          sudo install -m 755 ~/vmm-target/release/virtax-vmm /usr/local/bin/virtax-vmm
-          sha256sum /usr/local/bin/virtax-vmm /usr/local/bin/virtax-vmm.released
-      - name: Spike
-        run: |
+      - uses: ./.github/actions/patched-vmm
+        with: {patch: "${{ secrets.VMM_PATCH }}"}
+      - run: |
           gcc -g -O0 -static-pie spikes/probe.c -o spikes/probe
           ~/venv/bin/python spikes/vmm_watch.py spikes/probe vmm-watch.json
-      - name: The VMM's own log, for a run that went wrong
-        if: failure()
+      - if: failure()
         run: sudo journalctl -u virtax-worker --no-pager | tail -60; sudo cat /run/virtax-watch.hits || true
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: vmm-watch, path: vmm-watch.json}
-
   trace:
+    name: trace-outside
     runs-on: ubuntu-26.04
     timeout-minutes: 60
-    env:
-      VMM_BASE: v0.1.28
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/cluster
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/vmm-target
-          key: vmm-${{ env.VMM_BASE }}-1
-      - name: Zig, which virtax-host-module's build needs (the version and sum of Virtax's own setup)
-        run: |
-          curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
-          echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  /tmp/zig.tar.xz" | sha256sum -c
-          sudo tar -xJf /tmp/zig.tar.xz -C /usr/local/lib
-          sudo ln -sfn /usr/local/lib/zig-x86_64-linux-0.17.1/zig /usr/local/bin/zig
-          zig version
-      - name: Build virtax-vmm with the patch
-        env:
-          VMM_PATCH: ${{ secrets.VMM_PATCH }}
-          CARGO_TARGET_DIR: /home/runner/vmm-target
-        run: |
-          git clone -q --depth 1 --branch "$VMM_BASE" https://github.com/boxd-sh/virtax.git ~/virtax
-          cd ~/virtax
-          git log -1 --format=%H
-          printf '%s' "$VMM_PATCH" | base64 -d | git apply
-          git diff --stat
-          sudo apt-get install -y -qq --no-install-recommends binutils
-          # The compiler's output would quote the patch, so only its messages are shown.
-          if ! cargo build --release -p virtax-vmm > ~/build.log 2>&1; then
-            grep -E '^(error|warning: unused)' ~/build.log | head -40; tail -3 ~/build.log; exit 1
-          fi
-          tail -1 ~/build.log
-          echo "VMM_SHA256=$(sha256sum $CARGO_TARGET_DIR/release/virtax-vmm | cut -d' ' -f1)" >> "$GITHUB_ENV"
-      - name: Put it in place of the cluster's
-        run: |
-          systemctl cat virtax-worker | grep -iE 'exec|vmm' || true
-          ls -l /usr/local/bin/virtax-vmm
-          sudo cp /usr/local/bin/virtax-vmm /usr/local/bin/virtax-vmm.released
-          sudo install -m 755 ~/vmm-target/release/virtax-vmm /usr/local/bin/virtax-vmm
-          sha256sum /usr/local/bin/virtax-vmm /usr/local/bin/virtax-vmm.released
-      - name: Trace the planted bug with no gdb in the machines
-        run: |
-          sudo apt-get install -y -qq --no-install-recommends gdb
-          gdb --version | head -1
+      - uses: ./.github/actions/patched-vmm
+        with: {patch: "${{ secrets.VMM_PATCH }}"}
+      - run: |
           gcc -static-pie -g -O0 -U_FORTIFY_SOURCE -Wall -Werror notes.c -o notes
           ulimit -n 8192
           ~/venv/bin/python test_machines.py trace-outside trace-outside.json
-      - name: The VMM's own log, for a run that went wrong
-        if: failure()
-        run: sudo journalctl -u virtax-worker --no-pager | tail -60; sudo cat /run/virtax-watch.hits || true
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: trace-outside, path: trace-outside.json}
+  demo:
+    name: demo-outside
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cluster
+      - uses: ./.github/actions/patched-vmm
+        with: {patch: "${{ secrets.VMM_PATCH }}"}
+      - run: |
+          ulimit -n 8192
+          make demo-outside DEMO="--cast demo-outside.cast --result demo-outside.json"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: demo-outside, path: "demo-outside.*"}
