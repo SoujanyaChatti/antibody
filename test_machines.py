@@ -422,8 +422,15 @@ async def on_disk(result):
     for kind in "notes", "redis":
         async with Rig(snapshots=machines(kind)) as rig:
             snapshots, live = rig.antibody.snapshots, rig.antibody.server.machine
-            await written(snapshots, live)
-            await asyncio.sleep(6)          # what setting it up left to write
+            # What setting it up left to write: until two looks 2 s apart find no more sectors written, or 30 s.
+            began, then = time.monotonic(), await written(snapshots, live)
+            while time.monotonic() - began < 30:
+                await asyncio.sleep(2)
+                now = await written(snapshots, live)
+                if now["sectors"] == then["sectors"]:
+                    break
+                then = now
+            settled = round(time.monotonic() - began, 1)
             before = await written(snapshots, live)
             await asyncio.sleep(2)
             # The control for the look itself: its `sync` makes the disk flush, which counts as a write of 0 sectors.
@@ -460,7 +467,8 @@ async def on_disk(result):
             code, _ = await snapshots.run(server.machine, "sh", "-c", "echo control > /written; sync")
             control = grown(before, await written(snapshots, server.machine))
             await server.end()
-            result[kind] = {"requests": len(rig.antibody.entries), "control_nothing_between_two_looks": quiet,
+            result[kind] = {"requests": len(rig.antibody.entries), "setting_up_went_quiet_after_seconds": settled,
+                            "control_nothing_between_two_looks": quiet,
                             "during_load_and_3_points": during,
                             "around_a_crash": crash, "control_after_writing_one_file": control}
     for kind in "notes", "redis":
