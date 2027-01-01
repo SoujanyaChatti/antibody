@@ -256,7 +256,7 @@ class Antibody:
             said = words(frame)
             for rule in self.rules:
                 if rule.refuses(said):
-                    return f"-ERR antibody: {rule} corrupts this build of the server and is refused\r\n".encode()
+                    return f"-ERR antibody: {rule} harms this build of the server and is refused\r\n".encode()
         return refusal(frame)
 
     async def take_rules(self):

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """One real run of Antibody on a Virtax cluster, from the crash to the cure: make demo
 
+First a real bug, CVE-2023-22458, in the official image of Redis 7.0.7 as it is: Redis's own regression test stops it.
+Then a bug planted on purpose in a small server, notes, for what Trace and Cleanse do about damage in memory.
+
 It needs VIRTAX_API and VIRTAX_API_KEY in the environment, and nothing else of the cluster but that its processors are
 x86-64 and that machines may fetch packages and the image debian:13. What it makes carries a tag and is removed at the end.
 Every time shown is the time since the start, as it happened. `--cast FILE` also records what it says, with those times, in
@@ -21,6 +24,10 @@ from antibody import Antibody, say
 from machines import Machines
 from snapshots import Died, Stopped, read_frame
 
+# Redis's regression test for CVE-2023-22458, fixed in 7.0.8, and the same attack reworded: other case, another count.
+ATTACK = "HRANDFIELD", "myhash", "-9223372036854770000", "WITHVALUES"
+REWORDED_ATTACK = "hrandfield", "myhash", "-4611686018427387905", "WithValues"
+NORMAL = "HRANDFIELD", "myhash", "-3", "WITHVALUES"
 BAD = "12 eggs, 3 loaves of bread and 1 cake"     # 37 bytes, and a note holds 24
 REWORDED = "6 apples, 3 pears and a melon"
 BOLD, DIM, RED, GREEN, END = "\033[1m", "\033[2m", "\033[31m", "\033[32m", "\033[0m"
@@ -49,16 +56,16 @@ class Story:
 class Protected:
     """A server in a machine, behind Antibody."""
 
-    def __init__(self, base, **options):
+    def __init__(self, snapshots, **options):
         self.log = tempfile.mktemp(prefix="antibody-")
-        self.antibody = Antibody(Machines.notes(None, base=base), self.log, **options)
+        self.antibody = Antibody(snapshots, self.log, **options)
         self.antibody.event = lambda what, **more: self.antibody.events.append({"what": what, "at": time.time(), **more})
 
     async def __aenter__(self):
         self.listener = await asyncio.start_server(self.antibody.client, "127.0.0.1", 0, limit=1 << 26)
         self.running = asyncio.create_task(self.antibody.run())
         try:
-            await self.event("point", seconds=60)
+            await self.event("point", seconds=120)      # a machine from an image fetches it first
         except BaseException:
             await self.__aexit__()
             raise
@@ -136,23 +143,99 @@ class Writers:
 async def demo(story, result):
     tell, rng = story.tell, random.Random()
     story.part("Getting ready")
-    tell("One machine with a way out fetches gdb and gcc, and builds notes: a small server with a bug planted on purpose.")
+    tell("One machine with a way out fetches gdb and gcc, and builds notes, for the second story. That goes on meanwhile.")
     shop = Machines.notes(None, gdb=True)
+    preparing = asyncio.create_task(shop.prepare())
     try:
-        shop.base = await shop.prepare()
-        tell("It is captured as a point. All other machines come from points, and none of them has a way out.")
         with tempfile.TemporaryDirectory() as shared:
-            one = Protected(shop.base, every=2, trace={}, rules=shared, cleanse=True)
-            two = Protected(shop.base, rules=shared)
+            one = Protected(Machines.redis("7.0.7"), every=2, trace={}, rules=shared)
+            two, three = Protected(Machines.redis("7.0.7"), rules=shared), Protected(Machines.redis("7.0.8"), rules=shared)
+            async with one, two, three:
+                result["real"] = {}
+                await story_of_redis(story, result["real"], one, two, three)
+        shop.base = await preparing
+        tell("The machine that built notes is captured as a point. All other machines come from points or images, and "
+             "none of them has a way out.")
+        with tempfile.TemporaryDirectory() as shared:
+            one = Protected(Machines.notes(None, base=shop.base), every=2, trace={}, rules=shared, cleanse=True)
+            two = Protected(Machines.notes(None, base=shop.base), rules=shared)
             async with one, two:
                 await story_of_two(story, result, one, two, rng)
         tell("Removing every machine, point, disk and network.")
     finally:
+        preparing.cancel()
+        await asyncio.gather(preparing, return_exceptions=True)
         await shop.close()
+
+
+async def story_of_redis(story, result, one, two, three):
+    tell = story.tell
+    story.part("A real bug: CVE-2023-22458 in Redis 7.0.7, fixed in 7.0.8")
+    tell("Three servers run the official Redis image, unchanged, each behind Antibody: servers 1 and 2 run 7.0.7, "
+         "server 3 runs 7.0.8.")
+    tell("20 clients write to server 1, and check every answer.")
+    writers, ask, other, fixed = Writers(one), await one.client(), await two.client(), await three.client()
+    writers.start()
+    assert await ask("HMSET", "myhash", "a", "1") == "+OK"      # as the regression test has it
+    await asyncio.sleep(3)
+
+    story.part("1  The crash")
+    asked = time.monotonic()
+    got = await ask(*ATTACK)
+    waited = time.monotonic() - asked
+    died, back = await one.event("died"), await one.event("recovered")
+    tell(f"A client sends Redis's own regression test for the bug:  {' '.join(ATTACK)}.  Server 1 dies.", RED)
+    assert "blocked" in got, got
+
+    story.part("2  Recover")
+    tell(f"Back after {back['seconds']} s, from a point {back['confirmed'] - back['point']:,} requests old. All "
+         f"{back['confirmed']:,} confirmed requests are kept.", GREEN)
+    tell(f"Nobody was disconnected. Only that request is refused, after {waited:.2f} s.")
+
+    story.part("3  Trace and Prove, while server 1 goes on")
+    cause = await one.event("cause found")
+    proof = cause["prove"]
+    assert cause["said"] == [" ".join(ATTACK)] and cause["trigger_is_the_cause"], cause
+    tell(f"The request stops the server by itself, with the data before it in place. In a fork of a point just before "
+         f"it,  {cause['harmless_version']}  does no harm.", GREEN)
+    tell(f"Proof, 5 forks each:  {proof['crashes_with_it']} crash with it,  {proof['crashes_without_it']} with that "
+         f"harmless version instead,  {proof['crashes_without_another_request']} without some other request instead.")
+
+    story.part("4  Immunise")
+    made = await one.event("rule made", seconds=200)
+    tell(f"{made['variations']} variations of it, each in a fork of that point; {made['harmful']} of them stopped the "
+         "server. Numbers are bisected, nobody tells it the limit. The rule for this build:")
+    tell(f"refuse {made['rule']}.", GREEN)
+    taken = await two.event("rule taken", seconds=10)
+    tell(f"Server 2, which never crashed, has it {taken['at'] - died['at']:.1f} s after the crash.")
+    assert await other("HMSET", "myhash", "a", "1") == "+OK"
+    refused = await other(*REWORDED_ATTACK)
+    assert "is refused" in refused and not [e for e in two.antibody.events if e["what"] == "died"], refused
+    tell(f"A reworded attack on server 2:  {' '.join(REWORDED_ATTACK)}.  Refused.", GREEN)
+    normal = await other(*NORMAL)
+    assert normal.startswith("*6"), normal
+    tell(f"A normal one:  {' '.join(NORMAL)}.  Answered.")
+    await three.event("rule for another build", seconds=10)
+    assert await fixed("HMSET", "myhash", "a", "1") == "+OK"
+    answer = await fixed(*ATTACK)
+    assert not three.antibody.rules and answer == "-ERR value is out of range", answer
+    tell(f"Server 3 runs 7.0.8, another build, and does not take the rule. It answers the attack itself:  {answer}")
+    tell("What the rule leaves out: HRANDFIELD without WITHVALUES, and ZRANDMEMBER. The README lists what the tests found.")
+    checked = await writers.check()
+    assert not writers.wrong and len([e for e in one.antibody.events if e["what"] == "died"]) == 1, writers.wrong
+    tell(f"The 20 clients wrote {checked:,} times meanwhile. Every confirmed write is there, and no answer was wrong.", GREEN)
+    result.update(
+        recovered_seconds=back["seconds"], client_waited_seconds=round(waited, 3),
+        cause_seconds=round(cause["at"] - died["at"], 1), method=cause["method"], prove=proof,
+        harmless_version=cause["harmless_version"], rule=made["rule"], variations=made["variations"],
+        harmful=made["harmful"], rule_seconds=round(made["at"] - died["at"], 1),
+        other_server_protected_seconds=round(taken["at"] - died["at"], 1), fixed_answers=answer,
+        writes_checked=checked, wrong=writers.wrong)
 
 
 async def story_of_two(story, result, one, two, rng):
     tell = story.tell
+    story.part("A bug planted on purpose, for Trace and Cleanse")
     tell("Two servers run notes, each behind Antibody. 20 clients write to server 1, and check every answer.")
     writers, ask, other = Writers(one), await one.client(), await two.client()
     writers.start()
