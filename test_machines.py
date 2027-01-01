@@ -26,6 +26,7 @@ import test_cleanse as cleanse
 import test_immunise as rules
 import test_points as points
 import test_real as real
+import test_stress as stress
 import test_trace as traces
 from datetime import timedelta
 
@@ -377,6 +378,26 @@ async def on_soak(result, minutes=60, clients=100):
 
 def points_last(rig):
     return [e for e in rig.antibody.events if e["what"] == "recovered"][-1]
+
+
+async def on_stress_three(result):
+    """Three bad notes in the log at once, with Trace, rules and Cleanse on, and 100 clients writing."""
+    with tempfile.TemporaryDirectory() as shared:
+        async with tracing_rigs(result) as rig:
+            made = rig()
+            made.antibody.cleansing, made.antibody.shelf, made.antibody.every = True, rules.Shelf(shared), EVERY
+            result.update(await stress.three_at_once(made))
+
+
+async def on_stress_twenty(result):
+    """Twenty different requests that stop Redis 7.0.7, with Trace, rules and Cleanse on, and 100 clients writing."""
+    with tempfile.TemporaryDirectory() as shared:
+        rig = Rig(snapshots=machines("7.0.7"), trace={}, rules=shared, cleanse=True, every=EVERY)
+        try:
+            result.update(await stress.twenty_stops(rig, seed=os.environ.get("GITHUB_RUN_ID")))
+        finally:
+            result["events"] = [{k: v for k, v in e.items() if k not in ("tried", "replays", "points")}
+                                for e in rig.antibody.events if e["what"] != "point"]
 
 
 async def on_disk(result):
@@ -755,7 +776,7 @@ async def on_rate_redis(result):
 
 def main():
     what, path = sys.argv[1:]
-    limit = {"real": 1500, "soak": 4500}.get(what.split("-")[0], 500)
+    limit = {"real": 1500, "soak": 4500, "stress": 2100}.get(what.split("-")[0], 500)
     faulthandler.dump_traceback_later(limit, exit=True)        # says where it hangs, if it hangs
     run = os.environ.get("GITHUB_RUN_ID")
     with open("/proc/cpuinfo") as file:
