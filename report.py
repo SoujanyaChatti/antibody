@@ -313,8 +313,8 @@ class Report:
             f"- **Points cost room in the pool:** {cost['pool_mib_per_capture_of_a_nearly_idle_machine']['median']:.0f} MiB (median) for a "
             f"nearly idle machine of 512 MiB. All captures together took {cost['pool_mib_grown_by_all_captures']:,.0f} MiB. "
             f"{given[0]:,.0f} MiB of it was given back within 5 s after they were removed, and {given[-1]:,.0f} MiB in all after 20 s.",
-            "- **KVM guest debugging works on a fork, from outside it.** With a patch of about 200 lines to virtax-vmm 0.1.28 (not "
-            "published: see [Trace from outside the machine](#trace-from-outside-the-machine)), hardware breakpoints set through "
+            "- **KVM guest debugging works on a fork, from outside it.** With a patch of about 200 lines to virtax-vmm 0.1.28 "
+            "([virtax/patches](virtax/patches/vmm-watch.patch)), hardware breakpoints set through "
             "`KVM_SET_GUEST_DEBUG` before a fork's processors run catch writes and stop before an instruction, with no debugger "
             "in the machine. What they cannot see: which process wrote (they watch a guest linear address, whatever runs), the "
             "value written (Trace takes the value at the crash, from a core file), writes by devices, and the caller of a write in "

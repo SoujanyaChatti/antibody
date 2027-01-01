@@ -5,7 +5,7 @@ The crash is read on this computer from a core file that the fork's kernel write
 the bad pointer was read from is caught by a hardware watchpoint that the patched VMM sets on the fork from outside,
 through KVM_SET_GUEST_DEBUG, before the fork's processors run (fork B). The VMM reads the address from WATCH when a
 machine's processors start, and appends each debug exit to HITS: its own process id, the instruction after the write,
-and the eight words on top of the guest's stack. The patch is not in this repository.
+and the eight words on top of the guest's stack. The patch is virtax/patches/vmm-watch.patch, under Virtax's licence.
 
 What it cannot see: which process wrote (the watch is on a guest linear address, in whatever runs on the processor, the
 guest's kernel too), the value written (only the value at the crash, from the core), writes by devices, and a write

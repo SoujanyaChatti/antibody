@@ -273,20 +273,27 @@ fixed build.
 
 ### Trace from outside the machine
 
-gdb in the machine is the default, and stays it. With `trace={"outside": True}`, Trace uses no debugger in the machine: fork A's
-crash is read on the host from a core file that the fork's kernel writes, and the hardware breakpoints, one before the load that
-crashed and one on writes to the address it read, are set by the VMM, through KVM guest debugging, before the fork's processors
-run. The patch to `virtax-vmm` 0.1.28 does that: it reads the breakpoints from a file on the host when a machine's processors
-start, and writes each stop down, with the registers and the words on top of the guest's stack. A write in code without source
-lines, such as the C library's `memcpy`, is named by the first of those words that returns into a line of the program. Virtax's
-VMM is under PolyForm Noncommercial 1.0.0, so the patch is not in this repository until that is settled; the runs below build it
-from a repository secret ([`patched-vmm`](.github/actions/patched-vmm/action.yml)). Antibody has to run on the cluster's host, and
-may run `sudo`.
+Optional. gdb in the machine is the default, and stays it: this backend is used only with `trace={"outside": True}`, and
+`make demo-outside`. It uses no debugger in the machine: fork A's crash is read on the host from a core file that the fork's
+kernel writes, and the hardware breakpoints, one before the load that crashed and one on writes to the address it read, are set
+by the VMM, through KVM guest debugging, before the fork's processors run. A write in code without source lines, such as the C
+library's `memcpy`, is named by the first word on top of the guest's stack that returns into a line of the program.
+
+That needs a change to Virtax's VMM: [`virtax/patches/vmm-watch.patch`](virtax/patches/vmm-watch.patch), against
+`virtax-vmm` at tag v0.1.28, commit `bb0563d86d3d49b924a08c09c78677dde611eddb`. It is a noncommercial hackathon change to
+Virtax's core, under Virtax's own licence, PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception: see
+[`virtax/NOTICE`](virtax/NOTICE). Virtax has not reviewed it. The runs below build it from the repository with
+[`patched-vmm`](.github/actions/patched-vmm/action.yml). Antibody has to run on the cluster's host, and may run `sudo`.
+Tested only with machines of one processor, and only on the planted bug in `notes`: see [Limits](#limits).
 <!-- outside -->
 <!-- /outside -->
 
 ## Limits
 
+- **Trace from outside the machine is optional, and little tested.** It has been run only on the planted bug in `notes`, only in
+  machines of one processor, and only on a one-node cluster whose VMM was built with the patch in `virtax/`. It watches a guest
+  linear address, in whatever process runs; it does not see the value written, nor writes by devices; and it names the caller of
+  a write in code without lines only when the return address is on top of the stack. gdb in the machine is the default.
 - All runs on Virtax were on one-node clusters that a workflow made on a GitHub runner. `make demo` has not been tried on any other
   cluster, or from another computer than the cluster's own.
 - A rule can say how long one argument may be, or how low or high a number in it may be, and which words have to be

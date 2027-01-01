@@ -4,7 +4,7 @@
 
 It needs the cluster's virtax-vmm built with the spike's patch, which reads a guest address from /run/virtax-watch
 when a machine's processors start, sets it as hardware breakpoint 0 (writes, 8 bytes) through KVM_SET_GUEST_DEBUG,
-and appends each debug exit to /run/virtax-watch.hits. The patch is not in this repository.
+and appends each debug exit to /run/virtax-watch.hits: virtax/patches/vmm-watch.patch.
 
 The probe says where its cell is. A point is taken of it, and two machines are started from the point: one while
 /run/virtax-watch names the cell, one after it is gone (the control). Both are asked to write another cell first, then

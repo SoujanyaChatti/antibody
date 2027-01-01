@@ -1,0 +1,213 @@
+Antibody's Stage 4 change to virtax-vmm: hardware breakpoints set on a machine from outside it, through
+KVM_SET_GUEST_DEBUG, and each stop written down on the host. See ../NOTICE and ../README.md.
+
+Base: https://github.com/boxd-sh/virtax, tag v0.1.28, commit bb0563d86d3d49b924a08c09c78677dde611eddb
+Files: worker/vmm/src/vm/vcpu.rs, worker/vmm/src/vm/memory.rs
+SPDX-FileCopyrightText: 2026 Azin Tech Operating Company B.V. (the files changed); 2027 the Antibody authors (the change)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 AND LicenseRef-Virtax-Small-Company-Exception
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+Apply: git apply vmm-watch.patch, in a checkout of that commit.
+
+diff --git a/worker/vmm/src/vm/memory.rs b/worker/vmm/src/vm/memory.rs
+index c7cbce9..018ca7f 100644
+--- a/worker/vmm/src/vm/memory.rs
++++ b/worker/vmm/src/vm/memory.rs
+@@ -209,6 +209,13 @@ pub fn register(vm: &VmFd, memory: &GuestMemoryMmap) -> anyhow::Result<()> {
+         // SAFETY: the region is a live mapping of memory held by the machine for as long as the VM exists.
+         unsafe { vm.set_user_memory_region(entry) }?;
+     }
++    #[cfg(target_arch = "x86_64")]
++    super::vcpu::remember_ram(
++        memory
++            .iter()
++            .map(|region| (region.start_addr().0, region.len(), region.as_ptr().addr()))
++            .collect(),
++    );
+     Ok(())
+ }
+ 
+diff --git a/worker/vmm/src/vm/vcpu.rs b/worker/vmm/src/vm/vcpu.rs
+index 9796c6e..6ff6310 100644
+--- a/worker/vmm/src/vm/vcpu.rs
++++ b/worker/vmm/src/vm/vcpu.rs
+@@ -493,8 +493,113 @@ enum Step {
+     Ended(Ending),
+ }
+ 
++/// Antibody spike: a hardware write watchpoint on one guest linear address, set from the host
++/// through KVM guest debugging. The address is read from WATCH when a processor's thread starts;
++/// each debug exit is appended to HITS and the processor runs on.
++#[cfg(target_arch = "x86_64")]
++const WATCH: &str = "/run/virtax-watch";
++#[cfg(target_arch = "x86_64")]
++const HITS: &str = "/run/virtax-watch.hits";
++
++/// The machine's RAM as KVM was given it: guest physical start, length, and where it is mapped here.
++#[cfg(target_arch = "x86_64")]
++static RAM: Mutex<Vec<(u64, u64, usize)>> = Mutex::new(Vec::new());
++
++#[cfg(target_arch = "x86_64")]
++pub fn remember_ram(regions: Vec<(u64, u64, usize)>) {
++    *RAM.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = regions;
++}
++
++/// The eight bytes at a guest physical address, from the machine's RAM as it is mapped here.
++#[cfg(target_arch = "x86_64")]
++fn physical_word(physical: u64) -> Result<u64, String> {
++    let ram = RAM.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++    let (start, _, here) = ram
++        .iter()
++        .find(|(start, length, _)| physical >= *start && physical + 8 <= start + length)
++        .ok_or_else(|| format!("not-in-ram:{physical:#x}:regions={}", ram.len()))?;
++    let at = here + usize::try_from(physical - start).map_err(|e| e.to_string())?;
++    // SAFETY: `at` lies inside a live mapping of the machine's RAM, found above.
++    Ok(unsafe { std::ptr::read_unaligned(at as *const u64) })
++}
++
++/// The eight bytes at a guest linear address, by walking the guest's page tables from CR3 (four
++/// levels, five with LA57; 2 MiB and 1 GiB pages too). KVM_TRANSLATE is not used: it walks as the
++/// kernel would, and a user page can be refused to it. The processor is stopped while this reads.
++#[cfg(target_arch = "x86_64")]
++fn guest_word(cr3: u64, la57: bool, linear: u64) -> Result<u64, String> {
++    const FRAME: u64 = 0x000f_ffff_ffff_f000;
++    if linear % 4096 > 4088 {
++        return Err("across-pages".into());
++    }
++    let mut table = cr3 & FRAME;
++    for level in (0..if la57 { 5 } else { 4 }).rev() {
++        let shift = 12 + 9 * level;
++        let entry = physical_word(table + ((linear >> shift) & 0x1ff) * 8)?;
++        if entry & 1 == 0 {
++            return Err(format!("not-present:{linear:#x}:level={level}"));
++        }
++        if (level == 1 || level == 2) && entry & 0x80 != 0 {
++            let within = (1u64 << shift) - 1;
++            return physical_word((entry & FRAME & !within) | (linear & within));
++        }
++        table = entry & FRAME;
++    }
++    physical_word(table | (linear & 0xfff))
++}
++
++#[cfg(target_arch = "x86_64")]
++fn note(line: &str) {
++    use std::io::Write;
++    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(HITS) {
++        let _ = writeln!(file, "{} {line}", std::process::id());
++    }
++}
++
++#[cfg(target_arch = "x86_64")]
++fn watch(id: usize, vcpu: &VcpuFd) {
++    let Ok(text) = std::fs::read_to_string(WATCH) else { return };
++    // "ADDRESS" or "w ADDRESS" watches 8 bytes for writes (DR0); "x ADDRESS" stops before the
++    // instruction there runs (DR1). Both may be given.
++    let words: Vec<&str> = text.split_whitespace().collect();
++    let pairs: Vec<(&str, &str)> = match words.as_slice() {
++        [one] => vec![("w", *one)],
++        _ => words.chunks(2).filter(|c| c.len() == 2).map(|c| (c[0], c[1])).collect(),
++    };
++    let mut debug = kvm_bindings::kvm_guest_debug::default();
++    debug.control = kvm_bindings::KVM_GUESTDBG_ENABLE | kvm_bindings::KVM_GUESTDBG_USE_HW_BP;
++    let mut dr7 = 0u64;
++    let mut said = Vec::new();
++    for (kind, word) in pairs {
++        let Ok(address) = u64::from_str_radix(word.trim_start_matches("0x"), 16) else {
++            return note(&format!("cpu {id} bad watch {text:?}"));
++        };
++        match kind {
++            // L0 on, RW0 = 01 (writes), LEN0 = 11 (8 bytes).
++            "w" => {
++                debug.arch.debugreg[0] = address;
++                dr7 |= 1 | (0b01 << 16) | (0b11 << 18);
++            }
++            // L1 on, RW1 = 00 (execution), LEN1 = 00.
++            "x" => {
++                debug.arch.debugreg[1] = address;
++                dr7 |= 1 << 2;
++            }
++            _ => return note(&format!("cpu {id} bad watch {text:?}")),
++        }
++        said.push(format!("{kind} {address:#x}"));
++    }
++    debug.arch.debugreg[7] = dr7;
++    match vcpu.set_guest_debug(&debug) {
++        Ok(()) => note(&format!("armed cpu {id} {}", said.join(" "))),
++        Err(error) => note(&format!("cpu {id} not armed: {error}")),
++    }
++}
++
+ /// Runs processor `id` once, and does what it left for.
+ fn step(id: usize, vcpu: &mut VcpuFd, buses: &Buses) -> Step {
++    #[cfg(target_arch = "x86_64")]
++    let mut hit = None;
+     match vcpu.run() {
+         Ok(VcpuExit::IoIn(port, data)) => buses.ports.read(u64::from(port), data),
+         Ok(VcpuExit::IoOut(port, data)) => buses.ports.write(u64::from(port), data),
+@@ -511,6 +616,8 @@ fn step(id: usize, vcpu: &mut VcpuFd, buses: &Buses) -> Step {
+             });
+         }
+         Ok(VcpuExit::Hlt) => std::thread::yield_now(),
++        #[cfg(target_arch = "x86_64")]
++        Ok(VcpuExit::Debug(exit)) => hit = Some((exit.pc, exit.dr6, exit.exception)),
+         Ok(VcpuExit::FailEntry(reason, cpu)) => {
+             return Step::Ended(Ending::Crash(
+                 super::Fault::Refused("to enter a processor of the machine")
+@@ -544,6 +651,47 @@ fn step(id: usize, vcpu: &mut VcpuFd, buses: &Buses) -> Step {
+             ));
+         }
+     }
++    #[cfg(target_arch = "x86_64")]
++    if let Some((pc, dr6, exception)) = hit {
++        let sregs = vcpu.get_sregs().unwrap_or_default();
++        let (cr3, la57) = (sregs.cr3, sregs.cr4 & (1 << 12) != 0);
++        let regs = vcpu.get_regs().unwrap_or_default();
++        let rsp = regs.rsp;
++        let named = [
++            ("rax", regs.rax), ("rbx", regs.rbx), ("rcx", regs.rcx), ("rdx", regs.rdx),
++            ("rsi", regs.rsi), ("rdi", regs.rdi), ("rbp", regs.rbp), ("r8", regs.r8),
++            ("r9", regs.r9), ("r10", regs.r10), ("r11", regs.r11), ("r12", regs.r12),
++            ("r13", regs.r13), ("r14", regs.r14), ("r15", regs.r15),
++        ]
++        .iter()
++        .map(|(name, value)| format!("{name} {value:#x}"))
++        .collect::<Vec<_>>()
++        .join(" ");
++        let mut why = String::from("none");
++        let stack: Vec<String> = (0..8)
++            .map(|n| match guest_word(cr3, la57, rsp + 8 * n) {
++                Ok(word) => format!("{word:#x}"),
++                Err(said) => {
++                    if why == "none" {
++                        why = said.replace(' ', "_");
++                    }
++                    "-".into()
++                }
++            })
++            .collect();
++        note(&format!(
++            "hit cpu {id} rip {pc:#x} dr6 {dr6:#x} exception {exception} cr3 {cr3:#x} rsp {rsp:#x} {named} unread {why} stack {}",
++            stack.join(",")
++        ));
++        // An instruction breakpoint stops before the instruction: the resume flag lets it run once.
++        if dr6 & 0b10 != 0 {
++            let mut regs = regs;
++            regs.rflags |= 1 << 16;
++            if let Err(error) = vcpu.set_regs(&regs) {
++                note(&format!("cpu {id} cannot resume past the breakpoint: {error}"));
++            }
++        }
++    }
+     Step::Went
+ }
+ 
+@@ -569,6 +717,8 @@ fn run(id: usize, cell: Vcpu, gate: &Gate, buses: &Buses, endings: &UnboundedSen
+     RUN.with(|run| run.set(lock(&cell).get_kvm_run()));
+     // SAFETY: pthread_self has no preconditions.
+     buses.psci.here(id, unsafe { libc::pthread_self() });
++    #[cfg(target_arch = "x86_64")]
++    watch(id, &lock(&cell));
+     let ending = loop {
+         match gate.wanted_by(id) {
+             Wanted::Run => {}
