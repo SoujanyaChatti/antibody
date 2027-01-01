@@ -51,6 +51,10 @@ In the run the numbers below come from, it took 76 s: back after 0.38 s, cause a
 a cluster on the GitHub runner first. [`machines`](.github/workflows/machines.yml) runs every test in the same way, and its
 summary has the tables of this page.
 
+**With no gdb in the machines:** `make demo-outside` traces the planted bug with a watchpoint that the cluster's VMM sets
+from outside the machine. It needs a cluster whose `virtax-vmm` has Antibody's patch, and gdb on the computer it runs on: see
+[Trace from outside the machine](#trace-from-outside-the-machine).
+
 **Without Virtax:** `make test` runs the checks on processes, where a list of requests stands in for a point. It needs
 `redis-server` and a C compiler. What needs gdb runs on x86-64 Linux, and says elsewhere that it is not tested.
 
@@ -266,6 +270,20 @@ fixed build.
 
 <!-- load -->
 <!-- /load -->
+
+### Trace from outside the machine
+
+gdb in the machine is the default, and stays it. With `trace={"outside": True}`, Trace uses no debugger in the machine: fork A's
+crash is read on the host from a core file that the fork's kernel writes, and the hardware breakpoints, one before the load that
+crashed and one on writes to the address it read, are set by the VMM, through KVM guest debugging, before the fork's processors
+run. The patch to `virtax-vmm` 0.1.28 does that: it reads the breakpoints from a file on the host when a machine's processors
+start, and writes each stop down, with the registers and the words on top of the guest's stack. A write in code without source
+lines, such as the C library's `memcpy`, is named by the first of those words that returns into a line of the program. Virtax's
+VMM is under PolyForm Noncommercial 1.0.0, so the patch is not in this repository until that is settled; the runs below build it
+from a repository secret ([`patched-vmm`](.github/actions/patched-vmm/action.yml)). Antibody has to run on the cluster's host, and
+may run `sudo`.
+<!-- outside -->
+<!-- /outside -->
 
 ## Limits
 
