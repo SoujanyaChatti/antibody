@@ -13,7 +13,8 @@ from rules import Rule, number
 LONG = 200, 4096, 65536
 NUMBERS = 0, 1, -1, 10**3, -10**3, 10**6, -10**6, 10**9, -10**9, 10**12, -10**12, 10**18, -10**18, 2**63 - 1, -2**63
 CLOSE = 100         # a limit on a number is found to within one part in this many
-AGAIN = 2           # times each side of a limit on a number is tried once more
+AGAIN = 3           # times the last harmless number is tried once more: harmful once is harmful
+MARGIN = 10         # per cent: a number this close to a harmful one is refused, though harmless every time
 
 
 class NoRule(Exception):
@@ -46,6 +47,7 @@ class Search:
         with "harmful" and "why" for each. `keep`: arguments that name data the request needs, which stay as they are."""
         self.suspect, self.judge, self.build, self.keep = tuple(suspect), judge, build, set(keep)
         self.verdicts, self.tried = {}, []
+        self.margin = set()         # harmless every time, and refused all the same: close to a harmful number
 
     def changed(self, at, word, of=None):
         of = of or self.suspect
@@ -106,11 +108,12 @@ class Search:
         else:
             raise NoRule(f"what matters is the {' and the '.join(map(name, sorted(rest)))}, which one limit cannot say")
         await self.both_sides(rule)
-        wrong = [t for (said, harmful), t in zip(self.verdicts.items(), self.tried) if harmful != rule.refuses(said)]
+        wrong = [(said, harmful) for said, harmful in self.verdicts.items()
+                 if harmful != rule.refuses(said) and said not in self.margin]
         if wrong:
-            raise NoRule(f"{rule} does not fit {len(wrong)} of {len(self.tried)} variations: " + "; ".join(
-                f"{t['varied']}, {t['bytes']} bytes{', ' + str(t['numbers']) if 'numbers' in t else ''}, "
-                f"{'harmful' if t['harmful'] else 'harmless'}" for t in wrong[:5]))
+            raise NoRule(f"{rule} does not fit {len(wrong)} of {len(self.verdicts)} variations: " + "; ".join(
+                f"{[len(w) for w in said]} bytes, {[number(w) for w in said[1:]]}, "
+                f"{'harmful' if harmful else 'harmless'}" for said, harmful in wrong[:5]))
         return rule
 
     async def limit(self, at, what):
@@ -149,16 +152,33 @@ class Search:
 
     async def edge(self, at, side):
         """Bisection outwards on one side, with numbers turned around for the low one: the farthest harmless number,
-        within one part in CLOSE of the nearest harmful one beyond it."""
+        within one part in CLOSE of the nearest harmful one beyond it.
+
+        Near a limit that depends on the machine's state, such as its free memory, a number may stop the server in one
+        fork and not in another. Once is enough to call it harmful. So a harmless number beyond a harmful one is tried
+        again, and so is the last harmless one at the end; only what is harmless every time stays harmless."""
         what = f"value of argument {at}"
         while True:
-            known = {side * n: harmful for n, harmful in self.numbers(at).items()}
-            far = max(n for n, harmful in known.items() if not harmful)
-            near = min(n for n, harmful in known.items() if harmful and n > far) if any(
-                harmful and n > far for n, harmful in known.items()) else None
+            values = {side * n: harmful for n, harmful in self.numbers(at).items()}
+            center = min(n for n, harmful in values.items() if not harmful)
+            near = min((n for n, harmful in values.items() if harmful and n > center), default=None)
             if near is None:
-                raise NoRule(f"harmless numbers lie beyond the harmful ones in argument {at}")
+                raise NoRule(f"no one range: harmless numbers lie beyond the harmful ones in argument {at}")
+            beyond = [n for n, harmful in values.items() if not harmful and n > near]
+            if beyond and not await self.again(at, side, beyond):
+                close = [n for n in beyond if (n - near) * 100 <= MARGIN * abs(near)]
+                if len(close) < len(beyond):
+                    raise NoRule(f"no one range: {side * max(beyond)} is harmless in every try, beyond {side * near}")
+                for n in close:         # within the margin of a harmful number: refused, and the report says so
+                    said = self.changed(at, b"%d" % (side * n))
+                    self.margin.add(said)
+                    self.verdicts[said] = True
+            if beyond:
+                continue
+            far = max(n for n, harmful in values.items() if not harmful)
             if near - far <= max(1, abs(far) // CLOSE):
+                if await self.again(at, side, [far]):
+                    continue
                 return far
             if far >= 1 and near > 4 * far:         # far apart: in steps of the same ratio
                 probes = {round(far * (near / far) ** (part / 4)) for part in (1, 2, 3)}
@@ -168,6 +188,20 @@ class Search:
             if not probes:
                 return far
             await self.look(what, [self.changed(at, b"%d" % (side * p)) for p in probes])
+
+    async def again(self, at, side, numbers):
+        """Tries each of these harmless numbers AGAIN times more. Those that are harmful once become harmful. Whether
+        any did."""
+        said = [self.changed(at, b"%d" % (side * n)) for n in numbers]
+        verdicts = await self.judge([one for one in said for _ in range(AGAIN)])
+        changed = False
+        for n, one in enumerate(said):
+            mine = verdicts[n * AGAIN:(n + 1) * AGAIN]
+            for verdict in mine:
+                self.note(f"value of argument {at}, once more", one, verdict)
+            if any(v["harmful"] for v in mine):
+                self.verdicts[one], changed = True, True
+        return changed
 
     async def both_sides(self, rule):
         """Other contents on each side of the limit and far beyond it, and the other variations around a request that is
@@ -188,20 +222,16 @@ class Search:
         await self.look(varied, list(varied))
 
     async def both_sides_of_a_number(self, rule):
-        """Each side of each limit is tried again, as a harmful verdict near a limit may come from the machine's state and
-        not from the number. The case of the command and of the fixed words is tried on both sides as well."""
-        at, varied = rule.argument, {}
-        known = self.numbers(at)
+        """The case of the command and of the fixed words, on both sides of each limit."""
+        at, varied, known = rule.argument, {}, self.numbers(rule.argument)
         sides = []
         for limit, side in (rule.lowest, -1), (rule.highest, 1):
             if limit is not None:
-                beyond = min((n for n in known if side * n > side * limit), key=lambda n: abs(n - limit))
-                sides += [limit, beyond]
-        again = [self.changed(at, b"%d" % n) for n in sides for _ in range(AGAIN)]
-        for said, verdict in zip(again, await self.judge(again)):
-            self.note(f"value of argument {at}, once more", said, verdict)
-            if verdict["harmful"] != self.verdicts[said]:
-                raise NoRule(f"argument {at} of {number(said[at])} was harmful once and harmless once")
+                # Well clear of the limit on each side, where the verdicts do not vary: the harmless number farthest
+                # from it, and the harmful one farthest out.
+                sides += [min((n for n, harmful in known.items() if not harmful), key=lambda n: side * n),
+                          max((n for n, harmful in known.items() if harmful and side * n > side * limit),
+                              key=lambda n: side * n)]
         for n in sides:
             for each in cases(self.suspect[0]):
                 varied[self.changed(0, each, self.changed(at, b"%d" % n))] = f"case of the command, with {n}"

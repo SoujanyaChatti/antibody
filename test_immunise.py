@@ -117,20 +117,24 @@ async def test_finds_a_number_limit():
         assert {s[1] for s in found.verdicts} == {b"myhash"}, "a name that data is kept under was varied"
     rule, _ = await search(lambda said: harmful_count(said, -1000, 5 * 10**9), HRANDFIELD, keep={1})
     assert rule.lowest >= -1000 and 5 * 10**9 * 0.99 <= rule.highest <= 5 * 10**9, rule
-    return f"four limits below, one with a limit above as well: {rule}"
+    # Near the limit a count is harmful only at times, as when the machine's free memory decides. Harmful once is
+    # harmful: the limit moves in, to a number that was harmless every time, and nothing harmful gets past it.
+    flaky = random.Random(2)
+    noisy, found = await search(lambda s: harmful_count(s, -1000, None) or near(s, -1000) and flaky.random() < 0.5,
+                                HRANDFIELD, keep={1})
+    assert isinstance(noisy, Rule) and -1000 <= noisy.lowest, noisy
+    tries = [t for t in found.tried if t.get("numbers", [None, None])[1] == noisy.lowest]
+    assert len(tries) >= 4 and not any(t["harmful"] for t in tries), tries
+    return f"four limits below, one with a limit above as well: {rule}; with a noisy edge: {noisy.lowest}"
 
 
 async def test_no_number_rule_when_nothing_fits():
-    flaky = random.Random(1)
     answers = {
         "a harmless hole": (lambda s: harmful_count(s, -1000, None) and s[2] != b"%d" % -10**12, "no one range"),
         "WITHVALUES only in capitals": (lambda s: harmful_count(s, -1000, None) and s[3] == b"WITHVALUES",
                                         "what matters is"),
         "the command only in capitals": (lambda s: harmful_count(s, -1000, None) and s[0] == b"HRANDFIELD",
                                          "what matters is"),
-        "a verdict near the limit that changes": (
-            lambda s: harmful_count(s, -1000, None) != (near(s, -1000) and flaky.random() < 0.5),
-            "once and harmless once"),
         # Every number is harmful, so what tells harm apart is being a number at all, and that is no limit.
         "any number": (lambda s: len(s) == 4 and s[0].upper() == b"HRANDFIELD" and s[3].upper() == b"WITHVALUES"
                        and bool(re.fullmatch(rb"-?[0-9]+", s[2])), "what matters is the content of argument 2")}
