@@ -24,6 +24,7 @@ import virtax
 import test_cleanse as cleanse
 import test_immunise as rules
 import test_points as points
+import test_real as real
 import test_trace as traces
 from machines import PORT, Machine, Machines
 from snapshots import Died, Processes, Server, notes_arguments, redis_arguments
@@ -35,7 +36,9 @@ EVERY = 10      # seconds between points
 
 
 def machines(kind):
-    return Machines.notes(os.path.join(HERE, "notes")) if kind == "notes" else Machines.redis()
+    if kind == "notes":
+        return Machines.notes(os.path.join(HERE, "notes"))
+    return Machines.redis({"hrandfield": "7.0.7", "7.0.7": "7.0.7", "7.0.8": "7.0.8"}.get(kind, "8.0"))
 
 
 def spread(values):
@@ -169,6 +172,25 @@ async def on_crashes_notes(result):
 
 async def on_crashes_redis(result):
     await crashes(result, "redis", 6)
+
+
+async def on_crashes_hrandfield(result):
+    """The official image of Redis 7.0.7, stopped by CVE-2023-22458 as Redis's own regression test does it."""
+    await crashes(result, "hrandfield", 6)
+
+
+def real_rig(kind, shared):
+    """Rigs for `real.whole`: the traced one is the one that makes rules."""
+    if kind == "first":
+        return Rig(snapshots=machines("7.0.7"), trace={}, rules=shared)
+    return Rig(snapshots=machines("7.0.8" if kind == "fixed" else "7.0.7"), rules=shared)
+
+
+async def on_real_immune(result, part="1"):
+    """From Redis's own regression test to a rule, three others of the build protected, and the controls."""
+    seed = f"{os.environ.get('GITHUB_RUN_ID')}-real-{part}"
+    rule = await real.whole(real_rig, seed, result)
+    result["controls"] = await real.controls(real_rig, seed, rule)
 
 
 async def on_disk(result):
@@ -546,8 +568,8 @@ async def on_rate_redis(result):
 
 
 def main():
-    faulthandler.dump_traceback_later(500, exit=True)       # says where it hangs, if it hangs
     what, path = sys.argv[1:]
+    faulthandler.dump_traceback_later(1500 if what.startswith("real") else 500, exit=True)     # where it hangs, if it does
     run = os.environ.get("GITHUB_RUN_ID")
     with open("/proc/cpuinfo") as file:
         cpu = next(line for line in file if line.startswith("model name")).split(":")[1].strip()

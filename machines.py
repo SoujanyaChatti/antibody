@@ -122,8 +122,9 @@ class Machines:
                    packages=packages, base=base, build=build)
 
     @classmethod
-    def redis(cls):
-        return cls(virtax.AsyncClient(), "docker.io/library/redis:8.0",
+    def redis(cls, version="8.0"):
+        """The official image, as it is."""
+        return cls(virtax.AsyncClient(), f"docker.io/library/redis:{version}",
                    ["redis-server", *redis_arguments(PORT, "0.0.0.0"), "--protected-mode", "no"])
 
     async def run(self, machine, *command, seconds=30):
