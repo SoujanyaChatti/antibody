@@ -227,9 +227,9 @@ async def test_a_start_that_is_called_off():
     """It must leave no server behind, and a port that is in use must not be taken for our own."""
     source, left = processes(), []
     server = await source.start()
-    for _ in range(20):
+    for turn in range(60):
         starting = asyncio.create_task(source.fork([say("INCR", "n")] * 300))
-        await asyncio.sleep(random.uniform(0, 0.03))
+        await asyncio.sleep(turn / 3000)
         starting.cancel()
         await asyncio.gather(starting, return_exceptions=True)
     running = subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout.splitlines()
@@ -239,7 +239,7 @@ async def test_a_start_that_is_called_off():
         await Server(NOTES, server.port, notes_arguments).start()
         raise AssertionError("it took another server's port")
     except Stopped as why:
-        return f"20 called off, none left; {str(why).split(',')[0]}"
+        return f"60 called off, none left; {str(why).split(',')[0]}"
     finally:
         await server.end()
 

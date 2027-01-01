@@ -125,9 +125,14 @@ class Server(Connected):
             raise
 
     async def launch(self):
-        self.process = await asyncio.create_subprocess_exec(
+        making = asyncio.ensure_future(asyncio.create_subprocess_exec(
             *self.before, self.binary, *self.arguments(self.port), stdout=asyncio.subprocess.DEVNULL,
-            stderr=asyncio.subprocess.DEVNULL)
+            stderr=asyncio.subprocess.DEVNULL))
+        try:
+            self.process = await asyncio.shield(making)
+        except asyncio.CancelledError:
+            self.process = await making     # it exists by now, or will, and `start` has to be able to end it
+            raise
         for _ in range(500):
             try:
                 self.reader, self.writer = await asyncio.open_connection("127.0.0.1", self.port, limit=1 << 26)
