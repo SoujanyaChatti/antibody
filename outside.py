@@ -228,7 +228,8 @@ class Watched(Fork):
                 stack = [int(w, 16) for w in said["stack"].split(",") if w != "-"]
                 site = self.core.where(int(said["rip"], 16), stack)
                 self.seen.append({"at": "stop", "during": batch,
-                                  "write": {"hardware": True, "value": None, "rip": said["rip"], **site}})
+                                  "write": {"hardware": True, "value": None, "rip": said["rip"],
+                                            "stack": said["stack"], **site}})
 
     async def give(self, batch):
         try:
@@ -293,4 +294,6 @@ class Outside(Trace):
         if not writes:
             return None
         last = writes[-1]["write"]
+        self.replays[-1].update(last_write={"rip": last["rip"], "stack": last["stack"],
+                                            "program": [hex(at) for at in self.core.text]})
         return writes[-1]["during"], {k: last[k] for k in ("function", "file", "line")}
