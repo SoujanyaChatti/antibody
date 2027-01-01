@@ -23,7 +23,7 @@ jobs:
       - uses: ./.github/actions/cluster
       # Stage 4: the VMM with Antibody's patch, only for what needs it. The others run on the released one.
       - uses: ./.github/actions/patched-vmm
-        if: contains(fromJSON('["vmm-watch", "trace-outside", "demo-outside"]'), matrix.what)
+        if: matrix.what == 'vmm-watch' || matrix.what == 'demo-outside' || startsWith(matrix.what, 'trace-outside')
       - name: Test ${{ matrix.what }}
         timeout-minutes: ${{ matrix.what == 'soak' && 80 || startsWith(matrix.what, 'stress') && 42 || startsWith(matrix.what, 'real') && 26 || 10 }}
         run: |

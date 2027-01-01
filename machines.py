@@ -99,17 +99,18 @@ class Machine(Connected):
 
 class Machines:
     def __init__(self, client, image, command, files=(), memory=512 * virtax.MiB, packages=(), base=None,
-                 build=()):
+                 build=(), cpus=1):
         """`files` are (path in the machine, bytes); `command` starts the server on PORT. `packages` are installed
         first, or are in `base`, a point that `prepare` of another one has made. `build` is a command that makes the
         server in the workshop, from `files`."""
         self.client, self.image, self.command, self.files, self.memory = client, image, command, files, memory
+        self.cpus = cpus        # of a machine made from the image; one from a point has its point's
         self.packages, self.base, self.build_command = packages, base, build
         self.tag, self.network, self.tasks = f"antibody-{uuid.uuid4().hex[:8]}", None, set()
         self.gate = Gate()      # for Trace from outside the machine: no machine starts while a watch is set
 
     @classmethod
-    def notes(cls, binary, gdb=False, base=None):
+    def notes(cls, binary, gdb=False, base=None, cpus=1):
         """`binary` is notes, built with -static-pie: the image has nothing it could be linked to. Without one it is
         built in the workshop, so that this computer needs neither a compiler nor the cluster's kind of processor."""
         files, packages, build = [], ("gdb",) if gdb else (), ()
@@ -121,7 +122,7 @@ class Machines:
             with open(path, "rb") as file:
                 files.append((at, file.read()))
         return cls(virtax.AsyncClient(), "docker.io/library/debian:13", ["/notes", *notes_arguments(PORT)], files,
-                   packages=packages, base=base, build=build)
+                   packages=packages, base=base, build=build, cpus=cpus)
 
     @classmethod
     def redis(cls, version="8.0"):
@@ -175,7 +176,7 @@ class Machines:
         """A machine of the image that only sleeps. `args` and not `command`, which would keep the image's own
         arguments behind it."""
         image = await self.client.image.oci(self.image, tags=[self.tag])
-        return await self.machine(image, args=["sleep", "infinity"], memory=self.memory, cpus=1, **more)
+        return await self.machine(image, args=["sleep", "infinity"], memory=self.memory, cpus=self.cpus, **more)
 
     async def join_network(self):
         self.network = self.network or await self.client.network.create(name=self.tag, tags=[self.tag])
