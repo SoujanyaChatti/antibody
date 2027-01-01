@@ -399,6 +399,18 @@ async def test_points_get_sparser_with_age():
     return f"100 points taken 10 s apart, {len(points)} kept, aged {', '.join(map(str, ages))} s"
 
 
+async def test_points_age_out_when_the_log_is_to_forget():
+    points, oldest = [], []
+    for at in range(0, 1000, 10):
+        points.append(Point(None, at, at, True))
+        for old in thin(points, at, longest=300):
+            points.remove(old)
+        oldest.append(points[0].taken)
+        assert len(points) <= MOST and at - points[0].taken <= 300 and points[-1].taken == at
+    assert oldest[-1] > 0, oldest       # the control is the test above: there the first point stays
+    return f"100 points taken 10 s apart, {len(points)} kept, the oldest {1000 - 10 - oldest[-1]} s old"
+
+
 async def run_all(tests, only):
     """Runs each test_... in `tests`, or only the named ones, and returns how many failed."""
     failed = 0

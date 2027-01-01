@@ -98,13 +98,14 @@ class Entry:
 
 class Antibody:
     def __init__(self, snapshots, log, blocking=True, every=None, release_early=False, patience=5,
-                 trace=None, rules=None, cleanse=False, forget=False):
+                 trace=None, rules=None, cleanse=False, forget=None):
         """`every` is the time between points in seconds; without it only the first is taken, before any request.
         `release_early` is a control: it lets requests on before the point is ready. `trace` turns on the search for
         the cause of each crash; it is a dictionary of options for Trace. `rules` is the directory that rules are taken
         from, and where one goes that this server's crash has led to. `cleanse` replaces the server by one without the
-        cause, once that is proven. `forget`: requests before the oldest point that is kept or held are forgotten, which
-        a server in machines allows; as processes a point is the list of requests itself."""
+        cause, once that is proven. `forget`: seconds after which a point goes, even the oldest, and the requests before
+        the oldest point that is kept or held are forgotten. A cause written before that is out of Trace's reach. A
+        server in machines allows it; as processes a point is the list of requests itself."""
         self.snapshots, self.blocking, self.every = snapshots, blocking, every
         self.release_early, self.patience = release_early, patience
         self.log = open(log, "wb", buffering=0)     # unbuffered: a record is with the kernel before anything goes on
@@ -189,7 +190,7 @@ class Antibody:
             self.points.append(point)
             self.event("point", position=position, held=round(released - began, 4),
                        until_quiet=round(quiet - began, 4), waiting=waited)
-            for old in thin(self.points, time.monotonic()):
+            for old in thin(self.points, time.monotonic(), longest=self.forgetting):
                 await self.forget(old)
             if self.forgetting:
                 oldest = min(p.position for p in [*self.points, *self.held_points, *filter(None, [self.kept])])
@@ -579,7 +580,7 @@ async def serve(options):
         else Shelf(options.rules, key)
     antibody = Antibody(source(options), options.log, not options.no_block, options.every,
                         trace={} if options.trace else None, rules=rules, cleanse=options.cleanse,
-                        forget=options.machines)
+                        forget=options.keep if options.machines else None)
     listener = await asyncio.start_server(antibody.client, options.host, options.port, limit=1 << 26, backlog=4096)
     if options.serve_rules:
         if not isinstance(rules, Shelf) or isinstance(rules, share.Remote):
@@ -616,5 +617,8 @@ if __name__ == "__main__":
                         help="serve the rules in --rules to other computers, signed with the key in " + share.KEY)
     parser.add_argument("--host", default="127.0.0.1", help="where clients connect: 0.0.0.0 for every network")
     parser.add_argument("--log", default="antibody.log")
+    parser.add_argument("--keep", type=float, default=300, metavar="SECONDS",
+                        help="with --machines: how long points and the log in memory are kept, and so how far back "
+                             "Trace can find a cause")
     parser.add_argument("--no-block", action="store_true", help="the control: recover, but block nothing")
     asyncio.run(serve(parser.parse_args()))

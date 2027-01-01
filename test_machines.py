@@ -37,6 +37,7 @@ from test_points import BLOCKED, FATAL, Spoiled, bulk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVERY = 10      # seconds between points
+KEEP = 300      # seconds that points, and the log back to the oldest, are kept in the hour of load
 
 
 def machines(kind):
@@ -308,7 +309,7 @@ async def on_soak(result, minutes=60, clients=100):
     """An hour of 100 clients writing without a pause, a point every 10 s, and a crash at the end. Each minute: memory,
     the log, the pool, points, pauses and answers. Keys are used again and again, so the server's own data stays the
     same size and whatever grows is Antibody's or the cluster's."""
-    async with Rig(snapshots=machines("notes"), every=EVERY, forget=True) as rig:
+    async with Rig(snapshots=machines("notes"), every=EVERY, forget=KEEP) as rig:
         antibody, stop, clock = rig.antibody, asyncio.Event(), time.monotonic
         now = {"requests": 0, "wrong": 0, "slowest": 0.0, "examples": []}
         last = {}
@@ -363,7 +364,8 @@ async def on_soak(result, minutes=60, clients=100):
             client = await rig.client()
             assert await client.ask("NOTE", "bad", FATAL) == b"+OK\r\n"
             crash = clock()
-            assert await client.ask("SUM", "bad") == BLOCKED
+            answer = await client.ask("SUM", "bad")
+            assert answer == BLOCKED, answer
             result["crash_after_the_hour"] = {"client_waited_seconds": round(clock() - crash, 3),
                                               **{k: v for k, v in points_last(rig).items() if k != "triggers"}}
         finally:
