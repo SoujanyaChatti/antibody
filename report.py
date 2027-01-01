@@ -297,7 +297,7 @@ class Report:
             f"returns, {early['points_whose_counter_differs_from_the_log']} of {early['points']} points held requests that came later. Held "
             f"until `point.ready` returns, it was {held['points_whose_counter_differs_from_the_log']} of {held['points']}. The call returns "
             f"after {1000 * call:.0f} ms and the point is ready after {1000 * ready:.0f} ms (medians of ten). Whoever needs to know what is "
-            "in a point has to wait for `ready`.",
+            "in a point has to wait for `ready`. Asked in [boxd-sh/virtax#3329](https://github.com/boxd-sh/virtax/issues/3329).",
             f"- **Starting from a point takes {cost['start_from_point_seconds']['median']:.2f} s**, and "
             f"{cost['start_until_the_server_answers_seconds']['median']:.2f} s until the server in it answers. The longest silence of the "
             f"running server around a capture was {1000 * cost['longest_silence_during_a_capture_seconds']['median']:.0f} ms (median of ten), "
