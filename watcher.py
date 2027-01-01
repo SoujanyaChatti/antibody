@@ -56,7 +56,7 @@ def site():
     frame, newest = gdb.selected_frame(), True
     while frame:
         # A watchpoint stops after the write, which may be on the next line already.
-        line = gdb.find_pc_line(frame.pc() - 1) if newest and isinstance(stops[-1], gdb.BreakpointEvent) \
+        line = gdb.find_pc_line(frame.pc() - 1) if newest and stops and isinstance(stops[-1], gdb.BreakpointEvent) \
             else frame.find_sal()
         if frame.function() and line.symtab and line.line and not gdb.solib_name(frame.pc()):
             return {"function": frame.name(), "file": os.path.basename(line.symtab.filename), "line": line.line}
@@ -158,7 +158,8 @@ def main():
         tell("stop", **report)
 
 
-try:
-    main()
-except Exception as error:      # said, so that nobody waits for a report that will not come
-    tell("error", why=f"{type(error).__name__}: {error}")
+if __name__ == "__main__":         # postmortem.py imports it, for the same reading of a crash
+    try:
+        main()
+    except Exception as error:      # said, so that nobody waits for a report that will not come
+        tell("error", why=f"{type(error).__name__}: {error}")
