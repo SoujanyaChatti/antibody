@@ -1,0 +1,113 @@
+{
+ "what": "trace-long",
+ "passed": true,
+ "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 15.9,
+ "requests_after_the_point": 90988,
+ "requests_per_second_before": 13159,
+ "requests_per_second_during_the_trace": 7610,
+ "slowest_answer_in_3_seconds_before": 0.004,
+ "slowest_answer_during_the_trace_seconds": 1.003,
+ "answers_wrong": 0,
+ "cause": {
+  "what": "cause found",
+  "at": 1798782357.9009223,
+  "found": true,
+  "trigger": 90987,
+  "method": "watchpoint",
+  "requests": [
+   1326
+  ],
+  "trigger_is_the_cause": false,
+  "point": 0,
+  "after_the_point": 90988,
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    69358,
+    30268,
+    78657,
+    73234,
+    9877
+   ],
+   "proven": true
+  },
+  "function": "take_note",
+  "file": "notes.c",
+  "line": 82,
+  "loaded_by": "mov    0x20(%rax),%rax",
+  "seconds": 19.07,
+  "replays": [
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.165
+   },
+   {
+    "what": "does it crash again",
+    "point": 0,
+    "requests": 90988,
+    "batches": 358,
+    "crashed": true,
+    "seconds": 0.87
+   },
+   {
+    "what": "find the instruction",
+    "point": 0,
+    "requests": 90987,
+    "batches": 357,
+    "seconds": 0.74
+   },
+   {
+    "what": "find the address",
+    "point": 0,
+    "requests": 90987,
+    "batches": 357,
+    "seconds": 0.727
+   },
+   {
+    "what": "watch the address",
+    "point": 0,
+    "requests": 90987,
+    "batches": 357,
+    "seconds": 0.787,
+    "address": "0x55557e5eabd0",
+    "writes": 4
+   },
+   {
+    "what": "find the address",
+    "point": 0,
+    "requests": 90987,
+    "batches": 592,
+    "seconds": 1.037
+   },
+   {
+    "what": "watch the address",
+    "point": 0,
+    "requests": 90987,
+    "batches": 592,
+    "seconds": 1.047,
+    "address": "0x55557e5eabd0",
+    "writes": 4
+   }
+  ],
+  "said": [
+   "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  ],
+  "server_still_corrupted": true
+ },
+ "test_took_seconds": 44.4
+}

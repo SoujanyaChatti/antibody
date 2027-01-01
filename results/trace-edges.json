@@ -1,0 +1,143 @@
+{
+ "what": "trace-edges",
+ "passed": true,
+ "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 16.8,
+ "note_bytes": {
+  "24": {
+   "corrupts": false,
+   "harmful": false,
+   "why": [],
+   "touched_by": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 80
+    }
+   ],
+   "trigger_crashes": false,
+   "trigger_reply": ":12",
+   "replies_changed": [],
+   "right_answer": ":12"
+  },
+  "25": {
+   "corrupts": true,
+   "harmful": true,
+   "why": [
+    "writes to the address"
+   ],
+   "touched_by": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 80
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 82
+    }
+   ],
+   "trigger_crashes": false,
+   "trigger_reply": ":3539883321446117664",
+   "replies_changed": [],
+   "right_answer": ":13"
+  },
+  "26": {
+   "corrupts": true,
+   "harmful": true,
+   "why": [
+    "writes to the address"
+   ],
+   "touched_by": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 80
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 82
+    }
+   ],
+   "trigger_crashes": false,
+   "trigger_reply": ":0",
+   "replies_changed": [],
+   "right_answer": ":13"
+  },
+  "27": {
+   "corrupts": true,
+   "harmful": true,
+   "why": [
+    "writes to the address",
+    "crash"
+   ],
+   "touched_by": [
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 76
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 80
+    },
+    {
+     "function": "take_note",
+     "file": "notes.c",
+     "line": 82
+    }
+   ],
+   "trigger_crashes": true,
+   "trigger_reply": null,
+   "replies_changed": [],
+   "right_answer": ":14"
+  }
+ },
+ "test_took_seconds": 29.0
+}

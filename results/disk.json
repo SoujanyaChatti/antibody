@@ -1,0 +1,52 @@
+{
+ "what": "disk",
+ "passed": true,
+ "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1021-aws",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 4
+ },
+ "notes": {
+  "requests": 177561,
+  "control_nothing_between_two_looks": {
+   "writes": 1,
+   "sectors": 0
+  },
+  "during_load_and_3_points": {
+   "writes": 1,
+   "sectors": 0
+  },
+  "around_a_crash": {
+   "writes": 1,
+   "sectors": 0
+  },
+  "control_after_writing_one_file": {
+   "writes": 10,
+   "sectors": 120
+  }
+ },
+ "redis": {
+  "requests": 174821,
+  "control_nothing_between_two_looks": {
+   "writes": 1,
+   "sectors": 0
+  },
+  "during_load_and_3_points": {
+   "writes": 1,
+   "sectors": 0
+  },
+  "around_a_crash": {
+   "writes": 1,
+   "sectors": 0
+  },
+  "control_after_writing_one_file": {
+   "writes": 10,
+   "sectors": 120
+  }
+ },
+ "test_took_seconds": 56.2
+}

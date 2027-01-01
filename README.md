@@ -7,9 +7,20 @@ An entry for the Virtax Holiday Hackathon, 21 December 2026 to 2 January 2027. T
 [`notes.c`](notes.c), a small server of our own.
 
 <!-- summary -->
+|  | Measured |
+| --- | --- |
+| **Recover:** 20 crashes, 100 clients writing | `notes`: back in 1.56 s (median), 2.40 s at worst; Redis: 1.27 s and 2.66 s |
+| Confirmed writes checked, wrong, connections dropped | 2,393,020, 0, 0 |
+| **Trace:** random runs with the right request and line | 20 of 20, in 8.5 s (median) |
+| **Prove:** crashes of 5 with the request, without it, without another | 5, 0, 5 in each of them |
+| **Immunise:** attacks refused by servers that never crashed | 900 of 900; normal requests answered right: 9,000 of 9,000 |
+| The same attacks without the rule, of 100 | 96 to 97 crash the server, 1 to 2 give a wrong answer |
+| First crash until the other servers are protected | 27 to 45 s |
+| **Cleanse:** clients wait for the switch | 1.1 to 5.6 ms, with 356,700 to 841,200 confirmed writes checked and 0 wrong |
 <!-- /summary -->
 
 <!-- source -->
+Every number here comes from [one run](https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472) of commit `ffdf0fe`, on GitHub runners with 4 processors and Virtax 0.1.28. Its files are in [`results`](results).
 <!-- /source -->
 
 ## Run it
@@ -25,6 +36,7 @@ One real run, from the crash to the cure, with its times. It is made to end with
 cluster needs x86-64 processors and a way out to fetch `debian:13` and packages, and room for a few machines of 512 MiB. For a
 cluster of another release than 0.1.28, name the client that goes with it: `make demo VIRTAX=...`.
 <!-- demo -->
+In the run the numbers below come from, it took 76 s: back after 0.38 s, cause after 12.4 s, second server protected after 43.9 s, cause taken out after 44.5 s.
 <!-- /demo -->
 
 **Without a cluster:** fork this repository, and start the workflow [`demo`](.github/workflows/demo.yml) under *Actions*. It makes
@@ -66,6 +78,13 @@ for it, with clients connected:
 ## Found about Virtax
 
 <!-- virtax -->
+- **A request can slip into a point after the capture call has returned.** With requests let on as soon as `machine.capture` returns, 60 of 60 points held requests that came later. Held until `point.ready` returns, it was 0 of 60. The call returns after 3 ms and the point is ready after 109 ms (medians of ten). Whoever needs to know what is in a point has to wait for `ready`.
+- **Starting from a point takes 0.13 s**, and 0.15 s until the server in it answers. The longest silence of the running server around a capture was 25 ms (median of ten), against 7 ms without one.
+- **Two forks hold the same bytes at the same addresses**, and give the same requests the same new addresses. A second start of the program, the control, does neither.
+- **But not always.** In 6 searches for a rule, an address was another one than in the fork before 2 times. We think that a batch of requests reached the server in one piece in one fork and in two in the other. We have not shown that.
+- **Hardware watchpoints work in a fork**, and name the function and line that wrote.
+- **A fork can have less reach than its source.** The source could reach the outside; its forks, made with `egress=False`, could not.
+- **Points cost room in the pool:** 128 MiB (median) for a nearly idle machine of 512 MiB. All captures together took 2,112 MiB. 1,728 MiB of it was given back within 5 s after they were removed, and 1,728 MiB in all after 20 s.
 <!-- /virtax -->
 
 ## Built during the hackathon
@@ -162,6 +181,22 @@ One run; each file in [`results`](results) links to it. Results of earlier runs 
 ### Recover
 
 <!-- recover -->
+| 100 clients writing without a pause, 20 crashes | `notes` | Redis |
+| --- | --- | --- |
+| Confirmed writes checked, wrong, connections dropped | 1,590,820, 0, 0 | 802,200, 0, 0 |
+| Recovery, median and worst | 1.56 s, 2.40 s | 1.27 s, 2.66 s |
+| Requests replayed, median and most | 80,302, 213,002 | 44,650, 116,400 |
+| Pause for a point, median and worst | 0.06 s, 0.07 s | 0.07 s, 0.08 s |
+
+- **Points and the log agree:** in 0 of 60 points a counter differed from the log. In the control, which lets requests on as soon as the capture call returns, it was 60 of 60.
+- **Written to disk**, under load, around points and in a crash: 0 sectors, by the count of the machine's own kernel.
+
+| Requests per second, 100 clients that each wait for their answer | `notes` | Redis |
+| --- | --- | --- |
+| Processes on one computer, without Antibody | 58,368 | 74,988 |
+| The same, with Antibody | 39,505 | 38,283 |
+| In a machine, clients in a second machine, without Antibody | 14,886 | 16,346 |
+| In a machine, with Antibody and a point every 10 s | 20,974 | 18,875 |
 <!-- /recover -->
 
 The proxy itself costs throughput, as the two rows for one computer show. In machines it sends many clients' requests together over
@@ -175,6 +210,11 @@ alone.
 ### Trace and Prove
 
 <!-- trace -->
+- **20 random runs**, 200 requests each, the bad note at a random place and the crash at a random later one: all named right, 12 from an older point than the latest. A trace took 8.5 s (median), 12.5 s at worst.
+- **A long replay:** 90,988 requests in 0.7 to 1.0 s, and the whole trace in 19.1 s. Meanwhile clients got 0 wrong answers, but 7,610 requests per second instead of 13,159, and the slowest answer took 1.00 s.
+- **Does a note of this many bytes write to the address, and what does `SUM` do then?** 24: no, right; 25: yes, wrong sum; 26: yes, wrong sum; 27: yes, crash.
+- **Controls:** `kill -9` during a request ends in "no cause found". For `DEBUG SEGFAULT` the request itself is named. Without symbols in `notes`, the trace says that the trail went cold, and finds the request by leaving others out.
+- **A note of 200 bytes** also damages its neighbours in memory. 3 such crashes ended in: one request (watchpoint); 5 requests with the guilty one among them; no proven cause.
 <!-- /trace -->
 
 ### Immunise
@@ -183,15 +223,27 @@ Three runs of one test. One server crashes. Three others of its build, which nev
 fixed build.
 
 <!-- immunise -->
+- **The rule**, NOTE with more than 24 bytes in argument 2, came out of 3 of 3 runs, from 47 to 48 variations in 70 to 72 forks. 31 to 33 were harmful, 4 to 5 of them without a crash.
+- **From the first crash to the three others being protected:** 26.6, 45.0, 32.1 s. The cause was known after 6.2, 9.3, 6.9 s.
+- **Each of the three others** refused 100 of 100 reworded attacks and answered 1,000 of 1,000 normal requests right, among them notes of exactly 24 bytes, long `SET` values and long keys. Every sum was right, from the same process as before.
+- **Without the rule**, 100 of the same attacks, each on a fresh server: 96 to 97 crashed it, 1 to 2 gave a wrong answer, 2 did no harm that showed.
+- **Controls:** a fixed build of `notes` does not take the rule. A rule one byte too strict is turned down, since it would refuse a harmless request in the log. With crashes as the only harm the search ends with: NOTE with more than 26 bytes in argument 2. When the forks do not see the cause's own write at the traced line, there is no rule.
 <!-- /immunise -->
 
 ### Cleanse
 
 <!-- cleanse -->
+- **4 of 4 runs** with 100 clients writing past the bad note, the crash, the switch, a second crash and its recovery: 356,700 to 841,200 confirmed writes checked, 0 wrong, 0 connections dropped. 3 of them made a rule first.
+- **The switch held clients for 1.1 to 5.6 ms**, for the last 100 to 500 of up to 1,035,400 replayed requests.
+- **The `SUM` that had crashed the server** then gives the right answer, also after the server is killed and recovers.
+- **Controls:** when a client had read the bad note, there was no switch, and that `GET` was listed. Without Cleanse: 5 reworded requests, 5 crashes.
+- **The program itself**, beside a second one: back after 0.29 s, cause after 6.6 s, the other server protected after 37.1 s, cause taken out after 37.2 s.
 <!-- /cleanse -->
 
 ## Limits
 
+- All runs on Virtax were on one-node clusters that a workflow made on a GitHub runner. `make demo` has not been tried on any other
+  cluster, or from another computer than the cluster's own.
 - A rule can only say how long one argument may be. Bugs that depend on content, or on several requests together, get none.
 - A rule needs a cause that was found by its write, and it is only as good as the variations tried.
 - The hash covers the server's program, not the libraries it loads.
