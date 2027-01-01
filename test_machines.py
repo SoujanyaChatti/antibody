@@ -197,8 +197,12 @@ async def on_real_immune(result):
     result["controls"] = await real.controls(real_rig, seed, rule)
 
 
-CODE = ["antibody.py", "alone.py", "cleanse.py", "immunise.py", "points.py", "prove.py", "replay.py", "rules.py",
-        "share.py", "snapshots.py", "trace.py", "variations.py", "watcher.py"]
+def code():
+    """antibody.py and every module of this directory that it loads, found by loading it, and watcher.py for gdb."""
+    found = subprocess.run([sys.executable, "-c", "import sys, antibody; print('\\n'.join(m.__file__ for m in "
+                            "list(sys.modules.values()) if getattr(m, '__file__', None)))"], cwd=HERE,
+                           capture_output=True, text=True, check=True).stdout.split()
+    return sorted({os.path.basename(f) for f in found if os.path.dirname(os.path.abspath(f)) == HERE} | {"watcher.py"})
 
 
 class Inside:
@@ -242,7 +246,7 @@ class Inside:
 async def on_rules_network(result):
     """Two proxies on two machines. The one whose server crashes makes a rule and serves it, signed; the other one takes
     it over their network, and takes no rule that is not signed with the shared key."""
-    files = [(f"/app/{name}", open(os.path.join(HERE, name), "rb").read()) for name in CODE]
+    files = [(f"/app/{name}", open(os.path.join(HERE, name), "rb").read()) for name in code()]
     files.append(("/notes.c", open(os.path.join(HERE, "notes.c"), "rb").read()))
     shop = Machines(virtax.AsyncClient(), "docker.io/library/debian:13", [], files, memory=1024 * virtax.MiB,
                     packages=("python3", "gdb", "gcc", "libc6-dev"),
