@@ -17,6 +17,7 @@ from cleanse import LISTED, NotCleansed, cleanse
 from alone import Alone
 from immunise import NoRule, Search
 from log import Log
+from logfile import LogFile
 from points import Point, thin, to_try
 import share
 from rules import Shelf
@@ -108,7 +109,7 @@ class Antibody:
         server in machines allows it; as processes a point is the list of requests itself."""
         self.snapshots, self.blocking, self.every = snapshots, blocking, every
         self.release_early, self.patience = release_early, patience
-        self.log = open(log, "wb", buffering=0)     # unbuffered: a record is with the kernel before anything goes on
+        self.log = LogFile(log)
         self.entries, self.blocked, self.points = Log(), set(), []
         self.waiting, self.work = collections.deque(), asyncio.Event()
         self.held, self.unanswered, self.idle, self.taking = False, 0, asyncio.Event(), asyncio.Lock()
@@ -152,7 +153,7 @@ class Antibody:
             self.stop(str(why))
             await self.traces.join()        # earlier crashes are still looked into
         finally:
-            for task in filter(None, (ticking, taking, tracing)):
+            for task in filter(None, (ticking, taking, tracing, self.log.cutting)):
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
 
@@ -172,7 +173,7 @@ class Antibody:
             began, self.held, point, released = time.monotonic(), True, None, None
             try:
                 await self.idle.wait()
-                quiet, position = time.monotonic(), len(self.entries)
+                quiet, position, offset = time.monotonic(), len(self.entries), self.log.written
                 async with asyncio.timeout(self.patience):
                     point = Point(await self.snapshots.capture(self.server, self.history), position, quiet)
                     if self.release_early:
@@ -186,16 +187,18 @@ class Antibody:
             finally:
                 waited = len(self.waiting)
                 released = released or self.release()
-            point.ready = True
+            point.ready, point.offset = True, offset
             self.points.append(point)
             self.event("point", position=position, held=round(released - began, 4),
                        until_quiet=round(quiet - began, 4), waiting=waited)
             for old in thin(self.points, time.monotonic(), longest=self.forgetting):
                 await self.forget(old)
             if self.forgetting:
-                oldest = min(p.position for p in [*self.points, *self.held_points, *filter(None, [self.kept])])
-                if oldest - self.entries.start >= FORGET_AT_ONCE:
-                    self.event("forgot", requests=self.entries.forget_before(oldest), log_starts_at=oldest)
+                oldest = min([*self.points, *self.held_points, *filter(None, [self.kept])], key=lambda p: p.position)
+                if oldest.position - self.entries.start >= FORGET_AT_ONCE:
+                    self.event("forgot", requests=self.entries.forget_before(oldest.position),
+                               log_starts_at=oldest.position)
+                    self.log.cut_before(oldest.offset)      # the file goes on to start where the log does
             return point
 
     def history(self):

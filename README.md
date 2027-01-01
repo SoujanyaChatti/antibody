@@ -296,7 +296,8 @@ fixed build.
 - One server for each proxy, all clients over one connection.
 - Every recovery reports that the server may still be corrupted, also when it is not. Trace and Cleanse say so afterwards.
 - In machines, points older than `--keep` (300 s) go, and so does the log in memory before the oldest: a cause older than
-  that is out of Trace's reach. The log file on disk is never cut, and grows with every request.
+  that is out of Trace's reach. The log file on disk loses the same beginning, once that is at least as long as
+  the rest (and 16 MiB), by copying the rest to a new file: so it holds up to about twice the requests kept.
 
 ## Credits
 

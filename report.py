@@ -113,8 +113,8 @@ class Report:
             f"{min(s['pool_used_mib'] for s in samples):,} to {max(s['pool_used_mib'] for s in samples):,} MiB, with "
             f"{max(s['points_kept'] for s in samples)} points at most. The longest pause for a point was "
             f"{max(s['pause_per_point_max_seconds'] for s in samples):.2f} s, and the slowest answer "
-            f"{max(s['slowest_answer_seconds'] for s in samples):.2f} s. The log file on disk grew to "
-            f"{last['log_file_mib']:,} MiB. A crash after the hour: back in {soak['crash_after_the_hour']['seconds']:.2f} s."])
+            f"{max(s['slowest_answer_seconds'] for s in samples):.2f} s. The log file on disk was at most "
+            f"{max(s['log_file_mib'] for s in samples):,} MiB, and {last['log_file_mib']:,} MiB at the end. A crash after the hour: back in {soak['crash_after_the_hour']['seconds']:.2f} s."])
 
     def link(self):
         return self.all["first"]["run"]
