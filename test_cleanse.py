@@ -84,6 +84,7 @@ async def throughout(rig, clients=100, before=3, between=3, pace=0):
         newest = antibody.points[-1].position
         # The server is crashed again, from outside, while a request is open.
         await kill(rig, antibody.server, "STOP")
+        await asyncio.sleep(0.1)        # what it answered before it stopped has to arrive, or that looks open
         while not antibody.unanswered:
             await asyncio.sleep(0.001)
         await kill(rig, antibody.server, "KILL")
@@ -225,21 +226,24 @@ async def test_a_crash_while_it_catches_up():
 
 async def test_a_start_that_is_called_off():
     """It must leave no server behind, and a port that is in use must not be taken for our own."""
-    source = processes()
+    source, called_off = processes(), 0
     server = await source.start()
     for turn in range(60):
         starting = asyncio.create_task(source.fork([say("INCR", "n")] * 300))
         await asyncio.sleep(turn / 3000)
-        starting.cancel()
-        await asyncio.gather(starting, return_exceptions=True)
+        called_off += starting.cancel()
+        for done in await asyncio.gather(starting, return_exceptions=True):
+            if isinstance(done, Server):        # it was there already, and is ours to end
+                await done.end()
     running = subprocess.run(["ps", "-axo", "pid,ppid,stat,etime,command"], capture_output=True, text=True).stdout.splitlines()
     left = [line for line in running if f" {NOTES} " in line]
     assert len(left) == 1, "\n".join(left)
+    assert called_off >= 20, called_off
     try:
         await Server(NOTES, server.port, notes_arguments).start()
         raise AssertionError("it took another server's port")
     except Stopped as why:
-        return f"60 called off, none left; {str(why).split(',')[0]}"
+        return f"{called_off} called off, none left; {str(why).split(',')[0]}"
     finally:
         await server.end()
 
