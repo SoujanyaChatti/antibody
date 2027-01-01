@@ -9,6 +9,8 @@ notes is started in a machine and given 300 requests, and a point is taken. Then
 - A: ten of them given the same 2,000 requests, in the batches Trace uses (up to 256 requests or 8 KiB, each answered
   before the next goes), compared with each other.
 - B, the control for A: the same requests one at a time.
+- D: ten more forks given A's batches, each batch written in two pieces 20 ms apart, against A and each other.
+- E: ten more given A's batches the same way as A, five forks at a time, against A (is it load?).
 
 For each dump it also reads notes' clients[] (symbol from the binary): how big each connection's buffers grew, which
 says how its input arrived. It writes down what it saw, also when that is a difference.
