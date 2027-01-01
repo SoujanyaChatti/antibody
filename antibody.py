@@ -13,6 +13,7 @@ import json
 import signal
 import time
 
+from cleanse import LISTED, NotCleansed, cleanse
 from immunise import NoRule, Search
 from points import Point, thin, to_try
 from rules import Shelf
@@ -84,11 +85,12 @@ class Entry:
 
 class Antibody:
     def __init__(self, snapshots, log, blocking=True, every=None, release_early=False, patience=5,
-                 trace=None, rules=None):
+                 trace=None, rules=None, cleanse=False):
         """`every` is the time between points in seconds; without it only the first is taken, before any request.
         `release_early` is a control: it lets requests on before the point is ready. `trace` turns on the search for
         the cause of each crash; it is a dictionary of options for Trace. `rules` is the directory that rules are taken
-        from, and where one goes that this server's crash has led to."""
+        from, and where one goes that this server's crash has led to. `cleanse` replaces the server by one without the
+        cause, once that is proven."""
         self.snapshots, self.blocking, self.every = snapshots, blocking, every
         self.release_early, self.patience = release_early, patience
         self.log = open(log, "wb", buffering=0)     # unbuffered: a record is with the kernel before anything goes on
@@ -99,6 +101,7 @@ class Antibody:
         self.events, self.stopped = [], None
         self.trace, self.traces, self.traced, self.kept = trace, asyncio.Queue(), [], None
         self.shelf, self.rules, self.build = Shelf(rules) if rules else None, [], None
+        self.cleansing = cleanse
 
     def record(self, kind, number, data):
         self.log.write(b"%s %d %d\n" % (kind, number, len(data)) + data + b"\n")
@@ -120,7 +123,7 @@ class Antibody:
             if self.every:
                 ticking = asyncio.create_task(self.tick())
             while True:
-                sender = asyncio.create_task(self.send())
+                sender, server = asyncio.create_task(self.send()), self.server
                 try:
                     await self.receive()
                 except Died:
@@ -128,7 +131,8 @@ class Antibody:
                 finally:
                     sender.cancel()
                     await asyncio.gather(sender, return_exceptions=True)
-                await self.recover()
+                if server is self.server:       # else it has not died: Cleanse has replaced it
+                    await self.recover()
         except Stopped as why:
             self.stop(str(why))
             await self.traces.join()        # earlier crashes are still looked into
@@ -184,9 +188,10 @@ class Antibody:
         return time.monotonic()
 
     async def forget(self, point):
-        self.points.remove(point)
-        point.dropped = True
-        await self.let_go(point)
+        if not point.dropped:       # recovery and Cleanse may both want it gone
+            self.points.remove(point)
+            point.dropped = True
+            await self.let_go(point)
 
     async def let_go(self, point):
         if point.dropped and not point.holders:
@@ -221,6 +226,8 @@ class Antibody:
                     kept = trace.case.point     # to try variations of the cause from
                 if said["found"] and self.shelf:
                     await self.immunise(trace, said["requests"])
+                if said["found"] and self.cleansing:
+                    await self.take_out(said, points, requests, trigger)
             except Exception as why:        # whatever it is, clients must not notice, and the next trace must run
                 self.event("trace failed", trigger=trigger.id, why=f"{type(why).__name__}: {why}")
             finally:
@@ -275,7 +282,7 @@ class Antibody:
             self.shelf.put(rule)
             self.event("rule made", rule=str(rule), build=rule.build, variations=len(search.tried),
                        harmful=sum(t["harmful"] for t in search.tried), forks=variations.forks,
-                       addresses_did_not_repeat=variations.retries,
+                       addresses_moved_for_requests_of=variations.moved,
                        seconds_in_all_forks={k: round(v, 1) for k, v in variations.spent.items()},
                        seconds=round(time.monotonic() - began, 2), log_checked=judged, tried=search.tried)
         except (NoRule, Cold, NoDebugger) as why:
@@ -283,6 +290,37 @@ class Antibody:
                        tried=search.tried if search else [])
         except Exception as why:        # as in trace_all: clients must not notice
             self.event("no rule", why=f"it failed: {type(why).__name__}: {why}")
+
+    async def take_out(self, said, points, requests, trigger):
+        """Cleanse, a new point, and then the trigger: if a fork of the new point survives it, it is let through."""
+        cause = [r for r in requests if r.id in said["requests"]]
+        try:
+            if len(cause) > 1:
+                raise NotCleansed("the cause is one of several requests, and the others did no harm")
+            if cause == [trigger]:
+                raise NotCleansed("the trigger is itself the cause, and recovery has left it out")
+            done = {"already_removed": True} if cause[0].skipped else \
+                await cleanse(self, cause[0], points, same_reply)
+            self.event("cleansed", removed=[{"request": c.id, "said": printable(c.frame)} for c in cause], **done)
+            point = await self.take()
+            if not point:
+                raise NotCleansed("the cause is gone, but no point could be taken, so the trigger stays blocked")
+            server = await self.snapshots.fork(point.snapshot)
+            try:
+                reply = await server.ask(trigger.frame)
+            except Died:
+                raise NotCleansed("the cause is gone, but the trigger still crashes the server and stays blocked")
+            finally:
+                await server.end()
+            self.blocked.discard(shape(trigger.frame))
+            self.event("unblocked", request=printable(trigger.frame), point=point.position,
+                       answer_in_a_fork=reply[:80].decode("latin1").strip())
+        except NotCleansed as why:
+            self.event("not cleansed", why=str(why), cause=[printable(c.frame) for c in cause], differ=[
+                {"request": e.id, "said": printable(e.frame), "answered": e.reply[:80].decode("latin1"),
+                 "would_be": now[:80].decode("latin1")} for e, now in why.differ[:LISTED]])
+        except Exception as why:        # as in trace_all: clients must not notice
+            self.event("not cleansed", why=f"it failed: {type(why).__name__}: {why}", differ=[])
 
     async def fits_the_log(self, rule, variations, suspect):
         """Goes through every confirmed request, also those that come meanwhile. One that the rule would refuse is
@@ -486,7 +524,7 @@ def source(options):
 
 async def serve(options):
     antibody = Antibody(source(options), options.log, not options.no_block, options.every,
-                        trace={} if options.trace else None, rules=options.rules)
+                        trace={} if options.trace else None, rules=options.rules, cleanse=options.cleanse)
     listener = await asyncio.start_server(antibody.client, "127.0.0.1", options.port, limit=1 << 26, backlog=4096)
     running = asyncio.create_task(antibody.run())
     stop = asyncio.Event()
@@ -512,6 +550,7 @@ if __name__ == "__main__":
     parser.add_argument("--trace", action="store_true", help="look for the cause of each crash, in the background")
     parser.add_argument("--rules", help="a directory shared with other proxies: take rules from it, and with --trace "
                                         "make one for each cause that is found")
+    parser.add_argument("--cleanse", action="store_true", help="with --trace: take a proven cause out of the server")
     parser.add_argument("--log", default="antibody.log")
     parser.add_argument("--no-block", action="store_true", help="the control: recover, but block nothing")
     asyncio.run(serve(parser.parse_args()))

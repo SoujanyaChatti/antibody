@@ -16,6 +16,7 @@ jobs:
           - {what: test_points, about: "recovery from points, against notes and its planted bug"}
           - {what: test_trace, about: "Trace and Prove, against processes at fixed addresses"}
           - {what: test_immunise, about: "Immunise, against processes at fixed addresses"}
+          - {what: test_cleanse, about: "Cleanse, against processes"}
           - {what: spike, about: "the first spike, a planted overflow traced from its crash to its cause"}
     name: ${{ matrix.what }}
     steps:

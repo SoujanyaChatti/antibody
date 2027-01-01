@@ -21,6 +21,7 @@ import traceback
 
 import virtax
 
+import test_cleanse as cleanse
 import test_immunise as rules
 import test_points as points
 import test_trace as traces
@@ -357,6 +358,22 @@ async def on_immune_controls(result):
             result["the_log_is_checked"] = await rules.refuses_a_harmless_one(maker(rig)("first", shared))
         result["redis_debug_segfault"] = await rules.no_case_no_rule(
             Rig(snapshots=machines("redis"), trace={}, rules=shared))
+
+
+async def on_cleanse_clients(result):
+    async with tracing_rigs(result) as rig:
+        made = rig()
+        made.antibody.cleansing = True
+        result.update(await cleanse.throughout(made))
+        result["pauses_for_points"] = pauses(made.antibody.events)
+
+
+async def on_cleanse_controls(result):
+    async with tracing_rigs(result) as rig:
+        made = rig()
+        made.antibody.cleansing = True
+        result["another_reply_differs"] = await cleanse.not_if_a_reply_differs(made)
+    result["without_cleanse"] = await cleanse.without_it(Rig(snapshots=machines("notes")))
 
 
 async def load(host, port, seconds, clients=100):

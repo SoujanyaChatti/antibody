@@ -14,7 +14,8 @@ from replay import Fork, batches
 from snapshots import Died
 from trace import Cold, Request
 
-AT_ONCE = 3         # forks at one time. Six are no faster on 4 CPUs, and their addresses repeat less often
+AT_ONCE = 3         # forks at one time. Six are no faster on 4 CPUs
+WATCHED = 4         # addresses at once: a processor has room for no more
 BETWEEN = 200       # of the requests between the cause and the crash, how many each fork is given
 
 
@@ -24,7 +25,7 @@ class Variations:
     def __init__(self, snapshots, case, same_reply, words, say):
         self.snapshots, self.case, self.same_reply, self.words, self.say = snapshots, case, same_reply, words, say
         self.gate, self.point, self.made, self.forks = asyncio.Semaphore(AT_ONCE), case.point, None, 0
-        self.retries, self.spent = 0, {"starting": 0.0, "attaching gdb": 0.0, "all": 0.0}
+        self.moved, self.spent = [], {"starting": 0.0, "attaching gdb": 0.0, "all": 0.0}
         at = case.requests.index(case.suspect)
         self.before, self.between = case.requests[:at], case.requests[at + 1:-1][:BETWEEN]
         self.suspect, self.trigger = words(case.suspect.frame), words(case.trigger.frame)
@@ -118,32 +119,37 @@ class Variations:
                 return replies, loads, True, None
 
     async def touches(self, plan, address):
-        """Fork B: the places in the source that touched the address while the server did the first request."""
-        async with self.fork() as fork:
-            await self.attach(fork, {"touch": address})
-            try:
-                for batch in plan:
-                    await fork.give(batch)
-            except Died:
-                pass
-            if not fork.during(plan[-1], "touch"):
-                return None         # the trigger read from somewhere else: addresses did not repeat
-            return [{k: t[k] for k in ("function", "file", "line")} for t in fork.during(plan[0], "touch")]
+        """Fork B: the places in the source that touched the address while the server did the first request.
+
+        A long request may reach the server in one piece or in two, which moves what it allocates next. So this fork
+        also says where its own trigger read, and if nobody watched there, that address is watched as well in the next.
+        """
+        watched = [address]
+        while len(watched) <= WATCHED:
+            async with self.fork() as fork:
+                await self.attach(fork, {"touch": watched, "load": self.case.load})
+                try:
+                    for batch in plan:
+                        await fork.give(batch)
+                except Died:
+                    pass
+                loads = fork.during(plan[-1], "load")
+                touched = fork.during(plan[0], "touch")
+            if len(loads) <= self.turn:
+                raise Cold("the trigger reads the pointer in one fork and not in another")
+            if (own := loads[self.turn]["address"]) in watched:
+                return [{k: t[k] for k in ("function", "file", "line")} for t in touched if own in t["addresses"]]
+            watched.append(own)
+            self.moved.append([len(w) for w in self.words(plan[0][0].frame)])
+        raise Cold(f"the address was another one in each of {WATCHED + 1} forks")
 
     async def judge(self, said, fully=False):
         """`fully`: look for the write also when the crash has settled it."""
         plan = self.plan(self.renamed(said))
-        for _ in range(3):
-            async with self.gate:
-                replies, loads, died, last = await self.to_the_trigger(plan)
-                places, address = [], loads[self.turn]["address"] if len(loads) > self.turn else None
-                if address and (fully or not died):
-                    places = await self.touches(plan, address)
-            if places is not None:
-                break
-            self.retries += 1
-        else:
-            raise Cold("addresses did not repeat three times in a row")
+        async with self.gate:
+            replies, loads, died, last = await self.to_the_trigger(plan)
+            places = await self.touches(plan, loads[self.turn]["address"]) \
+                if len(loads) > self.turn and (fully or not died) else []
         other = [r.id for r, now in zip(self.between, replies[1:])
                  if r.id in self.apart and not self.same_reply(r.frame, self.apart[r.id], now)]
         why = [*["writes to the address"] * (self.case.site in places), *["crash"] * died,
