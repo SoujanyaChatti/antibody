@@ -1,0 +1,84 @@
+{
+ "what": "everything-clients-2",
+ "passed": true,
+ "commit": "c21646bc47f1042e512de8761e4e9e57a2905b71",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53090722239",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 16.2,
+ "clients": 100,
+ "confirmed_writes_checked": 587700,
+ "wrong": 0,
+ "values_read_back": 196100,
+ "dropped_connections": 0,
+ "cleansed": {
+  "what": "cleansed",
+  "at": 1798779348.9610648,
+  "removed": [
+   {
+    "request": 43402,
+    "said": "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   }
+  ],
+  "point": 43302,
+  "replayed": 730700,
+  "pause": 0.0039,
+  "of_it_until_quiet": 0.0,
+  "replayed_in_the_pause": 100,
+  "points_dropped": 1,
+  "clock": 259.243320785,
+  "seconds": 7.88
+ },
+ "unblocked": {
+  "what": "unblocked",
+  "at": 1798779349.3129225,
+  "request": "SUM bad",
+  "point": 774104,
+  "answer_in_a_fork": ":6"
+ },
+ "slowest_answer_around_the_switch_seconds": 0,
+ "trigger_answered_after_it": 6,
+ "requests_in_the_log": 979710,
+ "second_crash": {
+  "what": "recovered",
+  "at": 1798779349.9671705,
+  "seconds": 0.358,
+  "confirmed": 775808,
+  "point": 774104,
+  "replayed": 1704,
+  "starts": 1,
+  "stepped_back": 0,
+  "triggers": [],
+  "may_still_be_corrupted": true,
+  "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+ },
+ "rule": {
+  "what": "rule made",
+  "at": 1798779341.0773654,
+  "rule": "NOTE with more than 24 bytes in argument 2",
+  "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
+  "variations": 41,
+  "harmful": 28,
+  "forks": 60,
+  "addresses_moved_for_requests_of": [],
+  "seconds_in_all_forks": {
+   "starting": 24.7,
+   "attaching gdb": 59.2,
+   "all": 99.7
+  },
+  "seconds": 40.15,
+  "log_checked": {
+   "confirmed_requests": 699704,
+   "would_be_refused": [
+    43402
+   ],
+   "of_these_harmless": 0
+  }
+ },
+ "test_took_seconds": 113.9
+}

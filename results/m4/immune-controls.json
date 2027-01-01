@@ -1,0 +1,32 @@
+{
+ "what": "immune-controls",
+ "passed": true,
+ "commit": "c21646bc47f1042e512de8761e4e9e57a2905b71",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53090722239",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1021-aws",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 12.4,
+ "the_log_is_checked": {
+  "too_strict": "NOTE with more than 23 bytes in argument 2: that would refuse request 5, which is harmless",
+  "harmful_only_by_a_later_reply": {
+   "harmful": true,
+   "why": [
+    "wrong later reply"
+   ],
+   "touched_by": [],
+   "trigger_crashes": false,
+   "trigger_reply": ":1906",
+   "replies_changed": [
+    202
+   ]
+  },
+  "with_crashes_as_the_only_harm": "NOTE with more than 26 bytes in argument 2"
+ },
+ "redis_debug_segfault": "the crashing request is itself the cause, so there is no earlier write to look for",
+ "test_took_seconds": 86.7
+}

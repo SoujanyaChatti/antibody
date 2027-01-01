@@ -1,0 +1,76 @@
+{
+ "what": "cleanse-clients",
+ "passed": true,
+ "commit": "c21646bc47f1042e512de8761e4e9e57a2905b71",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53090722239",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 15.2,
+ "clients": 100,
+ "confirmed_writes_checked": 437100,
+ "wrong": 0,
+ "values_read_back": 145900,
+ "dropped_connections": 0,
+ "cleansed": {
+  "what": "cleansed",
+  "at": 1798779194.3403544,
+  "removed": [
+   {
+    "request": 68802,
+    "said": "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   }
+  ],
+  "point": 68702,
+  "replayed": 496000,
+  "pause": 0.0046,
+  "of_it_until_quiet": 0.0011,
+  "replayed_in_the_pause": 500,
+  "points_dropped": 1,
+  "clock": 164.169931806,
+  "seconds": 3.62
+ },
+ "unblocked": {
+  "what": "unblocked",
+  "at": 1798779194.7520583,
+  "request": "SUM bad",
+  "point": 564804,
+  "answer_in_a_fork": ":6"
+ },
+ "slowest_answer_around_the_switch_seconds": 0.006,
+ "trigger_answered_after_it": 6,
+ "requests_in_the_log": 728709,
+ "second_crash": {
+  "what": "recovered",
+  "at": 1798779195.307446,
+  "seconds": 0.327,
+  "confirmed": 567207,
+  "point": 564804,
+  "replayed": 2403,
+  "starts": 1,
+  "stepped_back": 0,
+  "triggers": [],
+  "may_still_be_corrupted": true,
+  "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+ },
+ "rule": null,
+ "pauses_for_points": {
+  "pause_per_capture_seconds": {
+   "count": 3,
+   "median": 0.1233,
+   "min": 0.1149,
+   "max": 0.2287
+  },
+  "before_it_until_no_request_was_open_seconds": {
+   "count": 3,
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0019
+  }
+ },
+ "test_took_seconds": 54.8
+}

@@ -1,0 +1,84 @@
+{
+ "what": "everything-clients-3",
+ "passed": true,
+ "commit": "c21646bc47f1042e512de8761e4e9e57a2905b71",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53090722239",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 15.4,
+ "clients": 100,
+ "confirmed_writes_checked": 605400,
+ "wrong": 0,
+ "values_read_back": 202000,
+ "dropped_connections": 0,
+ "cleansed": {
+  "what": "cleansed",
+  "at": 1798779225.7877002,
+  "removed": [
+   {
+    "request": 49602,
+    "said": "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   }
+  ],
+  "point": 49502,
+  "replayed": 743200,
+  "pause": 0.0053,
+  "of_it_until_quiet": 0.0014,
+  "replayed_in_the_pause": 200,
+  "points_dropped": 1,
+  "clock": 405.861109791,
+  "seconds": 7.58
+ },
+ "unblocked": {
+  "what": "unblocked",
+  "at": 1798779226.101451,
+  "request": "SUM bad",
+  "point": 792804,
+  "answer_in_a_fork": ":6"
+ },
+ "slowest_answer_around_the_switch_seconds": 0.008,
+ "trigger_answered_after_it": 6,
+ "requests_in_the_log": 1009210,
+ "second_crash": {
+  "what": "recovered",
+  "at": 1798779226.6787102,
+  "seconds": 0.304,
+  "confirmed": 795308,
+  "point": 792804,
+  "replayed": 2504,
+  "starts": 1,
+  "stepped_back": 0,
+  "triggers": [],
+  "may_still_be_corrupted": true,
+  "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+ },
+ "rule": {
+  "what": "rule made",
+  "at": 1798779218.2058482,
+  "rule": "NOTE with more than 24 bytes in argument 2",
+  "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
+  "variations": 41,
+  "harmful": 28,
+  "forks": 60,
+  "addresses_moved_for_requests_of": [],
+  "seconds_in_all_forks": {
+   "starting": 18.9,
+   "attaching gdb": 55.9,
+   "all": 80.8
+  },
+  "seconds": 32.79,
+  "log_checked": {
+   "confirmed_requests": 709804,
+   "would_be_refused": [
+    49602
+   ],
+   "of_these_harmless": 0
+  }
+ },
+ "test_took_seconds": 100.1
+}

@@ -1,0 +1,32 @@
+{
+ "what": "cleanse-controls",
+ "passed": true,
+ "commit": "c21646bc47f1042e512de8761e4e9e57a2905b71",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53090722239",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 16.2,
+ "another_reply_differs": {
+  "what": "not cleansed",
+  "at": 1798779165.5610628,
+  "why": "1 other confirmed replies would be different",
+  "cause": [
+   "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  ],
+  "differ": [
+   {
+    "request": 62,
+    "said": "GET bad",
+    "answered": "$32\r\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\n",
+    "would_be": "$-1\r\n"
+   }
+  ]
+ },
+ "without_cleanse": "5 reworded requests, 5 crashes",
+ "test_took_seconds": 32.2
+}

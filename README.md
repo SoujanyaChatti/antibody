@@ -27,7 +27,7 @@ A *point* is a snapshot of the running machine, memory included. A *fork* is a n
    smallest set that still crashes is left.
 4. **Prove.** Fork with the suspect request and without it, five times each. The first must crash all five times, the
    second never.
-5. **Immunise.** Try variations of the suspect in forks to find the edge between harmless and fatal. Turn that into a
+5. **Immunise.** Try variations of the suspect in forks to find the edge between harmless and harmful. Turn that into a
    rule at the proxy, check it, and give it to every other server running the same build. A guard at the faulty
    instruction is a stretch goal.
 6. **Cleanse.** Fork from before the corruption, replay everything but the cause, catch up with live traffic, and switch
@@ -38,7 +38,7 @@ More planted bugs in `notes` and memcached with one worker thread are stretch go
 
 ## What runs today
 
-Record, Recover, Trace and Prove, in virtual machines or as processes on one computer. Immunise and Cleanse are not built.
+All six, in virtual machines or as processes on one computer.
 
 ```sh
 python3 antibody.py --port 7000          # Redis as a process; needs redis-server and Python 3.11+
@@ -50,6 +50,8 @@ ulimit -n 8192
 python3 test_antibody.py                 # ten checks against Redis
 python3 test_points.py                   # points, stepping back and the planted bug, against notes
 python3 test_trace.py                    # Trace and Prove; the watchpoint needs x86-64 Linux and gdb
+python3 test_immunise.py                 # the search for a rule; its forks need x86-64 Linux and gdb
+python3 test_cleanse.py                  # the switch to a server without the cause
 ```
 
 `--machines --every 10` runs the server in virtual machines and takes a point every 10 seconds. That needs a cluster:
@@ -68,6 +70,25 @@ slower as the log grows. With `--no-block` it recovers but blocks nothing: the c
    and which way gave the answer. Copied values are not followed.
 5. Prove runs 15 forks: five with the suspect, five without it, and five with another random request left out instead.
    Only 5, 0 and 5 crashes count as proof. Otherwise the suspect is reported as unproven.
+
+`--rules DIRECTORY` takes rules from a directory that several proxies share. With `--trace`, a proven cause also leads to a
+new rule there:
+
+1. **Harmful** means any of three: the faulty line touches the address that the bad pointer was read from, the server
+   crashes, or a later request gets another reply than in the log. A crash alone would not do: a note of 25 or 26 bytes
+   can give a wrong sum and no crash.
+2. One thing is varied at a time, each in forks of a point just before the cause: the case of the command, and the length
+   and the content of each argument. The code is not told which matters. If it is anything but one length, there is no rule.
+3. Bisection finds the limit. Both sides of it are then tried with three contents, and so are 200, 4,096 and 65,536 bytes.
+   If one variation does not fit the limit, there is no rule, and the report says which.
+4. Every confirmed request in the log is held against the rule. What it would refuse is tried in a fork, and if that is
+   harmless, there is no rule.
+5. The rule names the build by the hash of its program. A proxy takes it only for a server of that build.
+
+`--cleanse` takes the cause out. A fork of the last point before it is given every confirmed request but that one, while
+clients go on. When it is nearly level, clients are held for the rest, and it takes over. If any other confirmed reply would
+be different, there is no switch, and those requests are listed. Points that hold the damage are dropped, and a new one is
+taken. The block on the trigger is lifted once a fork of that has answered it.
 
 **The planted bug** in [`notes.c`](notes.c): `NOTE key text` copies its text into 24 bytes without checking the length. A
 longer text replaces a pointer, and nothing shows until a later `SUM key` follows it and kills the server.
@@ -134,7 +155,43 @@ they passed again.
 - **A note of 200 bytes** also damages its neighbours in memory. Of three such crashes one was traced to its request. The
   other two were only narrowed down, to 5 and 6 requests with the guilty one among them.
 
+### Immunise
+
+Three runs of one test; each file in [`results/m4`](results/m4) links to them. One server crashes. Three others of its build,
+which never crashed, are running already, and so is one of a fixed build.
+
+- **The rule** was the same each time: `NOTE` with more than 24 bytes in argument 2. It took 47 or 48 variations in 68 to 70
+  forks. 32 variations were harmful, 4 or 5 of them without a crash.
+- **From the first crash to the three others being protected:** 28.7, 30.5 and 42.4 s. The cause was known after 6 to 7 s.
+- **Each of the three others** refused 100 of 100 reworded attacks and answered 1,000 of 1,000 normal requests right, among
+  them notes of exactly 24 bytes, long `SET` values and long keys. Every sum was right, from the same process as before.
+- **Without the rule**, 100 of the same attacks, each on a fresh server: 92 to 98 crashed it, 1 to 7 gave a wrong answer, and
+  1 or 2 did no harm that showed.
+- **Controls:** the fixed build does not take the rule. A rule one byte too strict is turned down, since it would refuse a
+  harmless request in the log. With crashes as the only harm, the search ends at 26 bytes, which is wrong.
+
+### Cleanse
+
+Each file in [`results/m5`](results/m5) links to its run. 100 clients write throughout, past the bad note, the crash, the
+switch, a second crash and its recovery.
+
+- **Four of four runs:** 437,100 to 605,400 confirmed writes checked, none wrong, no connection dropped. Three of them made a
+  rule first. The one write that was removed is named.
+- **The switch held clients for 4 to 6 ms**, for the last 100 to 500 of up to 743,200 replayed requests.
+- **The `SUM` that had crashed the server** then gives the right answer, also after the server is killed and recovers.
+- **Controls:** when a client had read the bad note, there was no switch, and that `GET` was listed. Without Cleanse, five
+  reworded requests crashed the server five times.
+- **The program itself**, beside a second one: back after 0.28 s, cause after 5.9 s, the other server protected after 31.5 s,
+  cause taken out after 31.5 s.
+
 ## Limits
+
+- A rule can only say how long one argument may be. Bugs that depend on content, or on several requests together, get none.
+- A rule needs a cause that was found by its write, and it is only as good as the variations tried.
+- The hash covers the server's program, not the libraries it loads.
+- Proxies share rules through a directory, and trust what is in it. Whoever can write there can have requests refused.
+- Cleanse removes one request. A reply that a client was given because of it stands in the way, and then a person decides.
+- Until the switch the server stays corrupted, and clients can read wrong values from it.
 
 - Trace knows one shape of crash: a bad pointer that was loaded straight from memory. For anything else it leaves requests
   out, which gives no source line and may end in a set of requests. A server that hangs does not count as crashed.
@@ -142,10 +199,10 @@ they passed again.
 - A trace slows clients down while it runs, since its forks share the computer with the server.
 - For Redis, the test crash is its own `DEBUG SEGFAULT` command. It kills the process for real, but it is not a bug, and it
   corrupts nothing beforehand.
-- The block matches the exact request, so a reworded one crashes the server once more before it is blocked too.
+- The first block matches the exact request, so until Cleanse is done a reworded one crashes the server once more.
 - Refused for now: transactions, blocking reads, pub/sub, `SELECT`, scripts, relative expiry times and random writes.
 - The log is written without `fsync`, so it survives a crash of Redis but not a power cut. Antibody itself can't
   restart from its log yet.
-- One server at a time, all clients over one connection.
-- Every recovery reports that the server may still be corrupted, also when it is not. A trace says so afterwards.
+- One server for each proxy, all clients over one connection.
+- Every recovery reports that the server may still be corrupted, also when it is not. Trace and Cleanse say so afterwards.
 - The whole log is kept in memory. Disk use of points over hours has not been measured.
