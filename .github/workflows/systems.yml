@@ -1,0 +1,28 @@
+# The checks that depend on the C library, on other systems with two processors each.
+name: systems
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:12", "debian:13", "ubuntu:24.04", "ubuntu:26.04"]
+        debug: ["", libc6-dbg]
+    name: ${{ matrix.image }}${{ matrix.debug && ', with libc6-dbg' }}
+    steps:
+      - uses: actions/checkout@v7
+      # Privileged, since gdb and setarch need what a container is refused.
+      - run: |
+          docker run --rm --privileged --cpus 2 -v "$PWD:/work" -w /work ${{ matrix.image }} sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3 gcc libc6-dev gdb redis-server procps ${{ matrix.debug }} >/dev/null
+            ulimit -n 8192
+            ldd --version | head -1; python3 --version
+            PORT=7700 python3 test_trace.py > trace.txt 2>&1 & one=$!
+            PORT=9300 python3 test_immunise.py > immunise.txt 2>&1 & two=$!
+            failed=0; wait $one || failed=1; wait $two || failed=1
+            cat trace.txt immunise.txt; exit $failed'
