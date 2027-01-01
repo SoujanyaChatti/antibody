@@ -16,15 +16,19 @@ jobs:
           - {what: test_points, about: "recovery from points, against notes and its planted bug"}
           - {what: test_trace, about: "Trace and Prove, against processes at fixed addresses"}
           - {what: test_immunise, about: "Immunise, against processes at fixed addresses"}
+          - {what: test_trace, debug: libc6-dbg, about: "Trace and Prove, with the source lines of libc as well"}
+          - {what: test_immunise, debug: libc6-dbg, about: "Immunise, with the source lines of libc as well"}
           - {what: test_cleanse, about: "Cleanse, against processes"}
           - {what: spike, about: "the first spike, a planted overflow traced from its crash to its cause"}
-    name: ${{ matrix.what }}
+    name: ${{ matrix.what }}${{ matrix.debug && ', with libc6-dbg' }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Redis, gcc and gdb
         run: |
           sudo apt-get update
-          sudo apt-get install -y redis-server gcc gdb
+          sudo apt-get install -y --no-install-recommends redis-server gcc libc6-dev gdb ${{ matrix.debug }}
+          # gdb may bring it along, and then the runs without it would not be without it.
+          if [ -z "${{ matrix.debug }}" ]; then ! dpkg -s libc6-dbg; else dpkg -s libc6-dbg | grep Status; fi
       - name: Versions
         run: |
           uname -rm

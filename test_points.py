@@ -380,8 +380,10 @@ async def run_all(tests, only):
     failed = 0
     for name, test in list(tests.items()):
         if name.startswith("test_") and callable(test) and (not only or name in only):
+            began = time.monotonic()
             try:
-                print(f"PASS  {name[5:].replace('_', ' ')}: {await asyncio.wait_for(test(), 120)}", flush=True)
+                said = await asyncio.wait_for(test(), 120)
+                print(f"PASS  {name[5:].replace('_', ' ')}: {said} ({time.monotonic() - began:.1f} s)", flush=True)
             except Exception as error:
                 failed += 1
                 print(f"FAIL  {name[5:].replace('_', ' ')}: {type(error).__name__}: {error}", flush=True)

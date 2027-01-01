@@ -6,6 +6,12 @@ on:
       test:
         description: "The file, without .py"
         default: test_cleanse
+      only:
+        description: "One check in it, or empty for all"
+        default: ""
+      cores:
+        description: "Which processors it may use, as for taskset"
+        default: "0-3"
 permissions:
   contents: read
 jobs:
@@ -23,6 +29,8 @@ jobs:
           sudo apt-get install -y -qq redis-server gcc gdb
           sudo sysctl -q kernel.yama.ptrace_scope=0
           ulimit -n 8192
-          python3 "$TEST.py"
+          taskset -c "$CORES" python3 "$TEST.py" $ONLY
         env:
           TEST: ${{ inputs.test }}
+          ONLY: ${{ inputs.only }}
+          CORES: ${{ inputs.cores }}
