@@ -284,14 +284,14 @@ That needs a change to Virtax's VMM: [`virtax/patches/vmm-watch.patch`](virtax/p
 Virtax's core, under Virtax's own licence, PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception: see
 [`virtax/NOTICE`](virtax/NOTICE). Virtax has not reviewed it. The runs below build it from the repository with
 [`patched-vmm`](.github/actions/patched-vmm/action.yml). Antibody has to run on the cluster's host, and may run `sudo`.
-Tested only with machines of one processor, and only on the planted bug in `notes`: see [Limits](#limits).
+Tested only with machines of one and of two processors, and only on the planted bug in `notes`: see [Limits](#limits).
 <!-- outside -->
 <!-- /outside -->
 
 ## Limits
 
 - **Trace from outside the machine is optional, and little tested.** It has been run only on the planted bug in `notes`, only in
-  machines of one processor, and only on a one-node cluster whose VMM was built with the patch in `virtax/`. It watches a guest
+  machines of one and of two processors, and only on a one-node cluster whose VMM was built with the patch in `virtax/`. It watches a guest
   linear address, in whatever process runs; it does not see the value written, nor writes by devices; and it names the caller of
   a write in code without lines only when the return address is on top of the stack. gdb in the machine is the default.
 - All runs on Virtax were on one-node clusters that a workflow made on a GitHub runner. `make demo` has not been tried on any other

@@ -264,8 +264,9 @@ class Report:
                 f"{d['other_server_protected_seconds']:.1f} s, cause taken out after {d['cleansed_seconds']:.1f} s.")
 
     def outside(self):
-        spike, traced, shown = (self.all[n] for n in ("vmm-watch", "trace-outside", "demo-outside"))
+        spike, traced, two, shown = (self.all[n] for n in ("vmm-watch", "trace-outside", "trace-outside-2", "demo-outside"))
         assert spike["caught"] and all(spike["verdict"].values()) and not traced["gdb_in_the_machines"]
+        assert two["processors_in_the_machines"] == 2 and not two["gdb_in_the_machines"]
         w, runs, cold, demo = spike["watched"], traced["runs"], traced["control_no_watch"], shown["outside"]
         function, place = w["W 7"]["where"][0]
         lines = sorted({r["line"] for r in runs})
@@ -281,6 +282,9 @@ class Report:
                         f"{r['prove']['crashes_without_another_request']}" for r in runs) + ". "
             f"Control, the VMM not told of the address: \"{cold['why']}\", and Trace left requests out instead "
             f"(`{cold['method']}`).",
+            f"- **The same in machines of two processors:** {len(two['runs'])} runs, each found by the VMM's watchpoint at "
+            f"notes.c line {', '.join(map(str, sorted({r['line'] for r in two['runs']})))}; the last write was caught on "
+            f"processor {', '.join(p for r in two['runs'] for p in r['last_write_on_processor'])}.",
             f"- **`make demo-outside`:** back after {demo['recovered_seconds']} s, cause after {demo['cause_seconds']} s, at "
             f"`{demo['function']}`, notes.c line {demo['line']}; {demo['writes_checked']:,} writes checked, "
             f"{demo['wrong']} wrong. It took {shown['seconds']:.0f} s."])
