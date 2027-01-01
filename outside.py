@@ -94,7 +94,7 @@ class Core:
 
     async def pid(self, machine):
         code, said = await self.machines.run(machine, "sh", "-c", 'for p in /proc/[0-9]*; do '
-                                             '[ "$(readlink $p/exe)" = "$0" ] && echo ${p#/proc/}; done', self.program)
+                                             '[ "$(readlink $p/exe)" = "$0" ] && echo ${p#/proc/}; done; true', self.program)
         if code or not said.split():
             raise NoDebugger(f"{self.program} does not run in the fork")
         return int(said.split()[0])
