@@ -74,11 +74,17 @@ async def sudo(*command):
 
 
 def hits():
+    """The VMM makes the file as root, and may keep it to itself."""
     try:
         with open(HITS) as file:
             return file.read().splitlines()
     except FileNotFoundError:
         return []
+    except PermissionError:
+        said = subprocess.run(["sudo", "-n", "cat", HITS], capture_output=True, text=True)
+        if said.returncode:
+            raise NoDebugger(f"the VMM's hits cannot be read: {said.stderr.strip()}")
+        return said.stdout.splitlines()
 
 
 class Core:
