@@ -103,10 +103,15 @@ def differ(one, other):
     return said
 
 
-async def give(server, plan):
+async def give(server, plan, split=False):
+    """Each batch in one write; with `split`, in two, 20 ms apart, so that notes reads it in two pieces."""
     for batch in plan:
-        server.writer.write(b"".join(r.frame for r in batch))
-        await server.writer.drain()
+        data = b"".join(r.frame for r in batch)
+        for part in ((data[:len(data) // 2], data[len(data) // 2:]) if split else (data,)):
+            server.writer.write(part)
+            await server.writer.drain()
+            if split:
+                await asyncio.sleep(0.02)
         for _ in batch:
             await read_frame(server.reader)
 
@@ -154,7 +159,31 @@ async def measure(binary, result, save):
         for name, dumps in forks.items():
             for n, each in enumerate(dumps[1:], 1):
                 result[name][n]["against_the_first"] = differ(dumps[0], each)
+        # D: the batches of A, each reaching notes in two pieces. E: A again, five forks at a time.
+        async def one(name, split):
+            machine = await fork_of(shop, point)
+            server = await shop.connect(machine, 5)
+            await give(server, plans["A_batched_as_trace_does"], split)
+            after = await dump(shop, machine)
+            result.setdefault(name, []).append({"tries_to_connect": server.tries, "clients": clients(after, at, base),
+                                                "against_A": differ(forks["A_batched_as_trace_does"][0], after)})
+            await server.end()
+            return after
+
+        forks["D_each_batch_in_two_pieces"] = [await one("D_each_batch_in_two_pieces", True) for _ in range(10)]
+        forks["E_five_forks_at_once"] = []
+        for _ in range(2):
+            forks["E_five_forks_at_once"] += await asyncio.gather(*[one("E_five_forks_at_once", False)
+                                                                   for _ in range(5)])
+        save()
+        for name in "D_each_batch_in_two_pieces", "E_five_forks_at_once":
+            dumps = forks[name]
+            for n, each in enumerate(dumps[1:], 1):
+                result[name][n]["against_the_first"] = differ(dumps[0], each)
         result["summary"] = {
+            "D_identical_to_A": sum(not r["against_A"] for r in result["D_each_batch_in_two_pieces"]),
+            "D_identical_to_the_first_D": sum(not r["against_the_first"] for r in result["D_each_batch_in_two_pieces"][1:]),
+            "E_identical_to_A": sum(not r["against_A"] for r in result["E_five_forks_at_once"]),
             "C_forks_identical_to_the_source": sum(not d for d in result["C_fork_at_start_against_the_source"]),
             **{f"{name}_identical_to_the_first": sum(not r["against_the_first"] for r in result[name][1:])
                for name in plans},
