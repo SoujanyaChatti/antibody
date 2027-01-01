@@ -118,12 +118,17 @@ class Core:
         """What postmortem.py says of the core of `pid`, once the kernel has written it."""
         began = time.monotonic()
         while time.monotonic() - began < PATIENCE:
-            code, _ = await self.machines.run(machine, "sh", "-c", '[ ! -e /proc/"$0" ] && [ -s /antibody-core ]', str(pid))
+            code, _ = await self.machines.run(machine, "sh", "-c", '[ -s /antibody-core ] && '
+                                              '! grep -qs "^State:.*[RSD]" /proc/"$0"/status', str(pid))
             if not code:
                 break
             await asyncio.sleep(0.1)
         else:
-            raise Cold("the crashed server left no core file")
+            _, said = await self.machines.run(machine, "sh", "-c", 'cat /proc/sys/kernel/core_pattern '
+                                              '/proc/sys/fs/suid_dumpable; grep -s "^State" /proc/"$0"/status; '
+                                              'grep -s core /proc/"$0"/limits; ls -la /antibody-core; mount | head -3; '
+                                              'dmesg 2>&1 | tail -5', str(pid))
+            raise Cold(f"the crashed server left no core file: {' | '.join(said.split(chr(10)))}")
         folder = tempfile.mkdtemp(prefix="antibody-core-")
         core = os.path.join(folder, "core")
         with open(core, "wb") as file:
