@@ -13,6 +13,7 @@ class Point:
     ready: bool = False
     holders: int = 0        # traces that still need the snapshot
     dropped: bool = False   # no longer among the points kept: the snapshot goes when nobody holds it
+    offset: int = 0         # bytes of the log file written before it
 
     def usable(self, upto):
         """Recovery replays from `position`, so without one, or before it is ready, a point is no use."""

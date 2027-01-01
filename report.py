@@ -38,6 +38,84 @@ class Report:
         self.full = [found[f"everything-clients-{n}"] for n in (1, 2, 3)]
         self.clean = [*self.full, found["cleanse-clients"]]
 
+    def real(self):
+        runs, spread = [self.all[f"real-immune-{n}"] for n in (1, 2, 3)], self.all["crashes-hrandfield"]
+        times = [r["seconds_from_the_stop"] for r in runs]
+        others = [o for r in runs for o in r["others"]]
+        rules = sorted({r["rule"]["rule"] for r in runs})
+        proofs = {(c["prove"]["crashes_with_it"], c["prove"]["crashes_without_it"],
+                   c["prove"]["crashes_without_another_request"]) for c in (r["cause"] for r in runs)}
+        without = [r["controls"]["redis_7_0_7_without_the_rule"] for r in runs]
+        left = [r["controls"]["not_covered_on_7_0_7"] for r in runs]
+        always = [name for name in left[0] if all(l[name]["stops_the_server"] and not l[name]["refused_by_the_rule"]
+                                                  for l in left)]
+        fixed = [r["controls"]["redis_7_0_8_the_same_kind_of_attack_30"] for r in runs]
+        recovery = spread["summary"]["recovery_seconds"]
+        return "\n".join([
+            f"- **Redis's own regression test** stopped the official image `redis:7.0.7` in {len(runs)} of {len(runs)} runs. "
+            f"Antibody had it back after {span([t['to_recovery'] for t in times], '{:.2f}')} s.",
+            f"- **The cause** was named after {span([t['to_the_cause'] for t in times], '{:.1f}')} s: "
+            f"{'; '.join(sorted({r['cause']['method'] for r in runs}))}. Proof, crashes of 5 with it, with "
+            f"`{runs[0]['cause']['harmless_version']}` instead, and without another request: "
+            f"{'; '.join(', '.join(map(str, p)) for p in sorted(proofs))}.",
+            f"- **The rule:** {' / '.join(rules)}. It came from {span([r['rule']['variations'] for r in runs])} variations, "
+            f"{span([r['rule']['harmful'] for r in runs])} of them harmful, "
+            f"{span([t['to_the_rule'] for t in times], '{:.0f}')} s after the stop. Nobody told the code the number.",
+            f"- **Each of three other servers of 7.0.7**, in each run, refused {span([o['attacks_refused'] for o in others])} of 100 "
+            f"reworded attacks and answered {span([o['normal_requests_right'] for o in others])} of 1,000 normal requests right, "
+            f"among them {span([o['hrandfield_normal'] for o in others])} normal `HRANDFIELD`, "
+            f"{span([o['of_them_negative'] for o in others])} with a negative count. "
+            + ("None of them stopped." if not sum(o["stops"] for o in others) else
+               f"They stopped {sum(o['stops'] for o in others)} times."),
+            f"- **Controls:** 7.0.8 does not take the rule, and answers the regression test with "
+            f"`{runs[0]['redis_7_0_8']['answer_to_the_regression_test']}`. Without the rule, "
+            f"{span([w['stopped'] for w in without])} of 100 of the attacks stopped 7.0.7.",
+            f"- **Not covered, and each still stops 7.0.7:** {'; '.join(always)}. On 7.0.8, of 30 attacks of the kind the rule "
+            f"refuses, {span([f['stopped'] for f in fixed])} stopped it and {span([f['answered_out_of_range'] for f in fixed])} "
+            "were answered \"out of range\": far below zero, but above -2^62, the count asks for a reply larger than the "
+            "machine's memory, in 7.0.8 as well: the kernel killed it for that in a "
+            "[spike](https://github.com/SoujanyaChatti/antibody/actions/runs/53107907439) ([its file](results/spike-counts.json)).",
+            f"- **20 of these stops in a row** with 100 clients writing: back in {recovery['median']:.2f} s (median), "
+            f"{recovery['max']:.2f} s at worst; {spread['confirmed_writes_checked']:,} confirmed writes checked, "
+            f"{spread['wrong']} wrong, {spread['dropped_connections']} connections dropped."])
+
+    def load(self):
+        twenty, three, soak, net = (self.all[n] for n in ("stress-twenty", "stress-three", "soak", "rules-network"))
+        samples, first = soak["samples"], soak["samples"][0]
+        last = samples[-1]
+        causes = "; ".join(
+            f"`{c['key']}`: " + (f"found by {c['by']}, line {c['line']}, in {c['trace_seconds']:.0f} s from "
+                                 f"{c['replayed_from_the_point']:,} requests back" if c["found"] else f"not found: {c['why_not']}")
+            + (", taken out" if c["end"] == "unblocked" else f", not taken out: {c['why_not']}")
+            for c in three["causes"])
+        return "\n".join([
+            f"- **{twenty['stops']} different requests that stop Redis 7.0.7**, one after another, with Trace, rules and "
+            f"Cleanse on and {twenty['clients']} clients writing: {twenty['traces']['cause found']} causes found, back in "
+            f"{statistics.median(twenty['recoveries_seconds']):.2f} s (median), {max(twenty['recoveries_seconds']):.2f} s at "
+            f"worst. Rules: {'; '.join(r['rule'] for r in twenty['rules'])}. No rule: {'; '.join(twenty['no_rule'])}. "
+            f"{twenty['confirmed_incr_checked_by_the_counters']:,} confirmed `INCR` went into counters that were all right, "
+            f"and the last {twenty['confirmed_set_checked_one_by_one']:,} `SET` were read back one by one: "
+            f"{twenty['wrong']} wrong, {twenty['dropped_connections']} connections dropped.",
+            f"- **Three bad notes in the log at once**, each found after the one before was taken out: {causes}. Each trace "
+            "replays more than the one before, since after a Cleanse the clean points are those before the first cause. "
+            f"{three['wrong']} wrong answers, {three['dropped_connections']} connections dropped.",
+            f"- **Rules between two machines**, over the network and signed: the other machine had the rule "
+            f"{net['seconds_from_the_crash']['taken_on_the_other_machine'] - net['seconds_from_the_crash']['rule_made']:.2f} s "
+            f"after it was made. "
+            + "Turned down, each with its reason: " + " and ".join(
+                f"{'an unsigned rule' if 'not signed' in why else 'one signed with another key'} (\"{why}\")"
+                for why in sorted(net["forged"].values())) + ".",
+            f"- **An hour of {soak['clients']} clients writing without a pause**, a point every "
+            f"10 s: {last['requests_in_all']:,} requests, {last['wrong_so_far']} wrong answers. In memory, the log kept "
+            f"{min(s['requests_kept'] for s in samples[5:]):,} to {max(s['requests_kept'] for s in samples[5:]):,} requests "
+            f"after the first 5 minutes, and the proxy with its clients used {first['proxy_and_clients_rss_mib']:,} MiB after one "
+            f"minute and {last['proxy_and_clients_rss_mib']:,} MiB after the hour. The pool held "
+            f"{min(s['pool_used_mib'] for s in samples):,} to {max(s['pool_used_mib'] for s in samples):,} MiB, with "
+            f"{max(s['points_kept'] for s in samples)} points at most. The longest pause for a point was "
+            f"{max(s['pause_per_point_max_seconds'] for s in samples):.2f} s, and the slowest answer "
+            f"{max(s['slowest_answer_seconds'] for s in samples):.2f} s. The log file on disk was at most "
+            f"{max(s['log_file_mib'] for s in samples):,} MiB, and {last['log_file_mib']:,} MiB at the end. A crash after the hour: back in {soak['crash_after_the_hour']['seconds']:.2f} s."])
+
     def link(self):
         return self.all["first"]["run"]
 
@@ -47,8 +125,23 @@ class Report:
         proven = sum(r["prove"]["proven"] and r["method"] == "watchpoint" for r in runs)
         others = [o for i in immune for o in i["others"]]
         without = [i["the_same_attacks_without_the_rule"] for i in immune]
+        real = [self.all[f"real-immune-{n}"] for n in (1, 2, 3)]
+        real_others = [o for r in real for o in r["others"]]
+        hrandfield = self.all["crashes-hrandfield"]
         return table(
             ["", "Measured"],
+            ["**A real bug**, CVE-2023-22458 in the official `redis:7.0.7`, stopped by Redis's own regression test",
+             f"back in {span([r['seconds_from_the_stop']['to_recovery'] for r in real], '{:.2f}')} s; the cause proven "
+             f"5, 0, 5 after {span([r['seconds_from_the_stop']['to_the_cause'] for r in real], '{:.1f}')} s, in "
+             f"{len(real)} of {len(real)} runs"],
+            ["Its rule, on 3 other servers of 7.0.7 that never stopped",
+             f"{sum(o['attacks_refused'] for o in real_others)} of {100 * len(real_others)} reworded attacks refused; "
+             f"{sum(o['normal_requests_right'] for o in real_others):,} of {1000 * len(real_others):,} normal requests answered "
+             f"right; made {span([r['seconds_from_the_stop']['to_the_rule'] for r in real], '{:.0f}')} s after the stop"],
+            ["20 of its stops, 100 clients writing",
+             f"back in {hrandfield['summary']['recovery_seconds']['median']:.2f} s (median); "
+             f"{hrandfield['confirmed_writes_checked']:,} confirmed writes checked, {hrandfield['wrong']} wrong"],
+            ["**The planted bug**, in `notes`", "for what Trace and Cleanse do about damage in memory, below"],
             ["**Recover:** 20 crashes, 100 clients writing", f"`notes`: back in {notes['summary']['recovery_seconds']['median']:.2f} s "
              f"(median), {notes['summary']['recovery_seconds']['max']:.2f} s at worst; Redis: "
              f"{redis['summary']['recovery_seconds']['median']:.2f} s and {redis['summary']['recovery_seconds']['max']:.2f} s"],
@@ -163,9 +256,12 @@ class Report:
 
     def demo(self):
         d = self.all["demo"]
-        return (f"In the run the numbers below come from, it took {d['seconds']:.0f} s: back after {d['recovered_seconds']:.2f} s, cause "
-                f"after {d['cause_seconds']:.1f} s, second server protected after {d['other_server_protected_seconds']:.1f} s, cause taken "
-                f"out after {d['cleansed_seconds']:.1f} s.")
+        r = d["real"]
+        return (f"In the run the numbers below come from, it took {d['seconds']:.0f} s. Redis 7.0.7: back after "
+                f"{r['recovered_seconds']:.2f} s, cause after {r['cause_seconds']:.1f} s, the rule and the second server "
+                f"protected after {r['other_server_protected_seconds']:.1f} s. `notes`: back after {d['recovered_seconds']:.2f} s, "
+                f"cause after {d['cause_seconds']:.1f} s, second server protected after "
+                f"{d['other_server_protected_seconds']:.1f} s, cause taken out after {d['cleansed_seconds']:.1f} s.")
 
     def virtax(self):
         m1, hold = self.all["m1"], self.all["hold"]
@@ -211,7 +307,7 @@ def main(directory, readme=None):
     try:
         report = Report(found)
         blocks = {name: getattr(report, name)() for name in
-                  ("source", "summary", "demo", "recover", "trace", "immunise", "cleanse", "virtax")}
+                  ("source", "summary", "demo", "real", "recover", "trace", "immunise", "cleanse", "load", "virtax")}
     except KeyError as missing:
         sys.exit(f"{missing} is not among the results" if readme else print(f"No tables: {missing} was not run."))
     if not readme:

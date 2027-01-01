@@ -3,8 +3,15 @@
 **When a bug crashes a server in a [Virtax](https://virtax.dev) machine, Antibody brings the server back with every confirmed
 write, except any that caused the corruption, which it names. Then it makes every other server running that build immune.**
 
-An entry for the Virtax Holiday Hackathon, 21 December 2026 to 2 January 2027. The bug that it is shown on is **planted**, in
-[`notes.c`](notes.c), a small server of our own.
+An entry for the Virtax Holiday Hackathon, 21 December 2026 to 2 January 2027.
+
+It is shown first on a **real bug**, already fixed: [CVE-2023-22458](https://github.com/redis/redis/security/advisories/GHSA-r8w2-2m53-gprj),
+in the official, unchanged image of Redis 7.0.7. Redis's own regression test for it stops the server. Antibody brings Redis back,
+names that request as the cause and proves it, finds the limit of the count by itself, and three other servers of 7.0.7 refuse
+reworded attacks from then on. Redis 7.0.8, which has the fix, does not take the rule.
+
+That bug stops Redis at once, so it leaves no damage in memory behind. What Trace and Cleanse do about such damage is shown on a
+bug **planted** on purpose in [`notes.c`](notes.c), a small server of our own.
 
 <!-- summary -->
 |  | Measured |
@@ -32,8 +39,9 @@ export VIRTAX_API=...  VIRTAX_API_KEY=...
 make demo
 ```
 
-One real run, from the crash to the cure, with its times. It is made to end within five minutes, and removes what it made. The
-cluster needs x86-64 processors and a way out to fetch `debian:13` and packages, and room for a few machines of 512 MiB. For a
+One real run, with its times: first the real bug in Redis 7.0.7, then the planted one in `notes`. It is made to end within five
+minutes, and removes what it made. The cluster needs x86-64 processors and a way out to fetch `redis:7.0.7`, `redis:7.0.8`,
+`debian:13` and packages, and room for a few machines of 512 MiB. For a
 cluster of another release than 0.1.28, name the client that goes with it: `make demo VIRTAX=...`.
 <!-- demo -->
 In the run the numbers below come from, it took 76 s: back after 0.38 s, cause after 12.4 s, second server protected after 43.9 s, cause taken out after 44.5 s.
@@ -57,7 +65,9 @@ unchanged and its clients connected:
   forks then prove it: with the request, without it, and without some other one instead.
 - **Recovery with clients connected.** The server comes back from a point and a replay. Clients wait and are not disconnected, and
   every confirmed reply is checked.
-- **Protection for servers that never crashed.** The limit comes out of forks, one thing varied at a time. "Harmful" includes the
+- **Protection for servers that never crashed.** The limit comes out of forks, one thing varied at a time: a length, or the
+  value of a number, found by bisection. A request that stops the server by itself is varied in forks of a point just before
+  it, with the data it needs in place. "Harmful" includes the
   wrong answers of a server that lives on. A rule that does not fit every variation, or that would refuse a harmless request in
   the log, is not made.
 - **Damage removed while clients write.** The server is replaced by one that never had the request, if every other confirmed
@@ -125,8 +135,8 @@ A *point* is a snapshot of the running machine, memory included. A *fork* is a n
 6. **Cleanse.** Fork from before the corruption, replay everything but the cause, catch up with live traffic, and switch
    clients over. Report any confirmed write that was removed.
 
-**Servers:** `notes`, a small C server of our own with a planted bug, and Redis, crashed by its own `DEBUG SEGFAULT`.
-More planted bugs in `notes` and memcached with one worker thread are stretch goals.
+**Servers:** Redis 7.0.7 from its official image, with a real bug; `notes`, a small C server of our own with a planted bug; and
+Redis 8.0, crashed by its own `DEBUG SEGFAULT` command, which kills the process for real but is no bug.
 
 ## Details
 
@@ -179,6 +189,16 @@ python3 antibody.py --machines --server notes --every 10 --trace --cleanse --rul
 ## All measurements
 
 One run; each file in [`results`](results) links to it. Results of earlier runs are in [`results/earlier`](results/earlier).
+
+### The real bug
+
+Redis 7.0.7 from its official image, as it is. `HRANDFIELD` with a count far below zero and `WITHVALUES` makes it stop, by an
+assertion as the advisory says: [CVE-2023-22458](https://github.com/redis/redis/security/advisories/GHSA-r8w2-2m53-gprj), fixed in 7.0.8. The attack is
+the request of Redis's own regression test, `HRANDFIELD myhash -9223372036854770000 WITHVALUES`. Three runs of one test. One
+server stops. Three others of 7.0.7, which never did, are running already, and so is one of 7.0.8.
+
+<!-- real -->
+<!-- /real -->
 
 ### Recover
 
@@ -242,6 +262,11 @@ fixed build.
 - **The program itself**, beside a second one: back after 0.29 s, cause after 6.6 s, the other server protected after 37.1 s, cause taken out after 37.2 s.
 <!-- /cleanse -->
 
+### Under load
+
+<!-- load -->
+<!-- /load -->
+
 ## Limits
 
 - All runs on Virtax were on one-node clusters that a workflow made on a GitHub runner. `make demo` has not been tried on any other
@@ -250,22 +275,29 @@ fixed build.
   there. Bugs that depend on content, or on several requests together, get none.
 - A rule needs a cause that was found by its write, and it is only as good as the variations tried.
 - The hash covers the server's program, not the libraries it loads.
-- Proxies share rules through a directory, and trust what is in it. Whoever can write there can have requests refused.
+- Proxies share rules through a directory, or over HTTP from another proxy, signed with a shared key. Whoever has the key can
+  have requests refused.
 - Cleanse removes one request. A reply that a client was given because of it stands in the way, and then a person decides.
 - Until the switch the server stays corrupted, and clients can read wrong values from it.
 - Trace knows one shape of crash: a bad pointer that was loaded straight from memory. For anything else it leaves requests
   out, which gives no source line and may end in a set of requests. A server that hangs does not count as crashed.
 - The watchpoint does not see a write that leaves the same bytes, or one made by the kernel.
 - A trace slows clients down while it runs, since its forks share the computer with the server.
-- For Redis, the test crash is its own `DEBUG SEGFAULT` command. It kills the process for real, but it is not a bug, and it
-  corrupts nothing beforehand.
+- The real bug stops Redis at once. A real bug that damages memory and stops the server later was not found in time, so
+  the source line and Cleanse are shown on a planted one only.
+- The rule for the real bug stops at about -2.6·10⁷, where counts start to ask for a reply larger than a machine of 512 MiB,
+  and not at the edge of the assertion. On a machine of another size the limit would be another one.
+- After a Cleanse the clean points are those before the cause, so a later trace replays from there: the more clients write
+  meanwhile, the longer it takes.
 - The first block matches the exact request, so until Cleanse is done a reworded one crashes the server once more.
 - Refused for now: transactions, blocking reads, pub/sub, `SELECT`, scripts, relative expiry times and random writes.
 - The log is written without `fsync`, so it survives a crash of Redis but not a power cut. Antibody itself can't
   restart from its log yet.
 - One server for each proxy, all clients over one connection.
 - Every recovery reports that the server may still be corrupted, also when it is not. Trace and Cleanse say so afterwards.
-- The whole log is kept in memory. Disk use of points over hours has not been measured.
+- In machines, points older than `--keep` (300 s) go, and so does the log in memory before the oldest: a cause older than
+  that is out of Trace's reach. The log file on disk loses the same beginning, once that is at least as long as
+  the rest (and 16 MiB), by copying the rest to a new file: so it holds up to about twice the requests kept.
 
 ## Credits
 

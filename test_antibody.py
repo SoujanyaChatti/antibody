@@ -232,14 +232,33 @@ async def test_log_order():
         return f"{len(asked)} requests, each logged once before its one reply"
 
 
+def asked_in(path):
+    """The numbers of the requests in a log file, in order. It must start with a request, and each reply come after
+    its request."""
+    data, at, asked, answered = open(path, "rb").read(), 0, [], set()
+    while at < len(data):
+        end = data.index(b"\n", at)
+        kind, number, size = data[at:end].split()
+        if kind == b"Q":
+            asked.append(int(number))
+        else:
+            assert asked and asked[0] <= int(number) <= asked[-1] and int(number) not in answered, (kind, number)
+            answered.add(int(number))
+        at = end + 1 + int(size) + 1
+    return asked
+
+
 async def test_old_requests_are_forgotten():
-    """With `forget`, points age out, the oldest too, and the log before the oldest point left goes. Crashes after
-    that are recovered as before. The control: without it nothing is forgotten, and the log only grows."""
+    """With `forget`, points age out, the oldest too, and the log before the oldest point left goes, in memory and in
+    the file. Crashes after that are recovered as before, also from points taken after a forgetting: so points come
+    often. The control: without it nothing is forgotten, and the log and its file only grow."""
     import antibody as module
+    import logfile
     saved, module.FORGET_AT_ONCE, said = module.FORGET_AT_ONCE, 200, {}
+    least, logfile.LEAST = logfile.LEAST, 0
     try:
         for forget in (1.0, None):
-            async with Rig(every=0.2, forget=forget) as rig:
+            async with Rig(every=0.02, forget=forget) as rig:
                 client = await rig.client()
                 for n in range(500):
                     assert await client.ask("SET", f"a:{n}", n) == b"+OK\r\n"
@@ -248,14 +267,31 @@ async def test_old_requests_are_forgotten():
                 await check(rig, confirmed, 20, 20)
                 for n in range(500):
                     assert await client.ask("GET", f"a:{n}") == b"$%d\r\n%d\r\n" % (len(str(n)), n)
+                await asyncio.sleep(1.5)        # so that the load ages out too, and more is to go than to stay
+                assert await client.ask("SET", "last", 1) == b"+OK\r\n"
+                await asyncio.sleep(0.6)
+                for n in range(50):         # and these must be in the file after the cut
+                    assert await client.ask("SET", f"b:{n}", n) == b"+OK\r\n"
+                log = rig.antibody.log
+                if log.cutting:
+                    await log.cutting
+                asked = asked_in(rig.log)
+                first = asked[0] if asked else len(rig.antibody.entries)        # all may be forgotten
+                assert asked == list(range(first, len(rig.antibody.entries))), "a request is missing"
+                assert os.path.getsize(rig.log) == log.written - log.cut_at
                 said[forget] = {"forgotten": rig.antibody.entries.start, "in_all": len(rig.antibody.entries),
-                                "recovered": rig.count("recovered")}
+                                "recovered": rig.count("recovered"), "file_starts_at": first,
+                                "file": os.path.getsize(rig.log), "written": log.written}
     finally:
-        module.FORGET_AT_ONCE = saved
+        module.FORGET_AT_ONCE, logfile.LEAST = saved, least
     assert said[1.0]["forgotten"] >= 500 and said[1.0]["recovered"] == 2, said
     assert said[None]["forgotten"] == 0 and said[None]["recovered"] == 2, said
-    return (f"{said[1.0]['forgotten']} of {said[1.0]['in_all']} requests forgotten, 2 crashes recovered after; "
-            "without it none")
+    assert 0 < said[1.0]["file_starts_at"] <= said[1.0]["forgotten"] <= said[1.0]["in_all"] - 50, said
+    assert 0 < said[1.0]["file"] < said[1.0]["written"] // 10, said
+    assert said[None]["file_starts_at"] == 0 and said[None]["file"] == said[None]["written"], said
+    return (f"{said[1.0]['forgotten']} of {said[1.0]['in_all']} requests forgotten, the file starts at request "
+            f"{said[1.0]['file_starts_at']}: {said[1.0]['file']:,} of {said[1.0]['written']:,} bytes; 2 crashes "
+            "recovered after; without it none forgotten and none cut")
 
 
 async def main():

@@ -20,6 +20,7 @@ jobs:
           - {what: test_immunise, debug: libc6-dbg, about: "Immunise, with the source lines of libc as well"}
           - {what: test_cleanse, about: "Cleanse, against processes"}
           - {what: test_stress, about: "three causes at once, with everything on"}
+          - {what: test_logfile, about: "the log file loses its forgotten beginning and nothing else"}
           - {what: spike, about: "the first spike, a planted overflow traced from its crash to its cause"}
     name: ${{ matrix.what }}${{ matrix.debug && ', with libc6-dbg' }}
     steps:
