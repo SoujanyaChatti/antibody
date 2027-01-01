@@ -243,14 +243,14 @@ async def on_rules_network(result):
     it over their network, and takes no rule that is not signed with the shared key."""
     files = [(f"/app/{name}", open(os.path.join(HERE, name), "rb").read()) for name in CODE]
     files.append(("/notes.c", open(os.path.join(HERE, "notes.c"), "rb").read()))
-    shop = Machines(virtax.AsyncClient(), "docker.io/library/debian:13", [], files,
+    shop = Machines(virtax.AsyncClient(), "docker.io/library/debian:13", [], files, memory=1024 * virtax.MiB,
                     packages=("python3", "gdb", "gcc", "libc6-dev"),
                     build=("gcc", "-g", "-O0", "-U_FORTIFY_SOURCE", "/notes.c", "-o", "/notes"))
     key = secrets.token_hex(24)
     try:
         await shop.join_network()
         base = await shop.prepare()
-        one, two = [await shop.machine(await shop.client.image.point(base), memory=1024 * virtax.MiB) for _ in "12"]
+        one, two = [await shop.machine(await shop.client.image.point(base)) for _ in "12"]
         address = next(d.address for d in one.shape.devices if isinstance(d, virtax.NetDevice))
         result["machines"] = {"one": one.id, "two": two.id, "address_of_one": str(address)}
         async with Inside(shop, one, "--trace", "--every", "1", "--rules", "/rules", "--serve-rules", "7070",
@@ -297,6 +297,86 @@ async def on_rules_network(result):
                 result["second_said"], result["noise"] = second.events, (first.noise + second.noise)[-20:]
     finally:
         await shop.close()
+
+
+async def on_soak(result, minutes=60, clients=100):
+    """An hour of 100 clients writing without a pause, a point every 10 s, and a crash at the end. Each minute: memory,
+    the log, the pool, points, pauses and answers. Keys are used again and again, so the server's own data stays the
+    same size and whatever grows is Antibody's or the cluster's."""
+    async with Rig(snapshots=machines("notes"), every=EVERY, forget=True) as rig:
+        antibody, stop, clock = rig.antibody, asyncio.Event(), time.monotonic
+        now = {"requests": 0, "wrong": 0, "slowest": 0.0, "examples": []}
+        last = {}
+
+        async def one(name):
+            client, step = await rig.client(), 0
+            while not stop.is_set():
+                step += 1
+                for said, right in ((("INCR", f"n:{name}"), b":%d\r\n" % step),
+                                    (("SET", f"v:{name}:{step % 100}", f"{name}-{step}"), b"+OK\r\n")):
+                    began = clock()
+                    got = await client.ask(*said)
+                    now["slowest"] = max(now["slowest"], clock() - began)
+                    now["requests"] += 1
+                    if got != right:
+                        now["wrong"] += 1
+                        now["examples"] = (now["examples"] + [[said, got.decode("latin1")[:60]]])[:5]
+                last[name] = step
+
+        async def pool():
+            return sum(v.used for v in (await antibody.snapshots.client.cluster.pool()).volumes) // virtax.MiB
+
+        async def inside():
+            code, said = await antibody.snapshots.run(antibody.server.machine, "sh", "-c",
+                "for p in /proc/[0-9]*; do [ \"$(readlink $p/exe)\" = /notes ] && grep VmRSS $p/status; done; "
+                "grep MemAvailable /proc/meminfo")
+            return [int(line.split()[1]) // 1024 for line in said.splitlines()] if code == 0 else said
+
+        def rss():
+            with open("/proc/self/status") as file:
+                return next(int(line.split()[1]) // 1024 for line in file if line.startswith("VmRSS"))
+
+        running = [asyncio.create_task(one(n)) for n in range(clients)]
+        began, samples, counted = clock(), [], 0
+        result["samples"] = samples
+        try:
+            for minute in range(1, minutes + 1):
+                await asyncio.sleep(max(0, began + 60 * minute - clock()))
+                points = [e for e in antibody.events if e["what"] == "point" and e["at"] > time.time() - 60]
+                server_mib, available_mib = (await inside() + [None, None])[:2]
+                samples.append({
+                    "minute": minute, "requests_per_second": round((now["requests"] - counted) / 60),
+                    "requests_in_all": len(antibody.entries), "requests_kept": len(antibody.entries.kept),
+                    "proxy_and_clients_rss_mib": rss(), "log_file_mib": os.path.getsize(rig.log) // 2**20,
+                    "pool_used_mib": await pool(), "points_kept": len(antibody.points),
+                    "points_on_the_cluster": len(await antibody.snapshots.client.point.list(tags=[antibody.snapshots.tag])),
+                    "pause_per_point_max_seconds": max((e["held"] - e["until_quiet"] for e in points), default=None),
+                    "server_rss_mib": server_mib, "machine_available_mib": available_mib,
+                    "wrong_so_far": now["wrong"], "slowest_answer_seconds": round(now["slowest"], 3)})
+                counted, now["slowest"] = now["requests"], 0.0
+                print(json.dumps(samples[-1]), flush=True)
+            client = await rig.client()
+            assert await client.ask("NOTE", "bad", FATAL) == b"+OK\r\n"
+            crash = clock()
+            assert await client.ask("SUM", "bad") == BLOCKED
+            result["crash_after_the_hour"] = {"client_waited_seconds": round(clock() - crash, 3),
+                                              **{k: v for k, v in points_last(rig).items() if k != "triggers"}}
+        finally:
+            stop.set()
+            await asyncio.gather(*running, return_exceptions=True)
+        client, wrong = await rig.client(), 0
+        for name, step in last.items():
+            wrong += await client.ask("GET", f"n:{name}") != bulk(step)
+            for back in range(max(1, step - 99), step + 1):
+                wrong += await client.ask("GET", f"v:{name}:{back % 100}") != bulk(f"{name}-{back}")
+        result["read_back"] = {"values": sum(min(100, s) + 1 for s in last.values()), "wrong": wrong}
+        result["forgot"] = [e for e in antibody.events if e["what"] == "forgot"][-3:]
+        result["answers"] = {"requests": now["requests"], "wrong": now["wrong"], "examples": now["examples"]}
+        assert not wrong and not now["wrong"] and len(last) == clients
+
+
+def points_last(rig):
+    return [e for e in rig.antibody.events if e["what"] == "recovered"][-1]
 
 
 async def on_disk(result):
@@ -675,7 +755,8 @@ async def on_rate_redis(result):
 
 def main():
     what, path = sys.argv[1:]
-    faulthandler.dump_traceback_later(1500 if what.startswith("real") else 500, exit=True)     # where it hangs, if it does
+    limit = {"real": 1500, "soak": 4500}.get(what.split("-")[0], 500)
+    faulthandler.dump_traceback_later(limit, exit=True)        # says where it hangs, if it hangs
     run = os.environ.get("GITHUB_RUN_ID")
     with open("/proc/cpuinfo") as file:
         cpu = next(line for line in file if line.startswith("model name")).split(":")[1].strip()

@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 
+from log import Forgotten, Log
 from points import MOST, Point, thin
 from snapshots import Died, NoPoint, Processes, Server, notes_arguments, read_frame
 from test_antibody import Rig, say
@@ -366,6 +367,23 @@ async def test_a_crash_while_a_point_is_wanted():
         await client.ask("NOTE", "worse", FATAL)
         assert await client.ask("SUM", "worse") == BLOCKED and last(rig)["point"] == 3
         return "the point waits for recovery, is taken of the new server, and works"
+
+
+async def test_the_log_forgets():
+    log = Log()
+    for n in range(10):
+        log.append(n)
+    assert log.forget_before(4) == 4 and len(log) == 10 and log[4] == 4 and log[-1] == 9 and log[9] == 9
+    assert log[2:6] == [4, 5] and log[:3] == [] and log[7:] == [7, 8, 9] and list(log) == list(range(4, 10))
+    try:
+        log[3]
+        raise AssertionError("a forgotten entry was given")
+    except Forgotten:
+        pass
+    assert log.forget_before(2) == 0 and log.forget_before(99) == 6 and len(log) == 10 and log[5:] == []
+    log.append(10)
+    assert log[10] == 10 and log[-1] == 10
+    return "numbers stay, forgotten ones are an error, and slices give what is left"
 
 
 async def test_points_get_sparser_with_age():

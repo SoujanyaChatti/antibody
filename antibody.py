@@ -16,6 +16,7 @@ import time
 from cleanse import LISTED, NotCleansed, cleanse
 from alone import Alone
 from immunise import NoRule, Search
+from log import Log
 from points import Point, thin, to_try
 import share
 from rules import Shelf
@@ -23,6 +24,8 @@ from share import Remote
 from snapshots import Died, NoDebugger, NoPoint, Processes, Stopped, notes_arguments, read_frame, redis_arguments
 from trace import Cold, Trace
 from variations import Variations
+
+FORGET_AT_ONCE = 100_000     # requests: fewer are not worth copying the rest of the log for
 
 # One upstream connection carries every client, so commands that change the connection's state are refused.
 STATEFUL = {b"MULTI", b"EXEC", b"DISCARD", b"WATCH", b"UNWATCH", b"SELECT", b"SUBSCRIBE", b"PSUBSCRIBE", b"SSUBSCRIBE",
@@ -95,23 +98,24 @@ class Entry:
 
 class Antibody:
     def __init__(self, snapshots, log, blocking=True, every=None, release_early=False, patience=5,
-                 trace=None, rules=None, cleanse=False):
+                 trace=None, rules=None, cleanse=False, forget=False):
         """`every` is the time between points in seconds; without it only the first is taken, before any request.
         `release_early` is a control: it lets requests on before the point is ready. `trace` turns on the search for
         the cause of each crash; it is a dictionary of options for Trace. `rules` is the directory that rules are taken
         from, and where one goes that this server's crash has led to. `cleanse` replaces the server by one without the
-        cause, once that is proven."""
+        cause, once that is proven. `forget`: requests before the oldest point that is kept or held are forgotten, which
+        a server in machines allows; as processes a point is the list of requests itself."""
         self.snapshots, self.blocking, self.every = snapshots, blocking, every
         self.release_early, self.patience = release_early, patience
         self.log = open(log, "wb", buffering=0)     # unbuffered: a record is with the kernel before anything goes on
-        self.entries, self.blocked, self.points = [], set(), []
+        self.entries, self.blocked, self.points = Log(), set(), []
         self.waiting, self.work = collections.deque(), asyncio.Event()
         self.held, self.unanswered, self.idle, self.taking = False, 0, asyncio.Event(), asyncio.Lock()
         self.idle.set()
         self.events, self.stopped = [], None
         self.trace, self.traces, self.traced, self.kept = trace, asyncio.Queue(), [], None
         self.shelf, self.rules, self.build = rules if rules is None or isinstance(rules, Shelf) else Shelf(rules), [], None
-        self.cleansing = cleanse
+        self.cleansing, self.forgetting, self.held_points = cleanse, forget, set()
 
     def record(self, kind, number, data):
         self.log.write(b"%s %d %d\n" % (kind, number, len(data)) + data + b"\n")
@@ -187,6 +191,10 @@ class Antibody:
                        until_quiet=round(quiet - began, 4), waiting=waited)
             for old in thin(self.points, time.monotonic()):
                 await self.forget(old)
+            if self.forgetting:
+                oldest = min(p.position for p in [*self.points, *self.held_points, *filter(None, [self.kept])])
+                if oldest - self.entries.start >= FORGET_AT_ONCE:
+                    self.event("forgot", requests=self.entries.forget_before(oldest), log_starts_at=oldest)
             return point
 
     def history(self):
@@ -204,6 +212,8 @@ class Antibody:
             await self.let_go(point)
 
     async def let_go(self, point):
+        if not point.holders:
+            self.held_points.discard(point)
         if point.dropped and not point.holders:
             await self.snapshots.remove(point.snapshot)
 
@@ -213,6 +223,7 @@ class Antibody:
         points = sorted((p for p in self.points if p.usable(upto)), key=lambda p: p.position)[::-1]
         for point in points:
             point.holders += 1
+            self.held_points.add(point)
         requests = [e for e in self.entries[:trigger.id] if not e.skipped] + [trigger]
         self.traces.put_nowait((points, requests, trigger))
 
@@ -412,8 +423,9 @@ class Antibody:
         self.unanswered -= 1
         if not self.unanswered:
             self.idle.set()
-        if not entry.answer.done():
+        if entry.answer and not entry.answer.done():
             entry.answer.set_result(reply)
+        entry.answer = None         # the client has it; kept here, a million of them would fill the memory
 
     def first_unanswered(self):
         at = len(self.entries)
@@ -517,7 +529,7 @@ class Antibody:
         self.event("stopped", why=why)
         no = b"-ERR antibody: stopped, a person has to look\r\n"
         for entry in self.entries:
-            if not entry.answer.done():
+            if entry.answer and not entry.answer.done():
                 entry.answer.set_result(no)
         while self.waiting:
             self.waiting.popleft()[1].set_result(no)
@@ -565,7 +577,8 @@ async def serve(options):
     rules = None if not options.rules else share.Remote(options.rules, key) if options.rules.startswith("http") \
         else Shelf(options.rules, key)
     antibody = Antibody(source(options), options.log, not options.no_block, options.every,
-                        trace={} if options.trace else None, rules=rules, cleanse=options.cleanse)
+                        trace={} if options.trace else None, rules=rules, cleanse=options.cleanse,
+                        forget=options.machines)
     listener = await asyncio.start_server(antibody.client, options.host, options.port, limit=1 << 26, backlog=4096)
     if options.serve_rules:
         if not isinstance(rules, Shelf) or isinstance(rules, share.Remote):
