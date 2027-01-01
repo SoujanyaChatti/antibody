@@ -246,7 +246,8 @@ fixed build.
 
 - All runs on Virtax were on one-node clusters that a workflow made on a GitHub runner. `make demo` has not been tried on any other
   cluster, or from another computer than the cluster's own.
-- A rule can only say how long one argument may be. Bugs that depend on content, or on several requests together, get none.
+- A rule can say how long one argument may be, or how low or high a number in it may be, and which words have to be
+  there. Bugs that depend on content, or on several requests together, get none.
 - A rule needs a cause that was found by its write, and it is only as good as the variations tried.
 - The hash covers the server's program, not the libraries it loads.
 - Proxies share rules through a directory, and trust what is in it. Whoever can write there can have requests refused.

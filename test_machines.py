@@ -186,9 +186,9 @@ def real_rig(kind, shared):
     return Rig(snapshots=machines("7.0.8" if kind == "fixed" else "7.0.7"), rules=shared)
 
 
-async def on_real_immune(result):
+async def on_real_immune(result, part="1"):
     """From Redis's own regression test to a rule, three others of the build protected, and the controls."""
-    seed = f"{os.environ.get('GITHUB_RUN_ID')}-real"
+    seed = f"{os.environ.get('GITHUB_RUN_ID')}-real-{part}"
     rule = await real.whole(real_rig, seed, result)
     result["controls"] = await real.controls(real_rig, seed, rule)
 

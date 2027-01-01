@@ -6,7 +6,7 @@ on:
     inputs:
       tests:
         description: "Which, as a JSON list: the names in test_machines.py, m1 and demo. As it stands, all"
-        default: '["demo", "m1", "first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes", "trace-first", "trace-runs-1", "trace-runs-2", "trace-runs-3", "trace-runs-4", "trace-edges", "trace-controls", "trace-long", "immune-servers-1", "immune-servers-2", "immune-servers-3", "immune-controls", "cleanse-clients", "cleanse-controls", "everything-clients-1", "everything-clients-2", "everything-clients-3", "everything-program", "crashes-hrandfield", "real-immune"]'
+        default: '["demo", "m1", "first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes", "trace-first", "trace-runs-1", "trace-runs-2", "trace-runs-3", "trace-runs-4", "trace-edges", "trace-controls", "trace-long", "immune-servers-1", "immune-servers-2", "immune-servers-3", "immune-controls", "cleanse-clients", "cleanse-controls", "everything-clients-1", "everything-clients-2", "everything-clients-3", "everything-program", "crashes-hrandfield", "real-immune-1", "real-immune-2", "real-immune-3"]'
 permissions:
   contents: read
 jobs:

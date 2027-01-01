@@ -305,6 +305,7 @@ class Antibody:
             self.rules.append(rule)
             self.shelf.put(rule)
             self.event("rule made", rule=str(rule), build=rule.build, variations=len(search.tried),
+                       refused_though_harmless_every_time=[printable(say(*said)) for said in search.margin],
                        harmful=sum(t["harmful"] for t in search.tried), forks=variations.forks,
                        addresses_moved_for_requests_of=variations.moved,
                        seconds_in_all_forks={k: round(v, 1) for k, v in variations.spent.items()},
