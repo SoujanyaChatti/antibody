@@ -225,16 +225,16 @@ async def test_a_crash_while_it_catches_up():
 
 async def test_a_start_that_is_called_off():
     """It must leave no server behind, and a port that is in use must not be taken for our own."""
-    source, left = processes(), []
+    source = processes()
     server = await source.start()
     for turn in range(60):
         starting = asyncio.create_task(source.fork([say("INCR", "n")] * 300))
         await asyncio.sleep(turn / 3000)
         starting.cancel()
         await asyncio.gather(starting, return_exceptions=True)
-    running = subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout.splitlines()
-    left = [line for line in running if line.startswith(NOTES + " ") or f" {NOTES} " in line]
-    assert len(left) == 1, left
+    running = subprocess.run(["ps", "-axo", "pid,ppid,stat,etime,command"], capture_output=True, text=True).stdout.splitlines()
+    left = [line for line in running if f" {NOTES} " in line]
+    assert len(left) == 1, "\n".join(left)
     try:
         await Server(NOTES, server.port, notes_arguments).start()
         raise AssertionError("it took another server's port")

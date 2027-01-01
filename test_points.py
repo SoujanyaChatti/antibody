@@ -385,6 +385,8 @@ async def run_all(tests, only):
             except Exception as error:
                 failed += 1
                 print(f"FAIL  {name[5:].replace('_', ' ')}: {type(error).__name__}: {error}", flush=True)
+                for event in Rig.latest.antibody.events[-8:] if hasattr(Rig, "latest") else ():
+                    print("      ", str(event)[:400], flush=True)
     return failed
 
 

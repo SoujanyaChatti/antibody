@@ -38,6 +38,7 @@ class Rig:
 
     def __init__(self, blocking=True, snapshots=None, **more):
         Rig.port += 2
+        Rig.latest = self
         self.at = Rig.port
         self.log = tempfile.mktemp(prefix="antibody-", suffix=".log")
         self.antibody = Antibody(snapshots or Processes(REDIS, self.at + 1), self.log, blocking, **more)
