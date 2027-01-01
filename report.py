@@ -102,9 +102,10 @@ class Report:
             f"- **Rules between two machines**, over the network and signed: the other machine had the rule "
             f"{net['seconds_from_the_crash']['taken_on_the_other_machine'] - net['seconds_from_the_crash']['rule_made']:.2f} s "
             f"after it was made. "
-            + " ".join(f"A rule {'unsigned' if 'not signed' in why else 'signed with another key'} was turned down." for why in
-                       sorted(net["forged"].values())),
-            f"- **An hour of {soak['clients'] if 'clients' in soak else 100} clients writing without a pause**, a point every "
+            + "Turned down, each with its reason: " + " and ".join(
+                f"{'an unsigned rule' if 'not signed' in why else 'one signed with another key'} (\"{why}\")"
+                for why in sorted(net["forged"].values())) + ".",
+            f"- **An hour of {soak['clients']} clients writing without a pause**, a point every "
             f"10 s: {last['requests_in_all']:,} requests, {last['wrong_so_far']} wrong answers. In memory, the log kept "
             f"{min(s['requests_kept'] for s in samples[5:]):,} to {max(s['requests_kept'] for s in samples[5:]):,} requests "
             f"after the first 5 minutes, and the proxy with its clients used {first['proxy_and_clients_rss_mib']:,} MiB after one "
