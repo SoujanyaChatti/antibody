@@ -250,15 +250,15 @@ def asked_in(path):
 
 async def test_old_requests_are_forgotten():
     """With `forget`, points age out, the oldest too, and the log before the oldest point left goes, in memory and in
-    the file. Crashes after that are recovered as before. The control: without it nothing is forgotten, and the log
-    and its file only grow."""
+    the file. Crashes after that are recovered as before, also from points taken after a forgetting: so points come
+    often. The control: without it nothing is forgotten, and the log and its file only grow."""
     import antibody as module
     import logfile
     saved, module.FORGET_AT_ONCE, said = module.FORGET_AT_ONCE, 200, {}
     least, logfile.LEAST = logfile.LEAST, 0
     try:
         for forget in (1.0, None):
-            async with Rig(every=0.2, forget=forget) as rig:
+            async with Rig(every=0.02, forget=forget) as rig:
                 client = await rig.client()
                 for n in range(500):
                     assert await client.ask("SET", f"a:{n}", n) == b"+OK\r\n"

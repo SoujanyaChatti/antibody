@@ -118,6 +118,7 @@ class Antibody:
         self.trace, self.traces, self.traced, self.kept = trace, asyncio.Queue(), [], None
         self.shelf, self.rules, self.build = rules if rules is None or isinstance(rules, Shelf) else Shelf(rules), [], None
         self.cleansing, self.forgetting, self.held_points = cleanse, forget, set()
+        self.forgotten = ()     # as processes: the frames the log has forgotten, which later points need as well
 
     def record(self, kind, number, data):
         self.log.write(b"%s %d %d\n" % (kind, number, len(data)) + data + b"\n")
@@ -196,13 +197,16 @@ class Antibody:
             if self.forgetting:
                 oldest = min([*self.points, *self.held_points, *filter(None, [self.kept])], key=lambda p: p.position)
                 if oldest.position - self.entries.start >= FORGET_AT_ONCE:
+                    if isinstance(oldest.snapshot, tuple):     # as processes a point is the frames before it
+                        self.forgotten = oldest.snapshot
                     self.event("forgot", requests=self.entries.forget_before(oldest.position),
                                log_starts_at=oldest.position)
                     self.log.cut_before(oldest.offset)      # the file goes on to start where the log does
             return point
 
     def history(self):
-        return [e.frame for e in self.entries if not e.skipped]
+        """The frames the server has done, in order, the forgotten ones too: as processes a point is this list."""
+        return [*self.forgotten, *(e.frame for e in self.entries if not e.skipped)]
 
     def release(self):
         self.held = False
