@@ -62,6 +62,9 @@ jobs:
           elif [ "${{ matrix.what }}" = demo ]; then
             make demo DEMO="--cast demo.cast --result demo.json"
           elif [ "${{ matrix.what }}" = demo-outside ]; then
+            # The demo's own venv, with this build's client in place of the released one.
+            make .venv/virtax-0.1.28
+            .venv/bin/pip install -q --force-reinstall --no-deps ~/virtax-wheel/*.whl
             make demo-outside DEMO="--cast demo-outside.cast --result demo-outside.json"
           elif [ "${{ matrix.what }}" = forks-same ]; then
             gcc -static-pie -g -O0 -U_FORTIFY_SOURCE -Wall -Werror notes.c -o notes

@@ -903,7 +903,7 @@ async def on_rate_redis(result):
 
 def main():
     what, path = sys.argv[1:]
-    limit = {"real": 1500, "soak": 4500, "stress": 2400}.get(what.split("-")[0], 500)
+    limit = {"real": 1500, "soak": 4500, "stress": 2400, "watch": 1400}.get(what.split("-")[0], 500)
     faulthandler.dump_traceback_later(limit, exit=True)        # says where it hangs, if it hangs
     run = os.environ.get("GITHUB_RUN_ID")
     with open("/proc/cpuinfo") as file:

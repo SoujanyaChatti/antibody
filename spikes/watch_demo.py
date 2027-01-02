@@ -49,11 +49,25 @@ def measure(client, result, output):
     symbols = subprocess.run(["nm", "-D", "--defined-only", local], capture_output=True, text=True).stdout
     offset = next(int(l.split()[0], 16) for l in symbols.splitlines() if l.split()[-1:] and l.split()[-1].split("@")[0] == "write")
     address = base + offset
+    # A second point in redis-server's own code, where each command is handled: it tells a wrong address in the C
+    # library apart from a watch that does not stop this machine at all.
+    own = next(l.split() for l in maps if l.split()[-1:] == ["/usr/local/bin/redis-server"] and int(l.split()[2], 16) == 0)
+    server = os.path.join(os.path.dirname(local), "redis-server")
+    with open(server, "wb") as file:
+        for said in client.fs.read(machine, own[-1]):
+            if isinstance(said, virtax.Chunk):
+                file.write(said.bytes)
+    named = subprocess.run(["nm", "--defined-only", server], capture_output=True, text=True).stdout
+    handled = [int(l.split()[0], 16) for l in named.splitlines() if l.split()[-1:] == ["processCommand"]]
+    command_at = int(own[0].split("-")[0], 16) + handled[0] if handled else None
     result["found"] = {"redis_pid": pid, "libc": path, "libc_base": hex(base), "write_offset": hex(offset),
-                       "write_at": hex(address), "gdb_in_the_machine": must(client, machine, "sh", "-c",
+                       "write_at": hex(address), "processCommand_at": command_at and hex(command_at),
+                       "gdb_in_the_machine": must(client, machine, "sh", "-c",
                                                                             "command -v gdb || echo none").strip()}
 
     command = ["vx", "machine", "watch", machine.id, "--execute", hex(address)]
+    if command_at:
+        command += ["--execute", hex(command_at)]
     result["command"] = " ".join(command)
     vx = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     lines = queue.Queue()
@@ -71,13 +85,14 @@ def measure(client, result, output):
     vx.wait(timeout=10)
     with open(output, "w") as file:
         file.write(f"$ {result['command']}\n" + "\n".join(said) + "\n")
-    hits = [l for l in said if l.startswith("hit ")]
+    hits = [l for l in said if l.startswith("hit ") and f"rip={hex(address)}" in l]
+    result["processCommand_hits"] = sum(1 for l in said if command_at and f"rip={hex(command_at)}" in l)
     result.update(asked=asked, answers=answers, lines=said, errors=vx.stderr.read()[-500:])
     result["verdict"] = {
         "armed": said[0].startswith("armed"),
         "no_debugger_inside": result["found"]["gdb_in_the_machine"] == "none",
         # redis-cli's own writes are at another address (its libc is mapped elsewhere): each hit is Redis replying.
-        "one_hit_per_reply": len(hits) == len(asked) and all(f"rip={hex(address)}" in h for h in hits),
+        "one_hit_per_reply": len(hits) == len(asked),
         "redis_answered": answers == ["OK", "2", "2"],
     }
     result["caught"] = all(result["verdict"].values())
