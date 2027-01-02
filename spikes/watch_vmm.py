@@ -7,7 +7,7 @@ Python in $VMM_PROTO. It talks to each machine's VMM on its socket on this host,
 same order behind the control API. It writes down what it saw, also when that is a no.
 """
 import faulthandler
-import glob
+import stat
 import json
 import os
 import platform
@@ -25,14 +25,16 @@ from vx.vmm import vmm_pb2, vmm_pb2_grpc  # noqa: E402  (made as vx/, not to be 
 
 from m1 import IMAGE, MEMORY, clean, describe, must, reach, start  # noqa: E402
 
-SOCKETS = "/run/virtax/vmm/*.sock"
+SOCKETS = "/run/virtax"
 WRITE, EXECUTE = vmm_pb2.WatchPoint.KIND_WRITE, vmm_pb2.WatchPoint.KIND_EXECUTE
 
 
 def orders(machine):
     """The VMM of `machine`: the socket whose VMM says it holds it."""
     seen = {}
-    for socket in glob.glob(SOCKETS):
+    found = [os.path.join(d, f) for d, _, files in os.walk(SOCKETS) for f in files
+             if stat.S_ISSOCK(os.lstat(os.path.join(d, f)).st_mode)]
+    for socket in found:
         stub = vmm_pb2_grpc.VmmStub(grpc.insecure_channel(f"unix://{socket}"))
         try:
             held = stub.Holding(vmm_pb2.HoldingRequest(), timeout=5)
@@ -42,7 +44,7 @@ def orders(machine):
         seen[socket] = held.busy.holding.id if held.HasField("busy") else "spare"
         if held.HasField("busy") and held.busy.holding.id == machine.id:
             return stub
-    listed = subprocess.run(["sh", "-c", "ls -la /run/virtax/vmm /run/virtax | head -40; "
+    listed = subprocess.run(["sh", "-c", "ls -laR /run/virtax | head -60; "
                              "ps -eo pid,args | grep -E 'virtax-(vmm|worker)' | grep -v grep | head"],
                             capture_output=True, text=True).stdout
     raise RuntimeError(f"no VMM here holds {machine.name} ({machine.id}): {seen}; {listed}")
