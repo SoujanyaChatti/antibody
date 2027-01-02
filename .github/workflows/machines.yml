@@ -12,7 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-26.04
-    timeout-minutes: ${{ matrix.what == 'soak' && 100 || 50 }}
+    timeout-minutes: ${{ matrix.what == 'soak' && 100 || startsWith(matrix.what, 'from-source') && 120 || 50 }}
     strategy:
       fail-fast: false
       matrix:
@@ -24,11 +24,19 @@ jobs:
       # Stage 4: the VMM with Antibody's patch, only for what needs it. The others run on the released one.
       - uses: ./.github/actions/patched-vmm
         if: matrix.what == 'vmm-watch' || matrix.what == 'demo-outside' || startsWith(matrix.what, 'trace-outside')
+      # Every program the watch call goes through, built from source at the tag, unmodified, in place of the released.
+      - uses: ./.github/actions/virtax-from-source
+        if: startsWith(matrix.what, 'from-source')
       - name: Test ${{ matrix.what }}
         timeout-minutes: ${{ matrix.what == 'soak' && 80 || startsWith(matrix.what, 'stress') && 42 || startsWith(matrix.what, 'real') && 26 || 10 }}
         run: |
           ulimit -n 8192
-          if [ "${{ matrix.what }}" = demo ]; then
+          if [ "${{ matrix.what }}" = from-source-demo ]; then
+            make .venv/virtax-0.1.28
+            .venv/bin/pip install -q --force-reinstall --no-deps ~/virtax-wheel/*.whl
+            .venv/bin/python -c 'import virtax, sys; print(virtax.__file__, virtax.__version__)'
+            make demo DEMO="--cast from-source-demo.cast --result from-source-demo.json"
+          elif [ "${{ matrix.what }}" = demo ]; then
             make demo DEMO="--cast demo.cast --result demo.json"
           elif [ "${{ matrix.what }}" = demo-outside ]; then
             make demo-outside DEMO="--cast demo-outside.cast --result demo-outside.json"
@@ -53,6 +61,7 @@ jobs:
           path: |
             ${{ matrix.what }}.json
             ${{ matrix.what }}.cast
+            from-source.json
       - name: What went wrong
         if: failure()
         run: |

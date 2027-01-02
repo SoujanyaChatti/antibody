@@ -1,0 +1,125 @@
+# Builds Virtax's control program, worker, VMM, vx and Python SDK from source at one tag, with the patches in
+# virtax/patches/series applied in order (none: the tag unmodified), and puts them in place of the cluster's.
+# Run it after the cluster action. The toolchain is Virtax's own ./setup --release. Builds are cached by commit and
+# patches. Writes what it built and how long each part took to from-source.json.
+# Virtax's code is under its own licence (PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception for its
+# core, Apache-2.0 for the SDKs and vx): see virtax/NOTICE.
+name: virtax-from-source
+description: Virtax built from source in place of the released programs
+inputs:
+  base:
+    description: The Virtax tag
+    default: v0.1.28
+  commit:
+    description: The commit that tag has to be
+    default: bb0563d86d3d49b924a08c09c78677dde611eddb
+  release:
+    description: The release these stand in for
+    default: 0.1.28
+  patched:
+    description: yes to apply virtax/patches/series; no for the tag unmodified
+    default: "no"
+runs:
+  using: composite
+  steps:
+    - name: Fetch the source
+      shell: bash
+      run: |
+        echo "SRC_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+        git clone -q --depth 1 --branch "${{ inputs.base }}" https://github.com/boxd-sh/virtax.git ~/virtax 2>/dev/null
+        cd ~/virtax
+        test "$(git rev-parse HEAD)" = "${{ inputs.commit }}"
+        if [ "${{ inputs.patched }}" = yes ]; then
+          while read -r p; do
+            case "$p" in ''|'#'*) continue ;; esac
+            echo "applying $p"; git apply --whitespace=nowarn "$GITHUB_WORKSPACE/virtax/patches/$p"
+          done < "$GITHUB_WORKSPACE/virtax/patches/series"
+        fi
+        git status --short
+        echo "SRC_PATCHES=$(cat $GITHUB_WORKSPACE/virtax/patches/series 2>/dev/null | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          ~/.cargo/bin
+          ~/.rustup
+          ~/vx-target
+        key: vx-src-${{ inputs.commit }}-${{ inputs.patched }}-${{ hashFiles('virtax/patches/**') }}-1
+        restore-keys: |
+          vx-src-${{ inputs.commit }}-${{ inputs.patched }}-
+          vx-src-${{ inputs.commit }}-
+    - name: Virtax's toolchain (./setup --release)
+      shell: bash
+      run: |
+        t=$(date +%s)
+        cd ~/virtax
+        ./setup --release 2>&1 | grep -E '^setup|^release|error|Error' || true
+        test -x ~/.cargo/bin/bpf-linker
+        echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+        echo "SRC_SETUP=$(( $(date +%s) - t ))" >> "$GITHUB_ENV"
+    - name: Build control, worker, VMM and vx
+      shell: bash
+      env:
+        CARGO_TARGET_DIR: /home/runner/vx-target
+      run: |
+        t=$(date +%s)
+        cd ~/virtax
+        export PATH="$HOME/.cargo/bin:$PATH"
+        VIRTAX_RELEASE=${{ inputs.release }} VIRTAX_COMMIT=${{ inputs.commit }} cargo build --release --locked \
+          --package virtax-control --package virtax-worker --package virtax-vmm --package virtax-cli
+        echo "SRC_CARGO=$(( $(date +%s) - t ))" >> "$GITHUB_ENV"
+    - name: Build the Python SDK
+      shell: bash
+      run: |
+        t=$(date +%s)
+        cd ~/virtax/sdk/python
+        export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+        sed -i 's/^__version__ = .*/__version__ = "${{ inputs.release }}"/' src/virtax/_version.py
+        ./generate
+        uv build --wheel -o ~/virtax-wheel
+        ls ~/virtax-wheel
+        echo "SRC_SDK=$(( $(date +%s) - t ))" >> "$GITHUB_ENV"
+    - name: Put them in place of the cluster's
+      shell: bash
+      run: |
+        t=$(date +%s)
+        b=/home/runner/vx-target/release
+        sudo systemctl stop virtax-control virtax-worker virtax-storage
+        for p in virtax-control virtax-worker virtax-vmm; do
+          sudo cp /usr/local/bin/$p /usr/local/bin/$p.released
+          sudo install -m 755 $b/$p /usr/local/bin/$p
+        done
+        sudo install -m 755 $b/vx /usr/local/bin/vx
+        sudo systemctl start virtax-storage virtax-worker virtax-control
+        ~/venv/bin/pip install -q --force-reinstall --no-deps ~/virtax-wheel/*.whl
+        for i in $(seq 60); do
+          ~/venv/bin/python -c 'import asyncio, virtax
+        async def main():
+            await virtax.AsyncClient().machine.list()
+        asyncio.run(main())' >/dev/null 2>&1 && break
+          sleep 2
+        done
+        systemctl is-active virtax-control virtax-worker virtax-storage
+        echo "SRC_SWAP=$(( $(date +%s) - t ))" >> "$GITHUB_ENV"
+    - name: Write down what was built
+      shell: bash
+      run: |
+        cd ~/virtax
+        python3 - <<'EOF'
+        import hashlib, json, os, subprocess
+        def sha(p):
+            return hashlib.sha256(open(p, "rb").read()).hexdigest()
+        e = os.environ
+        built = {p: {"built": sha(f"/usr/local/bin/{p}"), "released": sha(f"/usr/local/bin/{p}.released")}
+                 for p in ("virtax-control", "virtax-worker", "virtax-vmm")}
+        wheel = os.listdir(os.path.expanduser("~/virtax-wheel"))
+        json.dump({"base": "${{ inputs.base }}", "commit": "${{ inputs.commit }}", "patched": "${{ inputs.patched }}",
+                   "seconds": {"all": int(subprocess.check_output(["date", "+%s"])) - int(e["SRC_STARTED"]),
+                               "setup": int(e["SRC_SETUP"]), "cargo": int(e["SRC_CARGO"]), "python_sdk": int(e["SRC_SDK"]),
+                               "swap": int(e["SRC_SWAP"])},
+                   "programs": built, "wheel": wheel,
+                   "vx_version": subprocess.run(["vx", "version"], capture_output=True, text=True).stdout.strip()},
+                  open(os.path.join(e["GITHUB_WORKSPACE"], "from-source.json"), "w"), indent=1)
+        EOF
+        cat "$GITHUB_WORKSPACE/from-source.json"
