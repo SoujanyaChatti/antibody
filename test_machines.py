@@ -613,16 +613,82 @@ async def on_trace_outside(result, cpus="1"):
             raise
         run["watched_by"] = sorted({r.get("by") for r in run["replays"] if "address" in r} - {None})
         run["last_write_on_processor"] = [r["last_write"]["cpu"] for r in run["replays"] if "last_write" in r]
-        assert run["watched_by"] == ["the VMM"], run["replays"]
+        assert run["watched_by"] == ["the VMM, through the API"], run["replays"]
         result["runs"].append(run)
-    watch, outside.WATCH = outside.WATCH, "/run/antibody-nothing-is-watched"
+    outside.ARM = False
     try:
         cold = rig()
         result["control_no_watch"] = await traces.random_run(cold, "outside-control", True, "leaving requests out")
         result["control_no_watch"]["why"] = [
             e["trail_went_cold"] for e in cold.antibody.events if e["what"] == "cause found"][0]
     finally:
-        outside.WATCH = watch
+        outside.ARM = True
+
+
+async def on_watch_trace(result, how="outside"):
+    """Gate 3: 20 random runs of the planted bug, traced with the API's machine.watch and no gdb in the machines
+    (outside), or with gdb inside them (gdb), on the same cluster. Each run plants the bad note at a random place and
+    crashes later; the seeds come from the workflow's run. A run counts as right when Trace names the planted request
+    and notes.c line 82, which the test knows and Trace does not."""
+    result["runs"], times = [], []
+    if how == "outside":
+        def rig(**options):
+            return Rig(snapshots=Machines.notes(os.path.join(HERE, "notes")), trace={"outside": True, **options})
+        for n in range(20):
+            try:
+                run = await traces.random_run(rig(), f"{os.environ.get('GITHUB_RUN_ID')}-watch-{n}", older=n < 4)
+            except Exception as failed:     # a failure, written down as one
+                result["runs"].append({"failed": f"{type(failed).__name__}: {str(failed)[:300]}"})
+                continue
+            run["watched_by"] = sorted({r.get("by") for r in run["replays"] if "address" in r} - {None})
+            result["runs"].append(run)
+    else:
+        async with tracing_rigs(result) as rig:
+            for n in range(20):
+                try:
+                    run = await traces.random_run(rig(), f"{os.environ.get('GITHUB_RUN_ID')}-watch-{n}", older=n < 4)
+                except Exception as failed:
+                    result["runs"].append({"failed": f"{type(failed).__name__}: {str(failed)[:300]}"})
+                    continue
+                result["runs"].append(run)
+    right = [r for r in result["runs"] if "failed" not in r]
+    result["right"] = len(right)
+    result["median_seconds"] = statistics.median(r["seconds"] for r in right) if right else None
+    result["methods"] = sorted({r.get("method") for r in right} - {None})
+
+
+async def on_watch_trace_outside(result):
+    await on_watch_trace(result, "outside")
+
+
+async def on_watch_trace_gdb(result):
+    await on_watch_trace(result, "gdb")
+
+
+async def on_watch_rate(result):
+    """Gate 3: a busy notes server, clients in a second machine: requests per second with no watch, and with a watch
+    armed through the API on an address that nothing writes (a constant of the program), so never hit."""
+    snapshots = Machines.notes(os.path.join(HERE, "notes"))
+    await snapshots.join_network()
+    server = await snapshots.start()
+    try:
+        pid = int((await snapshots.run(server.machine, "sh", "-c", "pidof notes || pgrep -x notes"))[1].split()[0])
+        maps = (await snapshots.run(server.machine, "cat", f"/proc/{pid}/maps"))[1]
+        base = int(next(l for l in maps.splitlines() if l.rstrip().endswith("/notes")).split("-")[0], 16)
+        symbols = subprocess.run(["nm", os.path.join(HERE, "notes")], capture_output=True, text=True).stdout
+        constant = next(int(l.split()[0], 16) for l in symbols.splitlines() if l.split()[1:2] == ["R"])
+        address = (base + constant) & ~7
+        result["watched"] = {"address": hex(address), "what": "a constant of notes (.rodata), never written"}
+        for name in ("no_watch_1", "armed_not_hit", "no_watch_2"):
+            if name == "armed_not_hit":
+                stream = await snapshots.client.machine.watch(server.machine, virtax.WatchPoint(address=address))
+                result["armed"] = str(await anext(stream))
+            result[name] = await load_from_a_machine(snapshots, server.machine, 20)
+            if name == "armed_not_hit":
+                await stream.aclose()
+    finally:
+        await server.end()
+        await snapshots.close()
 
 
 def maker(rig):

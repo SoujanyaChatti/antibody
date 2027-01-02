@@ -277,7 +277,7 @@ index 1e90998..d3c18ff 100644
          // Said before the processors stop, so that an ask of init already on
          // its way is not taken for silence.
 diff --git a/worker/vmm/src/vm/vcpu.rs b/worker/vmm/src/vm/vcpu.rs
-index 9796c6e..8ce9fb5 100644
+index 9796c6e..bdf9346 100644
 --- a/worker/vmm/src/vm/vcpu.rs
 +++ b/worker/vmm/src/vm/vcpu.rs
 @@ -432,6 +432,20 @@ impl Processors {
@@ -330,13 +330,15 @@ index 9796c6e..8ce9fb5 100644
      Step::Went
  }
  
-@@ -569,6 +591,11 @@ fn run(id: usize, cell: Vcpu, gate: &Gate, buses: &Buses, endings: &UnboundedSen
+@@ -569,6 +591,13 @@ fn run(id: usize, cell: Vcpu, gate: &Gate, buses: &Buses, endings: &UnboundedSen
      RUN.with(|run| run.set(lock(&cell).get_kvm_run()));
      // SAFETY: pthread_self has no preconditions.
      buses.psci.here(id, unsafe { libc::pthread_self() });
 +    // A machine watched before it runs, as a fork is: set before its first instruction.
 +    #[cfg(target_arch = "x86_64")]
-+    if let Err(error) = super::watch::apply(&lock(&cell)) {
++    if super::watch::is_armed()
++        && let Err(error) = super::watch::apply(&lock(&cell))
++    {
 +        tracing::warn!(processor = id, "the watch is not set on this processor: {error}");
 +    }
      let ending = loop {
