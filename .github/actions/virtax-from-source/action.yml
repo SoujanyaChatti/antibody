@@ -97,6 +97,11 @@ runs:
         t=$(date +%s)
         b=/home/runner/vx-target/release
         sudo systemctl stop virtax-control virtax-worker virtax-storage
+        # The worker keeps spare VMMs it started, and takes them back when it starts again: the released ones would
+        # run the next machines. No machine runs yet, so they all go.
+        sudo pkill -x virtax-vmm || true
+        for i in $(seq 50); do pgrep -x virtax-vmm >/dev/null || break; sleep 0.2; done
+        pgrep -x virtax-vmm && { echo "released VMMs still run"; exit 1; }
         for p in virtax-control virtax-worker virtax-vmm; do
           sudo cp /usr/local/bin/$p /usr/local/bin/$p.released
           sudo install -m 755 $b/$p /usr/local/bin/$p
@@ -112,6 +117,11 @@ runs:
           sleep 2
         done
         systemctl is-active virtax-control virtax-worker virtax-storage
+        # What each running program was started from: the built ones, none of the released.
+        for pid in $(pgrep -f '^/usr/local/bin/virtax-'); do
+          echo "$pid $(sudo readlink /proc/$pid/exe) $(sudo sha256sum /proc/$pid/exe | cut -c1-16)"
+        done
+        ! sudo sh -c 'for p in $(pgrep -f "^/usr/local/bin/virtax-"); do readlink /proc/$p/exe; done' | grep -q released
         echo "SRC_SWAP=$(( $(date +%s) - t ))" >> "$GITHUB_ENV"
     - name: Write down what was built
       shell: bash
