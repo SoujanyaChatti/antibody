@@ -33,9 +33,9 @@ def orders(machine):
     """The VMM of `machine`: the socket whose VMM says it holds it."""
     seen = {}
     found = [os.path.join(d, f) for d, _, files in os.walk(SOCKETS) for f in files
-             if stat.S_ISSOCK(os.lstat(os.path.join(d, f)).st_mode)]
+             if f.startswith("vmm.") and stat.S_ISSOCK(os.lstat(os.path.join(d, f)).st_mode)]
     for socket in found:
-        stub = vmm_pb2_grpc.VmmStub(grpc.insecure_channel(f"unix://{socket}"))
+        stub = vmm_pb2_grpc.VmmStub(grpc.insecure_channel(f"unix://{socket}", options=[("grpc.default_authority", "localhost")]))
         try:
             held = stub.Holding(vmm_pb2.HoldingRequest(), timeout=5)
         except grpc.RpcError as error:

@@ -34,8 +34,13 @@ def measure(client, result, output):
         time.sleep(0.1)
     pid = int(must(client, machine, "pidof", "redis-server").split()[0])
     maps = must(client, machine, "cat", f"/proc/{pid}/maps").splitlines()
-    libc = next(l for l in maps if "libc.so" in l and l.split()[2] == "00000000")
-    base, path = int(libc.split("-")[0], 16), libc.split()[-1]
+    result["maps"] = maps[:60]
+    # The library's first mapping (file offset 0) is where its symbol offsets count from.
+    mapped = [l.split() for l in maps if len(l.split()) >= 6 and os.path.basename(l.split()[-1]).startswith("libc")]
+    first = [m for m in mapped if int(m[2], 16) == 0]
+    if not first:
+        raise RuntimeError(f"no C library in the map of {pid}")
+    base, path = int(first[0][0].split("-")[0], 16), first[0][-1]
     local = os.path.join(tempfile.mkdtemp(), "libc.so.6")
     with open(local, "wb") as file:
         for said in client.fs.read(machine, path):
