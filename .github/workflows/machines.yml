@@ -39,6 +39,7 @@ jobs:
           if [ "${{ matrix.what }}" = build-script ]; then
             # The one-command build, on a runner with nothing of Virtax's toolchain: what a reader would run.
             t=$(date +%s)
+            set -o pipefail
             virtax/build.sh ~/vw 2>&1 | tail -8 | tee build-script.txt
             echo "seconds: $(( $(date +%s) - t ))" | tee -a build-script.txt
             ~/vw/target/release/vx machine watch --help | head -12 | tee -a build-script.txt

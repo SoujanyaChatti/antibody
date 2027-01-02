@@ -36,4 +36,4 @@ target=${CARGO_TARGET_DIR:-$PWD/target}
 
 echo "built from $tag ($commit) with $(grep -cv '^#' "$here/patches/series") patches:"
 ls -1 "$target"/release/{virtax-control,virtax-worker,virtax-vmm,vx} "$target"/wheel/*.whl
-"$target/release/vx" --version
+"$target/release/vx" version
