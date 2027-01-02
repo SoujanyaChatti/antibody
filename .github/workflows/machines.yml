@@ -46,6 +46,11 @@ jobs:
             gcc -static -no-pie -g -O0 -Wall spikes/watchee.c -o spikes/watchee
             spikes/vmm_proto.sh ~/virtax /tmp/vmm-proto
             (cd spikes && sudo -E VMM_PROTO=/tmp/vmm-proto ~/venv/bin/python watch_vmm.py watchee ../watch-vmm.json)
+          elif [ "${{ matrix.what }}" = watch-api ]; then
+            sudo apt-get install -y -qq --no-install-recommends binutils
+            gcc -static -no-pie -g -O0 -Wall spikes/watchee.c -o spikes/watchee
+            # As a client of the API alone: the runner's user, the API's address and key, no sudo, no socket.
+            (cd spikes && ~/venv/bin/python watch_api.py watchee ../watch-api.json)
           elif [ "${{ matrix.what }}" = demo ]; then
             make demo DEMO="--cast demo.cast --result demo.json"
           elif [ "${{ matrix.what }}" = demo-outside ]; then

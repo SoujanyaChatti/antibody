@@ -1,0 +1,568 @@
+Antibody's change to Virtax, 2 of the series in series: the watch through the worker (Reach.Watch), the control API
+(Machine.Watch), vx (vx machine watch) and the Python SDK (machine.watch). Applies after 0001.
+
+Base: https://github.com/boxd-sh/virtax, tag v0.1.28, commit bb0563d86d3d49b924a08c09c78677dde611eddb
+SPDX-FileCopyrightText: 2026 Azin Tech Operating Company B.V. (the files changed); 2027 the Antibody authors (the change)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 AND LicenseRef-Virtax-Small-Company-Exception (worker, control);
+  Apache-2.0 (vx, the Python SDK and the control API's messages, as Virtax licenses them)
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+A noncommercial modification made for the Virtax Holiday Hackathon: see ../NOTICE.
+
+diff --git a/cli/src/machine.rs b/cli/src/machine.rs
+index f81a31a..7854d80 100644
+--- a/cli/src/machine.rs
++++ b/cli/src/machine.rs
+@@ -74,6 +74,10 @@ pub enum Machine {
+     Names(Names),
+     #[command(about = "Connect to a running machine's serial port")]
+     Console(Id),
++    #[command(
++        about = "Stop at writes or instructions of a machine from outside it, with hardware watchpoints (x86-64; Antibody's change to Virtax)"
++    )]
++    Watch(Watch),
+     #[command(about = "Run a command inside a running machine")]
+     Exec(Exec),
+     #[command(about = "Show what a machine's command has written")]
+@@ -128,6 +132,7 @@ impl Machine {
+             Self::Egress(command) => command.run(cx).await,
+             Self::Names(command) => command.run(cx).await,
+             Self::Console(id) => console(id, cx).await,
++            Self::Watch(command) => command.run(cx).await,
+             Self::Exec(command) => command.run(cx).await,
+             Self::Logs(command) => command.run(cx).await,
+             Self::Tunnel(command) => command.run(cx).await,
+@@ -1350,3 +1355,112 @@ async fn console(id: Id, cx: &mut Cx) -> Ran {
+         }
+     }
+ }
++
++#[derive(Args)]
++pub struct Watch {
++    #[arg(help = "the machine", add = completion::thing(Thing::Machine))]
++    machine: String,
++    #[arg(
++        long,
++        value_name = "ADDRESS[:LENGTH]",
++        help = "a guest virtual address whose writes stop the machine, 8 bytes unless 1, 2 or 4 are said; repeatable"
++    )]
++    write: Vec<String>,
++    #[arg(
++        long,
++        value_name = "ADDRESS",
++        help = "a guest virtual address whose instruction stops the machine before it runs; repeatable"
++    )]
++    execute: Vec<String>,
++    #[arg(
++        long,
++        value_name = "CR3",
++        help = "only hits in this address space, a cr3 as a hit shows it; the others are counted"
++    )]
++    address_space: Option<String>,
++}
++
++fn number(said: &str, what: &str) -> Result<u64, Failure> {
++    let read = match said.strip_prefix("0x") {
++        Some(hex) => u64::from_str_radix(hex, 16),
++        None => said.parse(),
++    };
++    read.map_err(|_| Failure::invalid(format!("{what} {said} is not a number (0x for hex)")))
++}
++
++impl Watch {
++    async fn run(self, cx: &mut Cx) -> Ran {
++        let mut points = Vec::new();
++        for said in &self.write {
++            let (address, length) = said.split_once(':').unwrap_or((said, "8"));
++            points.push(api::WatchPoint {
++                address: number(address, "the address")?,
++                length: number(length, "the length")?,
++                kind: api::watch_point::Kind::Write as i32,
++            });
++        }
++        for said in &self.execute {
++            points.push(api::WatchPoint {
++                address: number(said, "the address")?,
++                length: 0,
++                kind: api::watch_point::Kind::Execute as i32,
++            });
++        }
++        let address_space = match &self.address_space {
++            Some(said) => Some(number(said, "the address space")?),
++            None => None,
++        };
++        let request = api::WatchRequest { machine: self.machine.clone(), points, address_space };
++        let mut interrupt = crate::system::Interrupt::listen()?;
++        let opened = async { Ok(cx.control().await?.machine.watch(request).await?.into_inner()) };
++        let Some(mut events) = interrupt.before(opened).await? else {
++            return Ok(INTERRUPTED);
++        };
++        let mut stdout = std::io::stdout();
++        loop {
++            let next = interrupt.before(async { Ok(events.message().await?) }).await?;
++            let event = match next {
++                None => return Ok(INTERRUPTED),
++                Some(None) => return Ok(0),
++                Some(Some(api::WatchEvent { event: Some(event) })) => event,
++                Some(Some(_)) => continue,
++            };
++            let line = match event {
++                api::watch_event::Event::Armed(armed) => format!(
++                    "armed on {} processors of {}{}",
++                    armed.processors,
++                    self.machine,
++                    if armed.running { ", each held still while it was set" } else { "" }
++                ),
++                api::watch_event::Event::Hit(hit) => {
++                    const NAMES: [&str; 17] = [
++                        "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp", "r8", "r9", "r10", "r11",
++                        "r12", "r13", "r14", "r15", "rflags",
++                    ];
++                    let hex = |value: Option<u64>| value.map_or_else(|| "?".into(), |v| format!("{v:#x}"));
++                    let registers: Vec<String> =
++                        NAMES.iter().zip(&hit.registers).map(|(n, v)| format!("{n}={v:#x}")).collect();
++                    let stack: Vec<String> = hit.stack.iter().map(|v| format!("{v:#x}")).collect();
++                    format!(
++                        "hit point={:?} cpu={} rip={:#x} cr3={:#x} before={} after={} dropped={} filtered={}{} {} stack={}{}",
++                        hit.points,
++                        hit.processor,
++                        hit.rip,
++                        hit.cr3,
++                        hex(hit.before),
++                        hex(hit.after),
++                        hit.dropped,
++                        hit.filtered,
++                        if hit.guest_uses_debug_registers { " guest-debug-registers-on" } else { "" },
++                        registers.join(" "),
++                        stack.join(","),
++                        if hit.unread.is_empty() { String::new() } else { format!(" unread=\"{}\"", hit.unread) }
++                    )
++                }
++            };
++            if writeln!(stdout, "{line}").and_then(|()| stdout.flush()).is_err() {
++                return Ok(0);
++            }
++        }
++    }
++}
+diff --git a/control/api/proto/virtax/control/machine.proto b/control/api/proto/virtax/control/machine.proto
+index c4bcde0..2e79d33 100644
+--- a/control/api/proto/virtax/control/machine.proto
++++ b/control/api/proto/virtax/control/machine.proto
+@@ -28,6 +28,10 @@ service Machine {
+   rpc Names(NamesRequest) returns (virtax.cluster.Placed);
+   rpc Console(stream ConsoleRequest) returns (stream Chunk);
+   rpc Moving(MovingRequest) returns (stream MoveProgress);
++  // Hardware watchpoints on a machine, set from outside it with no debugger or agent in it: the first answer says
++  // they are set, then one for each hit, until the caller goes. Up to 4 addresses; x86-64 alone. Antibody's
++  // change to Virtax, not Virtax's own.
++  rpc Watch(WatchRequest) returns (stream WatchEvent);
+ }
+ 
+ message Chunk {
+@@ -220,3 +224,64 @@ message MoveProgress {
+   // move that is called off.
+   optional string why = 8;
+ }
++
++message WatchRequest {
++  string machine = 1;
++  repeated WatchPoint points = 2;
++  // Only hits in this address space (a CR3 as a hit gives it; its PCID and its user or kernel table are not compared).
++  optional uint64 address_space = 3;
++}
++
++message WatchPoint {
++  enum Kind {
++    KIND_UNSPECIFIED = 0;
++    KIND_WRITE = 1;
++    KIND_EXECUTE = 2;
++  }
++  // A guest virtual address, as the process that is watched sees it.
++  uint64 address = 1;
++  // 1, 2, 4 or 8 bytes for a write, aligned to its length; 0 or 1 for an execution.
++  uint64 length = 2;
++  Kind kind = 3;
++}
++
++// The first answer of a watch: it is set on every processor.
++message WatchArmed {
++  uint32 processors = 1;
++  // Whether the machine ran already, and each processor was held at the gate while it was set.
++  bool running = 2;
++}
++
++// A processor stopped at a watched address: after a write, or before an execution.
++message WatchHit {
++  // Which points, by their place in the request.
++  repeated uint32 points = 1;
++  uint32 processor = 2;
++  // The instruction pointer: after a write, the instruction after it.
++  uint64 rip = 3;
++  uint64 dr6 = 4;
++  // The address space that wrote: CR3, with its PCID.
++  uint64 cr3 = 5;
++  // rax, rbx, rcx, rdx, rsi, rdi, rbp, rsp, r8 to r15, rflags.
++  repeated uint64 registers = 6;
++  // Up to eight words from the top of the stack.
++  repeated uint64 stack = 7;
++  // Why the stack or the value could not all be read; empty when they were.
++  string unread = 8;
++  // For a write: the value before, when it is known, and after.
++  optional uint64 before = 9;
++  optional uint64 after = 10;
++  // Hits not given since the last one, as the caller read too slowly: the machine is never held for the caller.
++  uint64 dropped = 11;
++  // Hits in another address space than the one asked for, since the last one given.
++  uint64 filtered = 12;
++  // Whether the guest had its own debug registers on: they do not work while it is watched.
++  bool guest_uses_debug_registers = 13;
++}
++
++message WatchEvent {
++  oneof event {
++    WatchArmed armed = 1;
++    WatchHit hit = 2;
++  }
++}
+diff --git a/control/bin/src/given.rs b/control/bin/src/given.rs
+index 3ff72de..cf0bccd 100644
+--- a/control/bin/src/given.rs
++++ b/control/bin/src/given.rs
+@@ -220,6 +220,7 @@ ids! {
+     machine::CaptureRequest => machine;
+     machine::BackRequest => machine;
+     machine::MovingRequest => machine;
++    machine::WatchRequest => machine;
+     inside::LogsRequest => machine;
+     host::GetRequest => host;
+     host::UpdateRequest => host;
+diff --git a/control/bin/src/machine.rs b/control/bin/src/machine.rs
+index f9c97af..ad81996 100644
+--- a/control/bin/src/machine.rs
++++ b/control/bin/src/machine.rs
+@@ -920,6 +920,15 @@ impl Service for Api {
+         Ok(Response::new(Box::pin(self.ending(progress))))
+     }
+ 
++    async fn watch(
++        &self,
++        request: Request<virtax_control_api::machine::WatchRequest>,
++    ) -> Result<Response<crate::reach::Watched>, Status> {
++        crate::given::Given::given(request.get_ref())?;
++        let watched = self.watch_machine(request.into_inner()).await?;
++        Ok(Response::new(Box::pin(self.ending(watched))))
++    }
++
+     async fn console(
+         &self,
+         request: Request<Streaming<ConsoleRequest>>,
+diff --git a/control/bin/src/reach.rs b/control/bin/src/reach.rs
+index e3ee6cb..8c6ff9c 100644
+--- a/control/bin/src/reach.rs
++++ b/control/bin/src/reach.rs
+@@ -174,6 +174,10 @@ pub fn not_moving(machine: &str) -> Status {
+ 
+ pub type Progress = Pin<Box<dyn Stream<Item = Result<MoveProgress, Status>> + Send>>;
+ 
++/// A watch of a machine, as the control API gives it.
++pub type Watched =
++    Pin<Box<dyn Stream<Item = Result<virtax_control_api::machine::WatchEvent, Status>> + Send>>;
++
+ /// What the worker says of a move, as the control API says it: until it is
+ /// done or failed, and as unreachable when the worker stops telling before.
+ pub fn relayed(
+@@ -248,6 +252,42 @@ impl Api {
+     }
+ 
+     /// How the move of a machine goes, as the worker it is leaving tells it.
++    /// Hardware watchpoints on `request.machine`, set by the vmm of the worker that runs it: what the worker
++    /// says, as the control API says it.
++    pub async fn watch_machine(
++        &self,
++        request: virtax_control_api::machine::WatchRequest,
++    ) -> Result<Watched, Status> {
++        fn as_other<T: Message, U: Message + Default>(given: &T) -> Result<U, Status> {
++            U::decode(given.encode_to_vec().as_slice()).map_err(|error| Status::internal(error.to_string()))
++        }
++        let machine = request.machine.clone();
++        let on = {
++            let state = self.state();
++            let placed = state
++                .table::<virtax_cluster::state::Machines>()
++                .get(&machine)
++                .ok_or_else(|| no_such_machine(&machine))?;
++            placed.on.clone()
++        };
++        let (mut reach, at) = self.worker_of(&machine, on.as_ref())?;
++        // machine, points and address_space are the same fields in the worker's start.
++        let start: proto::WatchStart = as_other(&request)?;
++        let told = reach
++            .watch(start)
++            .await
++            .map_err(|status| {
++                if lost(&status) {
++                    self.workers.forget(&at);
++                }
++                translated(status, &machine)
++            })?
++            .into_inner();
++        Ok(Box::pin(told.map(|event| {
++            event.and_then(|event| as_other::<_, virtax_control_api::machine::WatchEvent>(&event))
++        })))
++    }
++
+     pub async fn progress(&self, machine: &str) -> Result<Progress, Status> {
+         let state = self.state();
+         let placed = state
+diff --git a/sdk/python/src/virtax/_async/machine.py b/sdk/python/src/virtax/_async/machine.py
+index df5684a..d142aad 100644
+--- a/sdk/python/src/virtax/_async/machine.py
++++ b/sdk/python/src/virtax/_async/machine.py
+@@ -40,10 +40,14 @@ from virtax._types.machine import (
+     Start,
+     UsesService,
+     Wanted,
++    WatchArmed,
++    WatchHit,
++    WatchPoint,
+     device_into,
+     egress_into,
+     inside_into,
+     placed_of,
++    watch_event_of,
+ )
+ from virtax._types.point import Point, point_of
+ from virtax._types.secret import SecretRef
+@@ -76,6 +80,7 @@ EGRESS = Method(_MACHINE, "Egress", machine_pb2.EgressRequest, cluster_pb2.Place
+ NAMES = Method(_MACHINE, "Names", machine_pb2.NamesRequest, cluster_pb2.Placed)
+ CONSOLE = Method(_MACHINE, "Console", machine_pb2.ConsoleRequest, machine_pb2.Chunk)
+ MOVING = Method(_MACHINE, "Moving", machine_pb2.MovingRequest, machine_pb2.MoveProgress)
++WATCH = Method(_MACHINE, "Watch", machine_pb2.WatchRequest, machine_pb2.WatchEvent)
+ 
+ MachineRef = Placed | str
+ """A machine, as the SDK gave it or by its id."""
+@@ -748,6 +753,24 @@ class AsyncMachines:
+         request = machine_pb2.MovingRequest(machine=ref(machine, "machine"))
+         return await self._wire.stream(MOVING, request, lambda message: decode(MoveProgress, message))
+ 
++    async def watch(
++        self, machine: MachineRef, *points: WatchPoint, address_space: int | None = None
++    ) -> AsyncStream[WatchArmed | WatchHit]:
++        """Hardware watchpoints on a machine, set from outside it with no debugger or agent in it (Antibody's change
++        to Virtax, x86-64 alone): first WatchArmed, once they are set on every processor, then a WatchHit for each
++        stop, until the stream is closed. Up to 4 points. With `address_space`, a CR3 as a hit gives it, only hits
++        in that process are given, and the others counted. The machine is never held for a slow reader: what it
++        does not take is counted as dropped."""
++        request = machine_pb2.WatchRequest(machine=ref(machine, "machine"))
++        if address_space is not None:
++            request.address_space = _given.uint64("address_space", address_space)
++        for point in points:
++            request.points.add(
++                address=_given.uint64("address", point.address),
++                length=_given.uint64("length", point.length if not point.execute else 0),
++                kind=machine_pb2.WatchPoint.KIND_EXECUTE if point.execute else machine_pb2.WatchPoint.KIND_WRITE)
++        return await self._wire.stream(WATCH, request, watch_event_of)
++
+     async def resize(self, machine: MachineRef, *, cpus: int | None = None, memory: int | None = None) -> Placed:
+         """Gives a running machine this many processors and this much memory from now on, more or fewer than before,
+         and never more than the limit it was given (OverMost). More memory is given only when its worker could take
+diff --git a/sdk/python/src/virtax/_types/machine.py b/sdk/python/src/virtax/_types/machine.py
+index ddd6fc3..bf11061 100644
+--- a/sdk/python/src/virtax/_types/machine.py
++++ b/sdk/python/src/virtax/_types/machine.py
+@@ -56,6 +56,9 @@ __all__ = [
+     "Most",
+     "MostGiven",
+     "MoveProgress",
++    "WatchArmed",
++    "WatchHit",
++    "WatchPoint",
+     "Needs",
+     "NetDevice",
+     "Phase",
+@@ -771,3 +774,67 @@ def inside_into(
+             service = message.services.add(service=_given.text(f"{at}.service", used.service))
+             if used.config is not None:
+                 service.config = json.dumps(used.config)
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class WatchPoint:
++    """An address a machine is watched at, from outside it (Antibody's change to Virtax): a write of `length` bytes
++    (1, 2, 4 or 8, aligned to it), or the execution of the instruction there (`execute=True`). The address is a guest
++    virtual address, as the process that is watched sees it."""
++
++    address: int
++    length: int = 8
++    execute: bool = False
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class WatchArmed:
++    """The first answer of a watch: it is set on every processor of the machine."""
++
++    processors: int
++    running: bool
++    """Whether the machine ran already: then each processor was held still while it was set."""
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class WatchHit:
++    """A processor of the machine stopped at a watched address: after a write, or before an execution."""
++
++    points: tuple[int, ...]
++    """Which points, by their place in the watch."""
++    processor: int
++    rip: int
++    """The instruction pointer: after a write, the instruction after the one that wrote."""
++    dr6: int
++    cr3: int
++    """The address space that wrote, with its PCID."""
++    registers: dict[str, int]
++    stack: tuple[int, ...]
++    """Up to eight words from the top of the stack."""
++    unread: str
++    """Why the stack or the value could not all be read; empty when they were."""
++    before: int | None
++    """For a write, the value before, when it is known."""
++    after: int | None
++    dropped: int
++    """Hits not given since the last one, as the caller read too slowly: the machine is never held for the caller."""
++    filtered: int
++    """Hits in another address space than the one asked for, since the last one given."""
++    guest_uses_debug_registers: bool
++
++
++REGISTERS = ("rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp", "r8", "r9", "r10", "r11", "r12", "r13", "r14",
++             "r15", "rflags")
++
++
++def watch_event_of(message: object) -> WatchArmed | WatchHit:
++    """A watch's answer, from the wire."""
++    if message.HasField("armed"):  # type: ignore[attr-defined]
++        armed = message.armed  # type: ignore[attr-defined]
++        return WatchArmed(processors=armed.processors, running=armed.running)
++    hit = message.hit  # type: ignore[attr-defined]
++    return WatchHit(
++        points=tuple(hit.points), processor=hit.processor, rip=hit.rip, dr6=hit.dr6, cr3=hit.cr3,
++        registers=dict(zip(REGISTERS, hit.registers)), stack=tuple(hit.stack), unread=hit.unread,
++        before=hit.before if hit.HasField("before") else None, after=hit.after if hit.HasField("after") else None,
++        dropped=hit.dropped, filtered=hit.filtered, guest_uses_debug_registers=hit.guest_uses_debug_registers)
+diff --git a/worker/bin/proto/virtax/worker/reach.proto b/worker/bin/proto/virtax/worker/reach.proto
+index 3cd8c21..6998d10 100644
+--- a/worker/bin/proto/virtax/worker/reach.proto
++++ b/worker/bin/proto/virtax/worker/reach.proto
+@@ -6,6 +6,8 @@ service Reach {
+   rpc Console(stream ConsoleRequest) returns (stream Chunk);
+   rpc Call(stream CallRequest) returns (stream Chunk);
+   rpc Progress(ProgressRequest) returns (stream MoveProgress);
++  // Hardware watchpoints on a machine this worker runs, set by its vmm from outside it (Antibody's change).
++  rpc Watch(WatchStart) returns (stream WatchEvent);
+   // Whether this worker runs a machine: asked by a control node before it
+   // brings back a machine moved here.
+   rpc Runs(RunsRequest) returns (RunsAnswer);
+@@ -90,3 +92,63 @@ message RunsAnswer {
+   // The position of the view the answer came from.
+   optional uint64 view = 2;
+ }
++
++message WatchStart {
++  string machine = 1;
++  repeated WatchPoint points = 2;
++  optional uint64 address_space = 3;
++}
++
++message WatchPoint {
++  enum Kind {
++    KIND_UNSPECIFIED = 0;
++    KIND_WRITE = 1;
++    KIND_EXECUTE = 2;
++  }
++  // A guest virtual address, as the process that is watched sees it.
++  uint64 address = 1;
++  // 1, 2, 4 or 8 bytes for a write, aligned to its length; 0 or 1 for an execution.
++  uint64 length = 2;
++  Kind kind = 3;
++}
++
++// The first answer of a watch: it is set on every processor.
++message WatchArmed {
++  uint32 processors = 1;
++  // Whether the machine ran already, and each processor was held at the gate while it was set.
++  bool running = 2;
++}
++
++// A processor stopped at a watched address: after a write, or before an execution.
++message WatchHit {
++  // Which points, by their place in the request.
++  repeated uint32 points = 1;
++  uint32 processor = 2;
++  // The instruction pointer: after a write, the instruction after it.
++  uint64 rip = 3;
++  uint64 dr6 = 4;
++  // The address space that wrote: CR3, with its PCID.
++  uint64 cr3 = 5;
++  // rax, rbx, rcx, rdx, rsi, rdi, rbp, rsp, r8 to r15, rflags.
++  repeated uint64 registers = 6;
++  // Up to eight words from the top of the stack.
++  repeated uint64 stack = 7;
++  // Why the stack or the value could not all be read; empty when they were.
++  string unread = 8;
++  // For a write: the value before, when it is known, and after.
++  optional uint64 before = 9;
++  optional uint64 after = 10;
++  // Hits not given since the last one, as the caller read too slowly: the machine is never held for the caller.
++  uint64 dropped = 11;
++  // Hits in another address space than the one asked for, since the last one given.
++  uint64 filtered = 12;
++  // Whether the guest had its own debug registers on: they do not work while it is watched.
++  bool guest_uses_debug_registers = 13;
++}
++
++message WatchEvent {
++  oneof event {
++    WatchArmed armed = 1;
++    WatchHit hit = 2;
++  }
++}
+diff --git a/worker/bin/src/reach.rs b/worker/bin/src/reach.rs
+index dc8d842..b645c58 100644
+--- a/worker/bin/src/reach.rs
++++ b/worker/bin/src/reach.rs
+@@ -219,6 +219,36 @@ impl Reach for Reached {
+         )))
+     }
+ 
++    async fn watch(
++        &self,
++        request: Request<crate::proto::WatchStart>,
++    ) -> Result<
++        Response<
++            std::pin::Pin<Box<dyn Stream<Item = Result<crate::proto::WatchEvent, Status>> + Send>>,
++        >,
++        Status,
++    > {
++        use prost::Message as _;
++        // The worker's messages and the vmm's are laid out alike: each is read as the other.
++        fn as_other<T: prost::Message, U: prost::Message + Default>(given: &T) -> Result<U, Status> {
++            U::decode(given.encode_to_vec().as_slice()).map_err(|error| Status::internal(error.to_string()))
++        }
++        let start = request.into_inner();
++        let socket = self.socket(&start.machine).await?;
++        let mut orders = crate::vmm::orders(&socket);
++        let points = start.points.iter().map(as_other).collect::<Result<Vec<_>, Status>>()?;
++        let events = orders
++            .watch(virtax_vmm::proto::WatchRequest {
++                points,
++                address_space: start.address_space,
++            })
++            .await?
++            .into_inner();
++        Ok(Response::new(Box::pin(events.map(|event| {
++            event.and_then(|event| as_other::<_, crate::proto::WatchEvent>(&event))
++        }))))
++    }
++
+     async fn console(
+         &self,
+         request: Request<Streaming<ConsoleRequest>>,
