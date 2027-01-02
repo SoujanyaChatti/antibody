@@ -1,0 +1,29 @@
+# One click: Virtax built from source with Antibody's change (virtax/patches), made into a one-node cluster on this
+# runner, and `vx machine watch` run on the official Redis image, a program that is not ours. The output is in the
+# run's summary. The change is a noncommercial hackathon modification of Virtax, under Virtax's own licence: see
+# virtax/NOTICE.
+name: watch-demo
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cluster
+      - uses: ./.github/actions/virtax-from-source
+        with:
+          patched: "yes"
+      - name: vx machine watch, on Redis
+        run: |
+          (cd spikes && ~/venv/bin/python watch_demo.py ../watch-demo.json ../watch-demo.txt)
+          { echo '```'; cat watch-demo.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: watch-demo
+          path: |
+            watch-demo.json
+            watch-demo.txt

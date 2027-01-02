@@ -6,7 +6,7 @@ on:
     inputs:
       tests:
         description: "Which, as a JSON list: the names in test_machines.py, m1 and demo. As it stands, all"
-        default: '["demo", "m1", "first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes", "trace-first", "trace-runs-1", "trace-runs-2", "trace-runs-3", "trace-runs-4", "trace-edges", "trace-controls", "trace-long", "immune-servers-1", "immune-servers-2", "immune-servers-3", "immune-controls", "cleanse-clients", "cleanse-controls", "everything-clients-1", "everything-clients-2", "everything-clients-3", "everything-program", "crashes-hrandfield", "real-immune-1", "real-immune-2", "real-immune-3", "rules-network", "stress-three", "stress-twenty", "trace-outside", "trace-outside-2", "demo-outside", "forks-same", "watch-vmm", "watch-api", "watch-trace-outside", "watch-trace-gdb", "watch-rate"]'
+        default: '["demo", "m1", "first", "hold", "cases", "crashes-notes", "crashes-redis", "disk", "rate-notes", "rate-redis", "rate-processes", "trace-first", "trace-runs-1", "trace-runs-2", "trace-runs-3", "trace-runs-4", "trace-edges", "trace-controls", "trace-long", "immune-servers-1", "immune-servers-2", "immune-servers-3", "immune-controls", "cleanse-clients", "cleanse-controls", "everything-clients-1", "everything-clients-2", "everything-clients-3", "everything-program", "crashes-hrandfield", "real-immune-1", "real-immune-2", "real-immune-3", "rules-network", "stress-three", "stress-twenty", "trace-outside", "trace-outside-2", "demo-outside", "forks-same", "watch-vmm", "watch-api", "watch-trace-outside", "watch-trace-gdb", "watch-rate", "watch-demo"]'
 permissions:
   contents: read
 jobs:
@@ -51,6 +51,9 @@ jobs:
             gcc -static -no-pie -g -O0 -Wall spikes/watchee.c -o spikes/watchee
             # As a client of the API alone: the runner's user, the API's address and key, no sudo, no socket.
             (cd spikes && ~/venv/bin/python watch_api.py watchee ../watch-api.json)
+          elif [ "${{ matrix.what }}" = watch-demo ]; then
+            (cd spikes && ~/venv/bin/python watch_demo.py ../watch-demo.json ../watch-demo.txt)
+            { echo '```'; cat watch-demo.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           elif [ "${{ matrix.what }}" = demo ]; then
             make demo DEMO="--cast demo.cast --result demo.json"
           elif [ "${{ matrix.what }}" = demo-outside ]; then
@@ -74,6 +77,7 @@ jobs:
             ${{ matrix.what }}.json
             ${{ matrix.what }}.cast
             from-source.json
+            watch-demo.txt
       - name: What went wrong
         if: failure()
         run: |

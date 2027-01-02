@@ -1,0 +1,102 @@
+"""`vx machine watch` on a program that is not ours: the official Redis image, unchanged, with no debugger or agent in the
+machine. The watch is an instruction breakpoint at the C library's write() in redis-server, found from the library's
+own exported symbols and the process's map, so each reply Redis writes stops the machine once, from outside.
+
+    python3 watch_demo.py RESULT.json OUTPUT.txt
+
+It needs a cluster built from Virtax with virtax/patches, and vx. It writes down what it saw, also when that is a no.
+"""
+import faulthandler
+import json
+import os
+import queue
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+import virtax
+
+from m1 import clean, describe, must, start
+
+IMAGE = "docker.io/library/redis:7.0.7"
+
+
+def measure(client, result, output):
+    network = client.network.create(name="watch-demo")
+    machine = start(client, client.image.oci(IMAGE), "wd-redis", network, False, memory=512 * virtax.MiB, cpus=2)
+    for _ in range(100):
+        if must(client, machine, "redis-cli", "ping").strip() == "PONG":
+            break
+        time.sleep(0.1)
+    pid = int(must(client, machine, "pidof", "redis-server").split()[0])
+    maps = must(client, machine, "cat", f"/proc/{pid}/maps").splitlines()
+    libc = next(l for l in maps if "libc.so" in l and l.split()[2] == "00000000")
+    base, path = int(libc.split("-")[0], 16), libc.split()[-1]
+    local = os.path.join(tempfile.mkdtemp(), "libc.so.6")
+    with open(local, "wb") as file:
+        for said in client.fs.read(machine, path):
+            if isinstance(said, virtax.Chunk):
+                file.write(said.bytes)
+    symbols = subprocess.run(["nm", "-D", "--defined-only", local], capture_output=True, text=True).stdout
+    offset = next(int(l.split()[0], 16) for l in symbols.splitlines() if l.split()[-1:] == ["write"])
+    address = base + offset
+    result["found"] = {"redis_pid": pid, "libc": path, "libc_base": hex(base), "write_offset": hex(offset),
+                       "write_at": hex(address), "gdb_in_the_machine": must(client, machine, "sh", "-c",
+                                                                            "command -v gdb || echo none").strip()}
+
+    command = ["vx", "machine", "watch", machine.id, "--execute", hex(address)]
+    result["command"] = " ".join(command)
+    vx = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    lines = queue.Queue()
+    threading.Thread(target=lambda: [lines.put(l.rstrip()) for l in vx.stdout], daemon=True).start()
+    said = [lines.get(timeout=30)]
+    asked = ["SET visits 1", "INCR visits", "GET visits"]
+    answers = [must(client, machine, "redis-cli", *a.split()).strip() for a in asked]
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        try:
+            said.append(lines.get(timeout=1))
+        except queue.Empty:
+            pass
+    vx.terminate()
+    vx.wait(timeout=10)
+    with open(output, "w") as file:
+        file.write(f"$ {result['command']}\n" + "\n".join(said) + "\n")
+    hits = [l for l in said if l.startswith("hit ")]
+    result.update(asked=asked, answers=answers, lines=said, errors=vx.stderr.read()[-500:])
+    result["verdict"] = {
+        "armed": said[0].startswith("armed"),
+        "no_debugger_inside": result["found"]["gdb_in_the_machine"] == "none",
+        # redis-cli's own writes are at another address (its libc is mapped elsewhere): each hit is Redis replying.
+        "one_hit_per_reply": len(hits) == len(asked) and all(f"rip={hex(address)}" in h for h in hits),
+        "redis_answered": answers == ["OK", "2", "2"],
+    }
+    result["caught"] = all(result["verdict"].values())
+
+
+def main():
+    faulthandler.dump_traceback_later(600, exit=True)
+    path, output = sys.argv[1:]
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    result = {"what": "watch-demo", "commit": os.environ.get("GITHUB_SHA"),
+              "run": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}" if run_id else None}
+    with virtax.Client() as client:
+        try:
+            measure(client, result, output)
+        except Exception as error:
+            result["error"] = f"{type(error).__name__}: {error}"
+            describe(client)
+            raise
+        finally:
+            clean(client)
+            with open(path, "w") as file:
+                json.dump(result, file, indent=2)
+                file.write("\n")
+    print(json.dumps(result, indent=2))
+    sys.exit(0 if result.get("caught") else 1)
+
+
+if __name__ == "__main__":
+    main()
