@@ -583,7 +583,7 @@ async def on_trace_long(result):
 
 async def on_trace_outside(result, cpus="1"):
     """Stage 4: Trace with no gdb in the machines. The crash is read from a core file here, and the last write is caught
-    by a watchpoint that the cluster's patched virtax-vmm sets from outside the machine. Needs that VMM (vmm.yml).
+    by a watchpoint that the VMM sets from outside the machine, asked through the API (machine.watch, virtax/patches).
     The control: when the VMM is never told of the address, no write is seen, and Trace has to leave requests out.
     trace-outside-2 runs it in machines of two processors: the VMM sets the breakpoints on each."""
     import outside

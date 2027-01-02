@@ -3,13 +3,17 @@ Copyright (c) 2026 Azin Tech Operating Company B.V.
 
 Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
 
-patches/vmm-watch.patch is a change to Virtax's virtual machine monitor (virtax-vmm), made for the
-Virtax Holiday Hackathon: a noncommercial modification, for a hackathon entry and for research. It is
-not part of Virtax, and Azin Tech Operating Company B.V. has not reviewed or endorsed it.
-
-The files it changes are in Virtax's core, under the PolyForm Noncommercial License 1.0.0
-(https://polyformproject.org/licenses/noncommercial/1.0.0) with the Virtax Small Company Exception.
-Both texts are in LICENSES/, copied unchanged from Virtax. The patch, and virtax-vmm built with it,
-are under those same terms: anyone who gets them gets these terms and the Required Notice above.
+patches/ holds a change to Virtax, made for the Virtax Holiday Hackathon: a noncommercial modification, for a
+hackathon entry and for research. It is not part of Virtax, and Azin Tech Operating Company B.V. has not reviewed or
+endorsed it. It is applied in the order of patches/series, to:
 
 Base: https://github.com/boxd-sh/virtax, tag v0.1.28, commit bb0563d86d3d49b924a08c09c78677dde611eddb
+
+Each file it changes stays under the licence Virtax gives that file (Virtax's REUSE.toml and LICENSE):
+- Virtax's core (worker/, control/bin/): the PolyForm Noncommercial License 1.0.0
+  (https://polyformproject.org/licenses/noncommercial/1.0.0) with the Virtax Small Company Exception.
+- vx (cli/), the Python SDK (sdk/) and the control API's messages (control/api/): the Apache License 2.0.
+The changes to each file are under that file's licence too, and so is anything built with them. The licence texts are
+in LICENSES/, copied unchanged from Virtax at that commit, and Virtax's own NOTICE file is LICENSES/Virtax-NOTICE,
+also unchanged. Anyone who gets the patches, or programs built with them, gets these terms and the Required Notice
+above. Each patch says at its top which files it changes and under which licences they are.

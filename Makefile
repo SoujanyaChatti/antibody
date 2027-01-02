@@ -6,7 +6,7 @@ VIRTAX ?= 0.1.28
 demo: .venv/virtax-$(VIRTAX)
 	.venv/bin/python demo.py $(DEMO)
 
-# Trace with no gdb in the machine. Needs a cluster whose virtax-vmm has Antibody's patch (see vmm.yml), and gdb here.
+# Trace with no gdb in the machine. Needs a cluster built with Antibody's change to Virtax (virtax/), and gdb here.
 demo-outside: .venv/virtax-$(VIRTAX)
 	.venv/bin/python demo.py --outside $(DEMO)
 
