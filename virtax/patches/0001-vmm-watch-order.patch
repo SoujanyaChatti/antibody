@@ -346,10 +346,10 @@ index 9796c6e..bdf9346 100644
              Wanted::Run => {}
 diff --git a/worker/vmm/src/vm/watch.rs b/worker/vmm/src/vm/watch.rs
 new file mode 100644
-index 0000000..3fc0bfb
+index 0000000..d587dd8
 --- /dev/null
 +++ b/worker/vmm/src/vm/watch.rs
-@@ -0,0 +1,394 @@
+@@ -0,0 +1,453 @@
 +//! Hardware watchpoints on the machine, set from outside it through KVM guest debugging, with no
 +//! debugger or agent in the guest. One VMM runs one machine, so what is kept here belongs to that
 +//! machine alone. One caller watches at a time; its watch ends when it goes.
@@ -366,6 +366,12 @@ index 0000000..3fc0bfb
 +pub const MOST: usize = 4;
 +/// The most hits kept for the caller while it reads: more are counted as dropped, never waited on.
 +pub const BACKLOG: usize = 1024;
++/// The most (point, address space) pairs whose last value is kept for the next "before".
++pub const SPACES: usize = 64;
++/// DR6: a single step (BS) or a task switch (BT), never the watch's.
++const NOT_OURS: u64 = (1 << 14) | (1 << 15);
++/// `KVM_GUESTDBG_INJECT_DB`, from Linux's arch/x86/include/uapi/asm/kvm.h.
++const INJECT_DB: u32 = 0x0004_0000;
 +
 +#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 +pub enum Kind {
@@ -493,8 +499,10 @@ index 0000000..3fc0bfb
 +struct Armed {
 +    points: Vec<Point>,
 +    space: Option<u64>,
-+    /// The last value seen at each point, for the next write's "before".
-+    last: Vec<Option<u64>>,
++    /// The last value seen at each write point in each address space, for the next write's
++    /// "before". At most [`SPACES`] pairs: one more forgets another, whose next "before" is then
++    /// unknown.
++    last: std::collections::HashMap<(usize, u64), u64>,
 +    hits: tokio::sync::mpsc::Sender<Hit>,
 +    /// The caller it belongs to, so that one that went does not disarm the next.
 +    caller: u64,
@@ -525,13 +533,17 @@ index 0000000..3fc0bfb
 +    }
 +    let (send, receive) = tokio::sync::mpsc::channel(BACKLOG);
 +    let caller = CALLERS.fetch_add(1, Ordering::Relaxed) + 1;
-+    let last = points
-+        .iter()
-+        .map(|point| match (point.kind, space_of) {
-+            (Kind::Write, Some(cr3)) => read(cr3, false, point.address, point.length).ok(),
-+            _ => None,
-+        })
-+        .collect();
++    // With an address space, each point's value in it is known from the start.
++    let mut last = std::collections::HashMap::new();
++    if let Some(cr3) = space_of {
++        for (slot, point) in points.iter().enumerate() {
++            if point.kind == Kind::Write
++                && let Ok(value) = read(cr3, false, point.address, point.length)
++            {
++                last.insert((slot, space(cr3)), value);
++            }
++        }
++    }
 +    DROPPED.store(0, Ordering::Relaxed);
 +    FILTERED.store(0, Ordering::Relaxed);
 +    *armed = Some(Armed { points, space: space_of.map(space), last, hits: send, caller });
@@ -575,6 +587,15 @@ index 0000000..3fc0bfb
 +/// instruction breakpoint run its instruction once.
 +#[cfg(target_arch = "x86_64")]
 +pub fn hit(id: usize, vcpu: &VcpuFd, rip: u64, dr6: u64) {
++    // KVM gives every #DB to the VMM while guest debugging is on, and the guest gets none unless it
++    // is handed back. One the guest raised itself (a single step, or none of the watch's slots) is
++    // handed back, with the guest's DR6 as the processor would have set it, and is no hit.
++    if dr6 & 0xf == 0 || dr6 & NOT_OURS != 0 {
++        pass_back(vcpu, dr6);
++        if dr6 & 0xf == 0 {
++            return;
++        }
++    }
 +    let regs = vcpu.get_regs().unwrap_or_default();
 +    // A breakpoint at an instruction stops before it: the resume flag lets it run once.
 +    let slots: Vec<usize> = (0..MOST).filter(|slot| dr6 & (1 << slot) != 0).collect();
@@ -600,19 +621,38 @@ index 0000000..3fc0bfb
 +            }
 +        })
 +        .collect();
++    // Every write point that was hit is read, so that the next "before" of each is its value now;
++    // the record gives the first one's.
 +    let (mut before, mut after) = (None, None);
-+    if let Some(&slot) = slots.first()
-+        && let Some(point) = watch.points.get(slot)
-+        && point.kind == Kind::Write
-+    {
++    let mut first = true;
++    for &slot in &slots {
++        let Some(point) = watch.points.get(slot).copied() else { continue };
++        if point.kind != Kind::Write {
++            continue;
++        }
++        let key = (slot, space(sregs.cr3));
 +        match read(sregs.cr3, la57, point.address, point.length) {
 +            Ok(value) => {
-+                before = watch.last[slot];
-+                after = Some(value);
-+                watch.last[slot] = Some(value);
++                if first {
++                    before = watch.last.get(&key).copied();
++                    after = Some(value);
++                }
++                if watch.last.len() >= SPACES
++                    && !watch.last.contains_key(&key)
++                    && let Some(old) = watch.last.keys().next().copied()
++                {
++                    watch.last.remove(&old);
++                }
++                watch.last.insert(key, value);
 +            }
-+            Err(why) => unread.push(format!("value: {why}")),
++            Err(why) => {
++                watch.last.remove(&key);
++                if first {
++                    unread.push(format!("value: {why}"));
++                }
++            }
 +        }
++        first = false;
 +    }
 +    let record = Hit {
 +        points: slots.iter().map(|&slot| slot as u32).collect(),
@@ -636,6 +676,25 @@ index 0000000..3fc0bfb
 +    if let Err(tokio::sync::mpsc::error::TrySendError::Full(lost)) = watch.hits.try_send(record) {
 +        DROPPED.fetch_add(1 + lost.dropped, Ordering::Relaxed);
 +        FILTERED.fetch_add(lost.filtered, Ordering::Relaxed);
++    }
++}
++
++/// Hands a #DB that the watch did not cause back to the guest: its DR6 as the processor sets it
++/// (without the watch's slots), then the exception, delivered at the next entry.
++#[cfg(target_arch = "x86_64")]
++fn pass_back(vcpu: &VcpuFd, dr6: u64) {
++    let handed = vcpu.get_debug_regs().and_then(|mut regs| {
++        regs.dr6 = dr6 & !0xf;
++        vcpu.set_debug_regs(&regs)
++    });
++    let mut debug = kvm_bindings::kvm_guest_debug::default();
++    if let Some(armed) = armed().as_ref() {
++        debug.control = kvm_bindings::KVM_GUESTDBG_ENABLE | kvm_bindings::KVM_GUESTDBG_USE_HW_BP;
++        debug.arch.debugreg = registers(&armed.points);
++    }
++    debug.control |= INJECT_DB;
++    if let Err(error) = handed.and_then(|()| vcpu.set_guest_debug(&debug)) {
++        tracing::warn!("a debug exception of the guest's own could not be handed back to it: {error}");
 +    }
 +}
 +

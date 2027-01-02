@@ -257,7 +257,7 @@ index f9c97af..ad81996 100644
          &self,
          request: Request<Streaming<ConsoleRequest>>,
 diff --git a/control/bin/src/reach.rs b/control/bin/src/reach.rs
-index e3ee6cb..8c6ff9c 100644
+index e3ee6cb..a7e4767 100644
 --- a/control/bin/src/reach.rs
 +++ b/control/bin/src/reach.rs
 @@ -174,6 +174,10 @@ pub fn not_moving(machine: &str) -> Status {
@@ -271,10 +271,10 @@ index e3ee6cb..8c6ff9c 100644
  /// What the worker says of a move, as the control API says it: until it is
  /// done or failed, and as unreachable when the worker stops telling before.
  pub fn relayed(
-@@ -248,6 +252,42 @@ impl Api {
+@@ -247,6 +251,42 @@ impl Api {
+         Ok((ReachClient::with_interceptor(channel, proof.carry()), at))
      }
  
-     /// How the move of a machine goes, as the worker it is leaving tells it.
 +    /// Hardware watchpoints on `request.machine`, set by the vmm of the worker that runs it: what the worker
 +    /// says, as the control API says it.
 +    pub async fn watch_machine(
@@ -311,11 +311,11 @@ index e3ee6cb..8c6ff9c 100644
 +        })))
 +    }
 +
+     /// How the move of a machine goes, as the worker it is leaving tells it.
      pub async fn progress(&self, machine: &str) -> Result<Progress, Status> {
          let state = self.state();
-         let placed = state
 diff --git a/sdk/python/src/virtax/_async/machine.py b/sdk/python/src/virtax/_async/machine.py
-index df5684a..4eda66a 100644
+index df5684a..379c391 100644
 --- a/sdk/python/src/virtax/_async/machine.py
 +++ b/sdk/python/src/virtax/_async/machine.py
 @@ -40,10 +40,14 @@ from virtax._types.machine import (
@@ -341,18 +341,21 @@ index df5684a..4eda66a 100644
  
  MachineRef = Placed | str
  """A machine, as the SDK gave it or by its id."""
-@@ -748,6 +753,24 @@ class AsyncMachines:
+@@ -748,6 +753,27 @@ class AsyncMachines:
          request = machine_pb2.MovingRequest(machine=ref(machine, "machine"))
          return await self._wire.stream(MOVING, request, lambda message: decode(MoveProgress, message))
  
 +    async def watchpoint(
 +        self, machine: MachineRef, *points: WatchPoint, address_space: int | None = None
 +    ) -> AsyncStream[WatchArmed | WatchHit]:
-+        """Hardware watchpoints on a machine, set from outside it with no debugger or agent in it (Antibody's change
-+        to Virtax, x86-64 alone): first WatchArmed, once they are set on every processor, then a WatchHit for each
-+        stop, until the stream is closed. Up to 4 points. (`watch` is another call: a machine's placement.) With `address_space`, a CR3 as a hit gives it, only hits
-+        in that process are given, and the others counted. The machine is never held for a slow reader: what it
-+        does not take is counted as dropped."""
++        """Hardware watchpoints on a machine, set from outside it with no debugger or agent in it
++        (Antibody's change to Virtax, x86-64 alone): first WatchArmed, once they are set on every
++        processor, then a WatchHit for each stop, until the stream is closed. Up to 4 points. With
++        `address_space`, a CR3 as a hit gives it, only hits in that process are given, and the
++        others counted. The machine is never held for a slow reader: what it does not take is
++        counted as dropped. A hit's `before` is the last value this watch saw at that point in that
++        address space: unknown at the first hit unless `address_space` was given, and blind to
++        writes the watch cannot see. (`watch` is another call: a machine's placement.)"""
 +        request = machine_pb2.WatchRequest(machine=ref(machine, "machine"))
 +        if address_space is not None:
 +            request.address_space = _given.uint64("address_space", address_space)

@@ -96,6 +96,16 @@ def refused(stub, points):
         return f"{error.code().name}: {error.details()}"
 
 
+def within(line, said, seconds=10):
+    """The answer to `said`, or a no: a guest that never got its own single-step trap would step on for ever."""
+    got = queue.Queue()
+    threading.Thread(target=lambda: got.put(line.ask(said)), daemon=True).start()
+    try:
+        return got.get(timeout=seconds)
+    except queue.Empty:
+        return f"no answer in {seconds} s"
+
+
 def where(binary, rip):
     """The function of the instruction before `rip`: a data breakpoint stops after the write."""
     return subprocess.run(["addr2line", "-f", "-e", binary, hex(rip - 1)], capture_output=True,
@@ -216,6 +226,41 @@ def measure(client, binary, result, save):
                               "before_first": mine[0].before if mine and mine[0].HasField("before") else None}
         v["filter_only_its_space"] = len(mine) == 2 and all(space(h.cr3) == space(spaces[0]) for h in mine)
         v["filter_counts_the_others"] = result["filtered"]["filtered"] == 3
+
+        # "before" is kept for each address space: with no filter, one process's value is never the other's before.
+        w = Watch(stub, [(cell, 8, WRITE)])
+        for said_by, value in ((line, 21), (second, 31), (line, 22), (second, 32)):
+            said_by.ask(f"W {value}")
+        both = w.hits()
+        w.close()
+        befores = [h.before if h.HasField("before") else None for h in both]
+        result["before_per_space"] = {"afters": [h.after for h in both], "befores": befores,
+                                      "spaces": [hex(space(h.cr3)) for h in both]}
+        v["before_is_per_address_space"] = [h.after for h in both] == [21, 31, 22, 32] and befores[1:] == [None, 21, 31]
+    save()
+
+    # One write that hits two points: the next "before" of the point whose value was not in the record is right too.
+    for at_byte in (0, 4, 8, 12):
+        line.ask(f"F {at_byte} 0")
+    w = Watch(stub, [(held, 1, WRITE), (held, 8, WRITE)])
+    line.ask("B 0 7")      # in both points
+    line.ask("B 1 9")      # only in the 8-byte one
+    two_points = w.hits()
+    w.close()
+    result["one_write_two_points"] = [{"points": list(h.points), "before": h.before if h.HasField("before") else None,
+                                       "after": h.after} for h in two_points]
+    v["every_point_hit_is_read"] = [list(h.points) for h in two_points] == [[0, 1], [1]] and \
+        result["one_write_two_points"][1]["before"] == 7 and result["one_write_two_points"][1]["after"] == 7 + 9 * 256
+
+    # The guest's own debug exception (the trap flag, as a debugger single-steps) is handed back to it, not reported.
+    result["single_step"] = {"unwatched": within(line, "T")}
+    w = Watch(stub, [(cell, 8, WRITE)])
+    result["single_step"]["watched"] = within(line, "T")
+    stepped = w.hits()
+    w.close()
+    result["single_step"]["hits"] = len(stepped)
+    v["guest_single_step_handed_back"] = result["single_step"] == {"unwatched": "traps 1", "watched": "traps 1",
+                                                                   "hits": 0}
     save()
 
     # Refusals.

@@ -25,7 +25,9 @@ One click that builds it and runs `vx machine watch` on the official Redis image
 
 - Up to 4 points on a machine: a write of 1, 2, 4 or 8 bytes, aligned to its length, or the execution of an instruction.
 - Each hit: the processor, the instruction pointer, the general registers and flags, 8 words from the top of the stack,
-  the value before and after a write, and CR3, the address space that wrote. Values and the stack are read by walking
+  the value before and after a write, and CR3, the address space that wrote. "Before" is the last value the watch saw at
+  that point in that address space (at most 64 pairs are kept): unknown at the first hit unless an address space was
+  given, and blind to writes the watch cannot see. Values and the stack are read by walking
   the guest's page tables; what cannot be read is said in `unread`.
 - An optional address-space filter: only hits whose CR3 is that one, with the PCID (bits 0-11) and the bit that tells
   page-table isolation's user and kernel tables apart (bit 12) taken off, so one process matches on every processor.
@@ -48,6 +50,8 @@ One click that builds it and runs `vx machine watch` on the official Redis image
 | Hibernate, move | the VMM holding the machine stops, and the stream ends with it; watch again after | not tested |
 | A guest that uses its own debug registers | refused when arming (failed precondition); a hit says if the guest set them since | not tested |
 | A hot loop | capped and counted, the machine goes on | yes (watch-vmm) |
+| The guest's own debug exception (a debugger single-stepping inside) | KVM gives every #DB to the VMM while it watches; one that is not the watch's goes back to the guest, with its DR6, and is no hit | yes (watch-vmm) |
+| One write that hits two points | the record gives the first point's values; every point hit is read for its next "before" | yes (watch-vmm) |
 | arm64 | refused (unimplemented) | not tested: no arm64 runner |
 
 ## Licence

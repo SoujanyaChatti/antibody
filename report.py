@@ -274,12 +274,23 @@ class Report:
         right = lambda r: f"{r['right']} of {len(r['runs'])}, median {r['median_seconds']:.1f} s"
         per_second = lambda name: f"{rate[name]['requests_per_second']:,}"
         sample = [f"$ {demo['command']}", *demo["lines"][:2]]
+        libraries = demo["write_in_libraries"]
+        hit = [(os.path.basename(p), w) for p, w in libraries.items() if w["hits_for_one_SET"]]
+        missed = [os.path.basename(p) for p, w in libraries.items() if not w["hits_for_one_SET"]]
+        why = (f"A watch at the C library's `write()` saw no reply: {', '.join(n for n, _ in hit)} exports its own "
+               f"`write()`, and Redis's replies go through that one ({', '.join(str(w['hits_for_one_SET']) for _, w in hit)} "
+               f"hit for one SET; {', '.join(missed) or 'none'}: 0)." if hit else
+               "A watch at the `write()` of each library in Redis's map saw no reply, and we do not know why.")
         return "\n".join([
             "A real sample: `vx machine watch` on the official, unchanged `redis:7.0.7` image, with an instruction breakpoint "
             f"at `processCommand` in redis-server ({demo['found']['processCommand_at']}, from its symbol table and "
             f"`/proc/{demo['found']['redis_pid']}/maps`). Three commands, answered {', '.join(demo['answers'])}; "
             f"{sum(l.startswith('hit ') for l in demo['lines'])} hits. The first of them:",
-            "", "```", *sample, "```", "",
+            "", "```", *sample, "```", "", why, "",
+            f"**Tracing from outside is slower than gdb inside the machine**: {out['median_seconds']:.1f} s against "
+            f"{gdb['median_seconds']:.1f} s (medians of the same 20 runs below). What it gives for that: no debugger in the "
+            "machine, and Antibody needs neither `sudo` nor a place on the cluster's host, only the API's address and key.",
+            "",
             table(["", "Measured"],
                   ["**The VMM**, on its own socket ([watch_vmm.py](spikes/watch_vmm.py))",
                    f"{sum(vmm['verdict'].values())} of {len(vmm['verdict'])} passed, in {vmm['seconds']:.0f} s"],

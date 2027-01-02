@@ -76,6 +76,52 @@ def measure(client, result, output):
         "redis_answered": answers == ["OK", "2", "2"],
     }
     result["caught"] = all(result["verdict"].values())
+    result["write_in_libraries"] = why_not_write(client, machine, maps)
+
+
+def fetch(client, machine, path):
+    local = os.path.join(tempfile.mkdtemp(), os.path.basename(path))
+    with open(local, "wb") as file:
+        for said in client.fs.read(machine, path):
+            if isinstance(said, virtax.Chunk):
+                file.write(said.bytes)
+    return local
+
+
+def watched_once(machine, address, ask):
+    """Hits at `address` while Redis answers `ask` once, through vx."""
+    vx = subprocess.Popen(["vx", "machine", "watch", machine.id, "--execute", hex(address)], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True)
+    lines = queue.Queue()
+    threading.Thread(target=lambda: [lines.put(l.rstrip()) for l in vx.stdout], daemon=True).start()
+    said = [lines.get(timeout=30)]
+    ask()
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        try:
+            said.append(lines.get(timeout=1))
+        except queue.Empty:
+            pass
+    vx.terminate()
+    vx.wait(timeout=10)
+    return sum(l.startswith("hit ") for l in said)
+
+
+def why_not_write(client, machine, maps):
+    """An earlier watch at the C library's write() saw no reply. Each library in Redis's map that exports write() is
+    watched once, for one command: which one Redis's replies go through."""
+    found = {}
+    for path in sorted({l.split()[-1] for l in maps if len(l.split()) >= 6 and ".so" in l.split()[-1]}):
+        first = [l.split() for l in maps if l.split()[-1:] == [path] and int(l.split()[2], 16) == 0]
+        symbols = subprocess.run(["nm", "-D", "--defined-only", fetch(client, machine, path)], capture_output=True,
+                                 text=True).stdout
+        offsets = [int(l.split()[0], 16) for l in symbols.splitlines()
+                   if l.split()[-1:] and l.split()[-1].split("@")[0] == "write"]
+        if first and offsets:
+            address = int(first[0][0].split("-")[0], 16) + offsets[0]
+            found[path] = {"write_at": hex(address), "hits_for_one_SET": watched_once(
+                machine, address, lambda: must(client, machine, "redis-cli", "SET", "once", "1"))}
+    return found
 
 
 def main():

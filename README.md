@@ -3,7 +3,7 @@
 **When a bug crashes a server in a [Virtax](https://virtax.dev) machine, Antibody brings the server back with every confirmed
 write, except any that caused the corruption, which it names. Then it makes every other server running that build immune.**
 
-An entry for the Virtax Holiday Hackathon, 21 December 2026 to 2 January 2027.
+An entry for the Virtax Holiday Hackathon, 21 December 2026 to 2 January 2027. Its page: https://soujanyachatti.github.io/antibody/
 
 It is shown first on a **real bug**, already fixed: [CVE-2023-22458](https://github.com/redis/redis/security/advisories/GHSA-r8w2-2m53-gprj),
 in the official, unchanged image of Redis 7.0.7. Redis's own regression test for it stops the server. Antibody brings Redis back,
@@ -12,6 +12,9 @@ reworded attacks from then on. Redis 7.0.8, which has the fix, does not take the
 
 That bug stops Redis at once, so it leaves no damage in memory behind. What Trace and Cleanse do about such damage is shown on a
 bug **planted** on purpose in [`notes.c`](notes.c), a small server of our own.
+
+We also added a call to Virtax: [`vx machine watch`](#what-we-added-to-virtax) sets hardware watchpoints on a machine from
+outside it, with no debugger inside, and Antibody's trace from outside the machine uses it.
 
 <!-- summary -->
 |  | Measured |
@@ -71,9 +74,12 @@ Try it with one click: the workflow [`watch-demo`](.github/workflows/watch-demo.
 `vx machine watch` on the official Redis image.
 
 **Its limits.** x86-64 only: arm64 is refused, and was not tested. At most 4 points on a machine, as the processor has 4 debug
-registers, and one caller at a time. A machine whose guest uses its own debug registers is refused; that refusal, hibernating
+registers, and one caller at a time. A debug exception the guest raises itself, such as a debugger single-stepping inside the machine, is handed back to it and
+not reported. A machine whose guest uses its own debug registers is refused; that refusal, hibernating
 and moving a watched machine (the stream ends with the VMM that held it) have not been tested. It sees writes by the
-processor to that address only: not writes by devices, nor through another mapping of the same memory. A busy point gives more
+processor to that address only: not writes by devices, nor through another mapping of the same memory. A hit's "before"
+is the last value the watch saw at that point in that address space: unknown at the first hit unless an address space was
+given, and blind to writes the watch cannot see. A busy point gives more
 hits than a caller can take: beyond 1,024 waiting, hits are dropped and counted, and the machine never waits. It is a
 noncommercial hackathon change under Virtax's own licences, not part of Virtax: see [`virtax/NOTICE`](virtax/NOTICE).
 
