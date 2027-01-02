@@ -1,8 +1,8 @@
 {
  "what": "immune-servers-3",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
@@ -10,25 +10,26 @@
   "cpu": "AMD EPYC 9V45 96-Core Processor",
   "cpus": 4
  },
- "installing_gdb_seconds": 13.7,
+ "installing_gdb_seconds": 15.1,
  "rule": {
   "what": "rule made",
   "rule": "NOTE with more than 24 bytes in argument 2",
   "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
-  "variations": 47,
+  "variations": 50,
+  "refused_though_harmless_every_time": [],
   "harmful": 33,
-  "forks": 70,
+  "forks": 75,
   "addresses_moved_for_requests_of": [],
   "seconds_in_all_forks": {
-   "starting": 16.0,
-   "attaching gdb": 40.1,
-   "all": 60.8
+   "starting": 18.9,
+   "attaching gdb": 42.2,
+   "all": 66.5
   },
-  "seconds": 25.17,
+  "seconds": 26.66,
   "log_checked": {
    "confirmed_requests": 204,
    "would_be_refused": [
-    79
+    47
    ],
    "of_these_harmless": 0
   },
@@ -38,7 +39,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -55,7 +56,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "note",
     "harmful": true,
@@ -72,7 +73,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "nOtE",
     "harmful": true,
@@ -89,7 +90,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "NoTe",
     "harmful": true,
@@ -106,7 +107,7 @@
     "bytes": [
      4,
      1,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -123,7 +124,7 @@
     "bytes": [
      4,
      200,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -140,7 +141,7 @@
     "bytes": [
      4,
      4096,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -157,7 +158,7 @@
     "bytes": [
      4,
      65536,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -174,7 +175,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -191,7 +192,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -208,7 +209,58 @@
     "bytes": [
      4,
      3,
-     32
+     33
+    ],
+    "command": "NOTE",
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "touched_by": [],
+    "trigger_crashes": true,
+    "trigger_reply": null,
+    "replies_changed": []
+   },
+   {
+    "varied": "case of argument 1",
+    "bytes": [
+     4,
+     3,
+     33
+    ],
+    "command": "NOTE",
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "touched_by": [],
+    "trigger_crashes": true,
+    "trigger_reply": null,
+    "replies_changed": []
+   },
+   {
+    "varied": "case of argument 1",
+    "bytes": [
+     4,
+     3,
+     33
+    ],
+    "command": "NOTE",
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "touched_by": [],
+    "trigger_crashes": true,
+    "trigger_reply": null,
+    "replies_changed": []
+   },
+   {
+    "varied": "case of argument 1",
+    "bytes": [
+     4,
+     3,
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -248,7 +300,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -307,7 +359,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -324,7 +376,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -341,7 +393,7 @@
     "bytes": [
      4,
      3,
-     32
+     33
     ],
     "command": "NOTE",
     "harmful": true,
@@ -358,7 +410,7 @@
     "bytes": [
      4,
      3,
-     8
+     9
     ],
     "command": "NOTE",
     "harmful": false,
@@ -381,7 +433,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -389,7 +441,7 @@
     "bytes": [
      4,
      3,
-     16
+     17
     ],
     "command": "NOTE",
     "harmful": false,
@@ -412,110 +464,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
-    "replies_changed": []
-   },
-   {
-    "varied": "length of argument 2",
-    "bytes": [
-     4,
-     3,
-     24
-    ],
-    "command": "NOTE",
-    "harmful": false,
-    "why": [],
-    "touched_by": [
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 80
-     }
-    ],
-    "trigger_crashes": false,
-    "trigger_reply": ":758",
-    "replies_changed": []
-   },
-   {
-    "varied": "length of argument 2",
-    "bytes": [
-     4,
-     3,
-     26
-    ],
-    "command": "NOTE",
-    "harmful": true,
-    "why": [
-     "writes to the address"
-    ],
-    "touched_by": [
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 80
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 82
-     }
-    ],
-    "trigger_crashes": false,
-    "trigger_reply": ":749",
-    "replies_changed": []
-   },
-   {
-    "varied": "length of argument 2",
-    "bytes": [
-     4,
-     3,
-     28
-    ],
-    "command": "NOTE",
-    "harmful": true,
-    "why": [
-     "crash"
-    ],
-    "touched_by": [],
-    "trigger_crashes": true,
-    "trigger_reply": null,
-    "replies_changed": []
-   },
-   {
-    "varied": "length of argument 2",
-    "bytes": [
-     4,
-     3,
-     30
-    ],
-    "command": "NOTE",
-    "harmful": true,
-    "why": [
-     "crash"
-    ],
-    "touched_by": [],
-    "trigger_crashes": true,
-    "trigger_reply": null,
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -553,7 +502,131 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":35884218296241127",
+    "replies_changed": []
+   },
+   {
+    "varied": "length of argument 2",
+    "bytes": [
+     4,
+     3,
+     19
+    ],
+    "command": "NOTE",
+    "harmful": false,
+    "why": [],
+    "touched_by": [
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 80
+     }
+    ],
+    "trigger_crashes": false,
+    "trigger_reply": ":999",
+    "replies_changed": []
+   },
+   {
+    "varied": "length of argument 2",
+    "bytes": [
+     4,
+     3,
+     21
+    ],
+    "command": "NOTE",
+    "harmful": false,
+    "why": [],
+    "touched_by": [
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 80
+     }
+    ],
+    "trigger_crashes": false,
+    "trigger_reply": ":999",
+    "replies_changed": []
+   },
+   {
+    "varied": "length of argument 2",
+    "bytes": [
+     4,
+     3,
+     23
+    ],
+    "command": "NOTE",
+    "harmful": false,
+    "why": [],
+    "touched_by": [
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 80
+     }
+    ],
+    "trigger_crashes": false,
+    "trigger_reply": ":999",
+    "replies_changed": []
+   },
+   {
+    "varied": "length of argument 2",
+    "bytes": [
+     4,
+     3,
+     24
+    ],
+    "command": "NOTE",
+    "harmful": false,
+    "why": [],
+    "touched_by": [
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 80
+     }
+    ],
+    "trigger_crashes": false,
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -584,7 +657,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":815",
+    "trigger_reply": ":1065",
     "replies_changed": []
    },
    {
@@ -615,7 +688,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -646,7 +719,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -684,7 +757,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -722,7 +795,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":-9223372036854774809",
     "replies_changed": []
    },
    {
@@ -760,7 +833,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":749",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -944,7 +1017,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":758",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -975,7 +1048,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":758",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -1006,7 +1079,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":758",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -1037,7 +1110,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":758",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -1068,7 +1141,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":758",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -1099,7 +1172,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":758",
+    "trigger_reply": ":999",
     "replies_changed": []
    },
    {
@@ -1130,58 +1203,58 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":758",
+    "trigger_reply": ":999",
     "replies_changed": []
    }
   ],
-  "crashes_among_the_harmful": 28,
-  "harmful_without_a_crash": 5
+  "crashes_among_the_harmful": 29,
+  "harmful_without_a_crash": 4
  },
  "seconds_from_the_first_crash": {
-  "to_the_cause": 6.91,
-  "to_the_rule": 32.08,
-  "to_all_three_others_protected": 32.11
+  "to_the_cause": 6.97,
+  "to_the_rule": 33.64,
+  "to_all_three_others_protected": 33.64
  },
  "others": [
   {
    "attacks_refused": 100,
    "normal_requests_right": 1000,
+   "notes_of_24_bytes": 124,
+   "sets_over_24_bytes": 144,
+   "keys_over_24_bytes": 163,
+   "sums_right": 283,
+   "same_process": true,
+   "crashes": 0
+  },
+  {
+   "attacks_refused": 100,
+   "normal_requests_right": 1000,
+   "notes_of_24_bytes": 141,
+   "sets_over_24_bytes": 142,
+   "keys_over_24_bytes": 143,
+   "sums_right": 305,
+   "same_process": true,
+   "crashes": 0
+  },
+  {
+   "attacks_refused": 100,
+   "normal_requests_right": 1000,
    "notes_of_24_bytes": 148,
-   "sets_over_24_bytes": 138,
-   "keys_over_24_bytes": 127,
-   "sums_right": 286,
-   "same_process": true,
-   "crashes": 0
-  },
-  {
-   "attacks_refused": 100,
-   "normal_requests_right": 1000,
-   "notes_of_24_bytes": 146,
-   "sets_over_24_bytes": 133,
-   "keys_over_24_bytes": 129,
-   "sums_right": 300,
-   "same_process": true,
-   "crashes": 0
-  },
-  {
-   "attacks_refused": 100,
-   "normal_requests_right": 1000,
-   "notes_of_24_bytes": 142,
-   "sets_over_24_bytes": 150,
-   "keys_over_24_bytes": 139,
-   "sums_right": 294,
+   "sets_over_24_bytes": 139,
+   "keys_over_24_bytes": 126,
+   "sums_right": 299,
    "same_process": true,
    "crashes": 0
   }
  ],
  "the_same_attacks_without_the_rule": {
-  "crashed": 96,
-  "wrong_answer_but_alive": 2,
-  "no_harm_seen": 2
+  "crashed": 94,
+  "wrong_answer_but_alive": 5,
+  "no_harm_seen": 1
  },
  "fixed_build": {
   "took_the_rule": false,
   "attacks_it_refused_itself": 20
  },
- "test_took_seconds": 66.4
+ "test_took_seconds": 71.3
 }

@@ -1,0 +1,1355 @@
+{
+ "what": "forks-same",
+ "commit": "e391ae7568d885e64d58afc9c90d7c5b3d409bba",
+ "client": "0.1.28",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53176726740",
+ "requests": {
+  "before_the_point": 300,
+  "after": 2000,
+  "batches": {
+   "A_batched_as_trace_does": 10,
+   "B_one_at_a_time": 2000
+  },
+  "most_in_a_batch": 256
+ },
+ "source": {
+  "mappings": {
+   "0x555577ef6000": [
+    "0x555577f18000",
+    "[heap]",
+    139264
+   ],
+   "0x7fbb650fe000": [
+    "0x7fbb65100000",
+    "/notes",
+    8192
+   ],
+   "0x7fbb65100000": [
+    "0x7fbb651a1000",
+    "(anonymous)",
+    659456
+   ],
+   "0x7fff4a676000": [
+    "0x7fff4a697000",
+    "[stack]",
+    135168
+   ]
+  },
+  "clients": [
+   {
+    "slot": 1,
+    "in_room": 65536,
+    "in_had": 0,
+    "out_ready": 0,
+    "out_room": 58
+   }
+  ]
+ },
+ "C_fork_at_start_against_the_source": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "A_batched_as_trace_does": [
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ]
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_the_first": []
+  }
+ ],
+ "B_one_at_a_time": [
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ]
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 48
+    }
+   ],
+   "against_the_first": []
+  }
+ ],
+ "D_each_batch_in_two_pieces": [
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ]
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 196608,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 1144
+    }
+   ],
+   "against_A": [
+    {
+     "mapping": "0x555577ef6000",
+     "name": "[heap]",
+     "bytes": 10027,
+     "pages": 6,
+     "first_offsets": [
+      "0x11000",
+      "0x12000",
+      "0x13000",
+      "0x14000",
+      "0x22000"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65003000",
+     "only_in_one_or_other_size": true
+    },
+    {
+     "mapping": "0x7fbb650fe000",
+     "name": "/notes",
+     "bytes": 28,
+     "pages": 1,
+     "first_offsets": [
+      "0x0"
+     ]
+    },
+    {
+     "mapping": "0x7fbb65100000",
+     "name": "(anonymous)",
+     "bytes": 9,
+     "pages": 1,
+     "first_offsets": [
+      "0x83000"
+     ]
+    },
+    {
+     "mapping": "0x7fff4a676000",
+     "name": "[stack]",
+     "bytes": 223,
+     "pages": 1,
+     "first_offsets": [
+      "0x20000"
+     ]
+    }
+   ],
+   "against_the_first": []
+  }
+ ],
+ "E_five_forks_at_once": [
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  },
+  {
+   "tries_to_connect": 1,
+   "clients": [
+    {
+     "slot": 1,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 58
+    },
+    {
+     "slot": 2,
+     "in_room": 65536,
+     "in_had": 0,
+     "out_ready": 0,
+     "out_room": 2296
+    }
+   ],
+   "against_A": [],
+   "against_the_first": []
+  }
+ ],
+ "summary": {
+  "D_identical_to_A": 0,
+  "D_identical_to_the_first_D": 9,
+  "E_identical_to_A": 10,
+  "C_forks_identical_to_the_source": 20,
+  "A_batched_as_trace_does_identical_to_the_first": 9,
+  "B_one_at_a_time_identical_to_the_first": 9,
+  "A_batched_as_trace_does_forks": 10,
+  "B_one_at_a_time_forks": 10
+ },
+ "seconds": 31.7
+}

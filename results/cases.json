@@ -1,13 +1,13 @@
 {
  "what": "cases",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
-  "kernel": "7.0.0-1021-aws",
-  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
   "cpus": 4
  },
  "corrupted_before_the_point": "trigger blocked, all 41 confirmed writes kept, 20 requests replayed, reported that it may still be corrupted, and it was: a reworded trigger crashed it again",
@@ -15,5 +15,5 @@
  "4_damaged_points": "stopped after 4 points: the server dies again on requests it had answered, from each of the last 4 points: this needs Trace",
  "control_a_changed_reply": "stopped, and named the request",
  "control_without_the_block": "5 tries, 5 crashes",
- "test_took_seconds": 34.2
+ "test_took_seconds": 43.3
 }

@@ -1,0 +1,486 @@
+{
+ "what": "trace-runs-4",
+ "passed": true,
+ "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpus": 4
+ },
+ "runs": [
+  {
+   "seed": "53095717472-4-0",
+   "bad_request": 32,
+   "trigger": 147,
+   "note_bytes": 34,
+   "notes_of_24_bytes": 21,
+   "notes_that_overwrite": 59,
+   "latest_point": 147,
+   "point_used": 7,
+   "needed_an_older_point": true,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 9.54,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     115,
+     15,
+     137,
+     65,
+     108
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.16
+    },
+    {
+     "what": "does it crash again",
+     "point": 147,
+     "requests": 1,
+     "batches": 1,
+     "crashed": true,
+     "seconds": 0.242
+    },
+    {
+     "what": "find the instruction",
+     "point": 147,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0
+    },
+    {
+     "what": "find the address",
+     "point": 147,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0
+    },
+    {
+     "what": "watch the address",
+     "point": 147,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0,
+     "address": "0x55557c722e70",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 60,
+     "requests": 87,
+     "batches": 87,
+     "seconds": 0.101
+    },
+    {
+     "what": "watch the address",
+     "point": 60,
+     "requests": 87,
+     "batches": 87,
+     "seconds": 0.112,
+     "address": "0x55557c722e70",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 7,
+     "requests": 140,
+     "batches": 140,
+     "seconds": 0.183
+    },
+    {
+     "what": "watch the address",
+     "point": 7,
+     "requests": 140,
+     "batches": 140,
+     "seconds": 0.187,
+     "address": "0x55557c732ea0",
+     "writes": 4
+    }
+   ]
+  },
+  {
+   "seed": "53095717472-4-1",
+   "bad_request": 53,
+   "trigger": 82,
+   "note_bytes": 33,
+   "notes_of_24_bytes": 18,
+   "notes_that_overwrite": 67,
+   "latest_point": 82,
+   "point_used": 0,
+   "needed_an_older_point": true,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 8.8,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     50,
+     58,
+     67,
+     2,
+     62
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.196
+    },
+    {
+     "what": "does it crash again",
+     "point": 82,
+     "requests": 1,
+     "batches": 1,
+     "crashed": true,
+     "seconds": 0.159
+    },
+    {
+     "what": "find the instruction",
+     "point": 82,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0
+    },
+    {
+     "what": "find the address",
+     "point": 82,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0
+    },
+    {
+     "what": "watch the address",
+     "point": 82,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0,
+     "address": "0x555588658640",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 0,
+     "requests": 82,
+     "batches": 1,
+     "seconds": 0.01
+    },
+    {
+     "what": "watch the address",
+     "point": 0,
+     "requests": 82,
+     "batches": 1,
+     "seconds": 0.029,
+     "address": "0x5555886687a0",
+     "writes": 3
+    },
+    {
+     "what": "find the address",
+     "point": 0,
+     "requests": 82,
+     "batches": 82,
+     "seconds": 0.079
+    },
+    {
+     "what": "watch the address",
+     "point": 0,
+     "requests": 82,
+     "batches": 82,
+     "seconds": 0.116,
+     "address": "0x555588668670",
+     "writes": 3
+    }
+   ]
+  },
+  {
+   "seed": "53095717472-4-2",
+   "bad_request": 69,
+   "trigger": 185,
+   "note_bytes": 38,
+   "notes_of_24_bytes": 16,
+   "notes_that_overwrite": 67,
+   "latest_point": 176,
+   "point_used": 0,
+   "needed_an_older_point": true,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 9.92,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     64,
+     162,
+     46,
+     157,
+     149
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.156
+    },
+    {
+     "what": "does it crash again",
+     "point": 176,
+     "requests": 10,
+     "batches": 10,
+     "crashed": true,
+     "seconds": 0.211
+    },
+    {
+     "what": "find the instruction",
+     "point": 176,
+     "requests": 9,
+     "batches": 9,
+     "seconds": 0.01
+    },
+    {
+     "what": "find the address",
+     "point": 176,
+     "requests": 9,
+     "batches": 9,
+     "seconds": 0.01
+    },
+    {
+     "what": "watch the address",
+     "point": 176,
+     "requests": 9,
+     "batches": 9,
+     "seconds": 0.02,
+     "address": "0x5555627faa50",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 130,
+     "requests": 55,
+     "batches": 55,
+     "seconds": 0.083
+    },
+    {
+     "what": "watch the address",
+     "point": 130,
+     "requests": 55,
+     "batches": 55,
+     "seconds": 0.083,
+     "address": "0x5555627faa50",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 0,
+     "requests": 185,
+     "batches": 185,
+     "seconds": 0.196
+    },
+    {
+     "what": "watch the address",
+     "point": 0,
+     "requests": 185,
+     "batches": 185,
+     "seconds": 0.258,
+     "address": "0x55556280aa80",
+     "writes": 6
+    }
+   ]
+  },
+  {
+   "seed": "53095717472-4-3",
+   "bad_request": 63,
+   "trigger": 185,
+   "note_bytes": 40,
+   "notes_of_24_bytes": 23,
+   "notes_that_overwrite": 72,
+   "latest_point": 119,
+   "point_used": 42,
+   "needed_an_older_point": true,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 9.61,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     107,
+     178,
+     110,
+     159,
+     142
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.26
+    },
+    {
+     "what": "does it crash again",
+     "point": 119,
+     "requests": 67,
+     "batches": 2,
+     "crashed": true,
+     "seconds": 0.165
+    },
+    {
+     "what": "find the instruction",
+     "point": 119,
+     "requests": 66,
+     "batches": 1,
+     "seconds": 0.003
+    },
+    {
+     "what": "find the address",
+     "point": 119,
+     "requests": 66,
+     "batches": 1,
+     "seconds": 0.003
+    },
+    {
+     "what": "watch the address",
+     "point": 119,
+     "requests": 66,
+     "batches": 1,
+     "seconds": 0.014,
+     "address": "0x55555a4bbe00",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 42,
+     "requests": 143,
+     "batches": 1,
+     "seconds": 0.003
+    },
+    {
+     "what": "watch the address",
+     "point": 42,
+     "requests": 143,
+     "batches": 1,
+     "seconds": 0.039,
+     "address": "0x55555a4bbe00",
+     "writes": 7
+    },
+    {
+     "what": "find the address",
+     "point": 42,
+     "requests": 143,
+     "batches": 143,
+     "seconds": 0.154
+    },
+    {
+     "what": "watch the address",
+     "point": 42,
+     "requests": 143,
+     "batches": 143,
+     "seconds": 0.208,
+     "address": "0x55555a4bbe00",
+     "writes": 7
+    }
+   ]
+  },
+  {
+   "seed": "53095717472-4-4",
+   "bad_request": 128,
+   "trigger": 145,
+   "note_bytes": 33,
+   "notes_of_24_bytes": 15,
+   "notes_that_overwrite": 64,
+   "latest_point": 103,
+   "point_used": 103,
+   "needed_an_older_point": false,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 5.74,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     134,
+     118,
+     110,
+     112,
+     121
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.157
+    },
+    {
+     "what": "does it crash again",
+     "point": 103,
+     "requests": 43,
+     "batches": 43,
+     "crashed": true,
+     "seconds": 0.265
+    },
+    {
+     "what": "find the instruction",
+     "point": 103,
+     "requests": 42,
+     "batches": 42,
+     "seconds": 0.052
+    },
+    {
+     "what": "find the address",
+     "point": 103,
+     "requests": 42,
+     "batches": 42,
+     "seconds": 0.051
+    },
+    {
+     "what": "watch the address",
+     "point": 103,
+     "requests": 42,
+     "batches": 42,
+     "seconds": 0.081,
+     "address": "0x55555b475280",
+     "writes": 3
+    }
+   ]
+  }
+ ],
+ "installing_gdb_seconds": 18.9,
+ "needed_an_older_point": 4,
+ "test_took_seconds": 69.7
+}

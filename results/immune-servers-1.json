@@ -1,34 +1,35 @@
 {
  "what": "immune-servers-1",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
-  "kernel": "7.0.0-1021-aws",
-  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
   "cpus": 4
  },
- "installing_gdb_seconds": 11.3,
+ "installing_gdb_seconds": 15.2,
  "rule": {
   "what": "rule made",
   "rule": "NOTE with more than 24 bytes in argument 2",
   "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
-  "variations": 47,
-  "harmful": 31,
-  "forks": 71,
+  "variations": 50,
+  "refused_though_harmless_every_time": [],
+  "harmful": 36,
+  "forks": 73,
   "addresses_moved_for_requests_of": [],
   "seconds_in_all_forks": {
-   "starting": 15.7,
-   "attaching gdb": 29.0,
-   "all": 49.3
+   "starting": 24.9,
+   "attaching gdb": 64.4,
+   "all": 93.8
   },
-  "seconds": 20.33,
+  "seconds": 37.63,
   "log_checked": {
    "confirmed_requests": 204,
    "would_be_refused": [
-    48
+    148
    ],
    "of_these_harmless": 0
   },
@@ -38,7 +39,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -55,7 +56,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "note",
     "harmful": true,
@@ -72,7 +73,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "nOtE",
     "harmful": true,
@@ -89,7 +90,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "NoTe",
     "harmful": true,
@@ -106,7 +107,7 @@
     "bytes": [
      4,
      1,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -123,7 +124,7 @@
     "bytes": [
      4,
      200,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -140,7 +141,7 @@
     "bytes": [
      4,
      4096,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -157,7 +158,7 @@
     "bytes": [
      4,
      65536,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -174,7 +175,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -191,7 +192,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -208,7 +209,58 @@
     "bytes": [
      4,
      3,
-     37
+     32
+    ],
+    "command": "NOTE",
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "touched_by": [],
+    "trigger_crashes": true,
+    "trigger_reply": null,
+    "replies_changed": []
+   },
+   {
+    "varied": "case of argument 1",
+    "bytes": [
+     4,
+     3,
+     32
+    ],
+    "command": "NOTE",
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "touched_by": [],
+    "trigger_crashes": true,
+    "trigger_reply": null,
+    "replies_changed": []
+   },
+   {
+    "varied": "case of argument 1",
+    "bytes": [
+     4,
+     3,
+     32
+    ],
+    "command": "NOTE",
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "touched_by": [],
+    "trigger_crashes": true,
+    "trigger_reply": null,
+    "replies_changed": []
+   },
+   {
+    "varied": "case of argument 1",
+    "bytes": [
+     4,
+     3,
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -228,6 +280,10 @@
      1
     ],
     "command": "NOTE",
+    "numbers": [
+     null,
+     3
+    ],
     "harmful": false,
     "why": [],
     "touched_by": [
@@ -248,7 +304,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568909",
+    "trigger_reply": ":2143",
     "replies_changed": []
    },
    {
@@ -307,7 +363,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -324,7 +380,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -341,7 +397,7 @@
     "bytes": [
      4,
      3,
-     37
+     32
     ],
     "command": "NOTE",
     "harmful": true,
@@ -358,7 +414,7 @@
     "bytes": [
      4,
      3,
-     10
+     8
     ],
     "command": "NOTE",
     "harmful": false,
@@ -381,7 +437,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    },
    {
@@ -389,7 +445,7 @@
     "bytes": [
      4,
      3,
-     19
+     16
     ],
     "command": "NOTE",
     "harmful": false,
@@ -412,7 +468,76 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
+    "replies_changed": []
+   },
+   {
+    "varied": "length of argument 2",
+    "bytes": [
+     4,
+     3,
+     24
+    ],
+    "command": "NOTE",
+    "harmful": false,
+    "why": [],
+    "touched_by": [
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 80
+     }
+    ],
+    "trigger_crashes": false,
+    "trigger_reply": ":40116",
+    "replies_changed": []
+   },
+   {
+    "varied": "length of argument 2",
+    "bytes": [
+     4,
+     3,
+     26
+    ],
+    "command": "NOTE",
+    "harmful": true,
+    "why": [
+     "writes to the address"
+    ],
+    "touched_by": [
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 76
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 80
+     },
+     {
+      "function": "take_note",
+      "file": "notes.c",
+      "line": 82
+     }
+    ],
+    "trigger_crashes": false,
+    "trigger_reply": ":2140",
     "replies_changed": []
    },
    {
@@ -437,61 +562,16 @@
     "bytes": [
      4,
      3,
-     21
+     30
     ],
     "command": "NOTE",
-    "harmful": false,
-    "why": [],
-    "touched_by": [
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 80
-     }
+    "harmful": true,
+    "why": [
+     "crash"
     ],
-    "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
-    "replies_changed": []
-   },
-   {
-    "varied": "length of argument 2",
-    "bytes": [
-     4,
-     3,
-     23
-    ],
-    "command": "NOTE",
-    "harmful": false,
-    "why": [],
-    "touched_by": [
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 80
-     }
-    ],
-    "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "touched_by": [],
+    "trigger_crashes": true,
+    "trigger_reply": null,
     "replies_changed": []
    },
    {
@@ -529,38 +609,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":71469490374341",
-    "replies_changed": []
-   },
-   {
-    "varied": "length of argument 2",
-    "bytes": [
-     4,
-     3,
-     24
-    ],
-    "command": "NOTE",
-    "harmful": false,
-    "why": [],
-    "touched_by": [
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 76
-     },
-     {
-      "function": "take_note",
-      "file": "notes.c",
-      "line": 80
-     }
-    ],
-    "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":2164828",
     "replies_changed": []
    },
    {
@@ -591,7 +640,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568967",
+    "trigger_reply": ":2206",
     "replies_changed": []
    },
    {
@@ -622,7 +671,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568901",
+    "trigger_reply": ":2140",
     "replies_changed": []
    },
    {
@@ -653,7 +702,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568901",
+    "trigger_reply": ":2140",
     "replies_changed": []
    },
    {
@@ -691,7 +740,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":3530822109093037765",
+    "trigger_reply": ":2377900603251624028",
     "replies_changed": []
    },
    {
@@ -729,7 +778,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":4702111235709552646",
+    "trigger_reply": ":27837",
     "replies_changed": []
    },
    {
@@ -767,7 +816,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":-8548851885966358843",
+    "trigger_reply": ":2164828",
     "replies_changed": []
    },
    {
@@ -951,7 +1000,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    },
    {
@@ -982,7 +1031,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    },
    {
@@ -1013,7 +1062,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    },
    {
@@ -1044,7 +1093,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    },
    {
@@ -1075,7 +1124,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    },
    {
@@ -1106,7 +1155,7 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    },
    {
@@ -1137,58 +1186,58 @@
      }
     ],
     "trigger_crashes": false,
-    "trigger_reply": ":1234568984",
+    "trigger_reply": ":40116",
     "replies_changed": []
    }
   ],
-  "crashes_among_the_harmful": 27,
-  "harmful_without_a_crash": 4
+  "crashes_among_the_harmful": 31,
+  "harmful_without_a_crash": 5
  },
  "seconds_from_the_first_crash": {
-  "to_the_cause": 6.19,
-  "to_the_rule": 26.52,
-  "to_all_three_others_protected": 26.56
+  "to_the_cause": 6.74,
+  "to_the_rule": 44.37,
+  "to_all_three_others_protected": 44.4
  },
  "others": [
   {
    "attacks_refused": 100,
    "normal_requests_right": 1000,
-   "notes_of_24_bytes": 120,
-   "sets_over_24_bytes": 146,
-   "keys_over_24_bytes": 136,
-   "sums_right": 307,
+   "notes_of_24_bytes": 143,
+   "sets_over_24_bytes": 151,
+   "keys_over_24_bytes": 151,
+   "sums_right": 292,
    "same_process": true,
    "crashes": 0
   },
   {
    "attacks_refused": 100,
    "normal_requests_right": 1000,
-   "notes_of_24_bytes": 139,
-   "sets_over_24_bytes": 136,
-   "keys_over_24_bytes": 129,
-   "sums_right": 290,
+   "notes_of_24_bytes": 125,
+   "sets_over_24_bytes": 148,
+   "keys_over_24_bytes": 140,
+   "sums_right": 299,
    "same_process": true,
    "crashes": 0
   },
   {
    "attacks_refused": 100,
    "normal_requests_right": 1000,
-   "notes_of_24_bytes": 147,
-   "sets_over_24_bytes": 137,
-   "keys_over_24_bytes": 156,
-   "sums_right": 304,
+   "notes_of_24_bytes": 132,
+   "sets_over_24_bytes": 140,
+   "keys_over_24_bytes": 138,
+   "sums_right": 296,
    "same_process": true,
    "crashes": 0
   }
  ],
  "the_same_attacks_without_the_rule": {
-  "crashed": 97,
-  "wrong_answer_but_alive": 1,
-  "no_harm_seen": 2
+  "crashed": 96,
+  "wrong_answer_but_alive": 3,
+  "no_harm_seen": 1
  },
  "fixed_build": {
   "took_the_rule": false,
   "attacks_it_refused_itself": 20
  },
- "test_took_seconds": 54.9
+ "test_took_seconds": 85.0
 }

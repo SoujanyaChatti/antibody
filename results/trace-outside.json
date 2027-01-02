@@ -1,0 +1,459 @@
+{
+ "what": "trace-outside",
+ "passed": true,
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 4
+ },
+ "gdb_in_the_machines": false,
+ "prlimit_in_the_machines": true,
+ "processors_in_the_machines": 1,
+ "runs": [
+  {
+   "seed": "53254870882-outside-0",
+   "bad_request": 149,
+   "trigger": 170,
+   "note_bytes": 39,
+   "notes_of_24_bytes": 21,
+   "notes_that_overwrite": 70,
+   "latest_point": 159,
+   "point_used": 11,
+   "needed_an_older_point": true,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 7.79,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     150,
+     135,
+     168,
+     138,
+     108
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.138
+    },
+    {
+     "what": "does it crash again",
+     "point": 159,
+     "requests": 12,
+     "batches": 12,
+     "crashed": true,
+     "seconds": 0.133
+    },
+    {
+     "what": "find the instruction, from a core file",
+     "point": 159,
+     "requests": 11,
+     "batches": 11,
+     "seconds": 0.007
+    },
+    {
+     "what": "find the address, stopped at the load from outside the machine",
+     "point": 159,
+     "requests": 11,
+     "batches": 11,
+     "seconds": 0.092
+    },
+    {
+     "what": "watch the address, from outside the machine",
+     "point": 159,
+     "requests": 11,
+     "batches": 11,
+     "seconds": 0.093,
+     "address": "0x5555794f6a70",
+     "writes": 0,
+     "by": "the VMM"
+    },
+    {
+     "what": "find the address, stopped at the load from outside the machine",
+     "point": 11,
+     "requests": 159,
+     "batches": 159,
+     "seconds": 1.278
+    },
+    {
+     "what": "watch the address, from outside the machine",
+     "point": 11,
+     "requests": 159,
+     "batches": 159,
+     "seconds": 1.34,
+     "address": "0x555579506aa0",
+     "writes": 5,
+     "by": "the VMM",
+     "last_write": {
+      "rip": "0x7f1752079571",
+      "cpu": "0",
+      "stack": "0x7f175206004f,0x5555794f5adb,0x27,0x5555794f5ad2,0x2,0x0,0x555579505af0,0x555579506a80",
+      "unread": "none",
+      "program": [
+       "0x7f1752056000",
+       "0x7f175211a000"
+      ]
+     }
+    }
+   ],
+   "watched_by": [
+    "the VMM"
+   ],
+   "last_write_on_processor": [
+    "0"
+   ]
+  },
+  {
+   "seed": "53254870882-outside-1",
+   "bad_request": 168,
+   "trigger": 174,
+   "note_bytes": 39,
+   "notes_of_24_bytes": 17,
+   "notes_that_overwrite": 68,
+   "latest_point": 173,
+   "point_used": 114,
+   "needed_an_older_point": true,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 5.35,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     123,
+     166,
+     120,
+     133,
+     118
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.158
+    },
+    {
+     "what": "does it crash again",
+     "point": 173,
+     "requests": 2,
+     "batches": 2,
+     "crashed": true,
+     "seconds": 0.168
+    },
+    {
+     "what": "find the instruction, from a core file",
+     "point": 173,
+     "requests": 1,
+     "batches": 1,
+     "seconds": 0.001
+    },
+    {
+     "what": "find the address, stopped at the load from outside the machine",
+     "point": 173,
+     "requests": 1,
+     "batches": 1,
+     "seconds": 0.009
+    },
+    {
+     "what": "watch the address, from outside the machine",
+     "point": 173,
+     "requests": 1,
+     "batches": 1,
+     "seconds": 0.009,
+     "address": "0x55555bc9d310",
+     "writes": 0,
+     "by": "the VMM"
+    },
+    {
+     "what": "find the address, stopped at the load from outside the machine",
+     "point": 114,
+     "requests": 60,
+     "batches": 60,
+     "seconds": 0.511
+    },
+    {
+     "what": "watch the address, from outside the machine",
+     "point": 114,
+     "requests": 60,
+     "batches": 60,
+     "seconds": 0.518,
+     "address": "0x55555bc9d310",
+     "writes": 8,
+     "by": "the VMM",
+     "last_write": {
+      "rip": "0x7f61d1dbf571",
+      "cpu": "0",
+      "stack": "0x7f61d1da604f,0x55555bc9da7b,0x27,0x55555bc9da72,0x2,0x0,0x55555bc9cc00,0x55555bc9d2f0",
+      "unread": "none",
+      "program": [
+       "0x7f61d1d9c000",
+       "0x7f61d1e60000"
+      ]
+     }
+    }
+   ],
+   "watched_by": [
+    "the VMM"
+   ],
+   "last_write_on_processor": [
+    "0"
+   ]
+  },
+  {
+   "seed": "53254870882-outside-2",
+   "bad_request": 20,
+   "trigger": 137,
+   "note_bytes": 30,
+   "notes_of_24_bytes": 13,
+   "notes_that_overwrite": 56,
+   "latest_point": 0,
+   "point_used": 0,
+   "needed_an_older_point": false,
+   "method": "watchpoint",
+   "line": 82,
+   "seconds": 6.89,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     50,
+     23,
+     87,
+     29,
+     41
+    ],
+    "proven": true
+   },
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.158
+    },
+    {
+     "what": "does it crash again",
+     "point": 0,
+     "requests": 138,
+     "batches": 138,
+     "crashed": true,
+     "seconds": 0.381
+    },
+    {
+     "what": "find the instruction, from a core file",
+     "point": 0,
+     "requests": 137,
+     "batches": 137,
+     "seconds": 0.094
+    },
+    {
+     "what": "find the address, stopped at the load from outside the machine",
+     "point": 0,
+     "requests": 137,
+     "batches": 137,
+     "seconds": 1.137
+    },
+    {
+     "what": "watch the address, from outside the machine",
+     "point": 0,
+     "requests": 137,
+     "batches": 137,
+     "seconds": 1.138,
+     "address": "0x55555c18afa0",
+     "writes": 4,
+     "by": "the VMM",
+     "last_write": {
+      "rip": "0x7f25f9ba7554",
+      "cpu": "0",
+      "stack": "0x7f25f9b8e04f,0x55555c17a4fb,0x1e,0x55555c17a4f2,0x2,0x0,0x55555c18a970,0x55555c18af80",
+      "unread": "none",
+      "program": [
+       "0x7f25f9b84000",
+       "0x7f25f9c48000"
+      ]
+     }
+    }
+   ],
+   "watched_by": [
+    "the VMM"
+   ],
+   "last_write_on_processor": [
+    "0"
+   ]
+  }
+ ],
+ "control_no_watch": {
+  "seed": "outside-control",
+  "bad_request": 80,
+  "trigger": 119,
+  "note_bytes": 37,
+  "notes_of_24_bytes": 22,
+  "notes_that_overwrite": 71,
+  "latest_point": 109,
+  "point_used": 0,
+  "needed_an_older_point": true,
+  "method": "leaving requests out",
+  "line": null,
+  "seconds": 6.78,
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    32,
+    55,
+    115,
+    65,
+    20
+   ],
+   "proven": true
+  },
+  "replays": [
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.239
+   },
+   {
+    "what": "does it crash again",
+    "point": 109,
+    "requests": 11,
+    "batches": 11,
+    "crashed": true,
+    "seconds": 0.302
+   },
+   {
+    "what": "find the instruction, from a core file",
+    "point": 109,
+    "requests": 10,
+    "batches": 10,
+    "seconds": 0.007
+   },
+   {
+    "what": "the trigger alone",
+    "point": 109,
+    "requests": 1,
+    "crashed": true,
+    "seconds": 0.18
+   },
+   {
+    "what": "the trigger alone",
+    "point": 0,
+    "requests": 1,
+    "crashed": false,
+    "seconds": 0.22
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 120,
+    "crashed": true,
+    "seconds": 0.24
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 61,
+    "crashed": false,
+    "seconds": 0.233
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 60,
+    "crashed": true,
+    "seconds": 0.217
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 31,
+    "crashed": true,
+    "seconds": 0.175
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 16,
+    "crashed": false,
+    "seconds": 0.147
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 16,
+    "crashed": true,
+    "seconds": 0.201
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 9,
+    "crashed": true,
+    "seconds": 0.167
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 5,
+    "crashed": false,
+    "seconds": 0.139
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 5,
+    "crashed": true,
+    "seconds": 0.167
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 3,
+    "crashed": true,
+    "seconds": 0.142
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 2,
+    "crashed": false,
+    "seconds": 0.165
+   },
+   {
+    "what": "leave requests out",
+    "point": 0,
+    "requests": 2,
+    "crashed": true,
+    "seconds": 0.163
+   }
+  ],
+  "why": "the watch was set by 0 machines, not one: is the VMM the patched one?"
+ },
+ "test_took_seconds": 67.3
+}

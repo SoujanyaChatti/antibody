@@ -1,0 +1,95 @@
+{
+ "what": "everything-clients-1",
+ "passed": true,
+ "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 16.7,
+ "clients": 100,
+ "confirmed_writes_checked": 841200,
+ "wrong": 0,
+ "values_read_back": 280600,
+ "dropped_connections": 0,
+ "cleansed": {
+  "what": "cleansed",
+  "at": 1798782198.6380193,
+  "removed": [
+   {
+    "request": 68402,
+    "said": "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   }
+  ],
+  "point": 68302,
+  "replayed": 1035400,
+  "pause": 0.0043,
+  "of_it_until_quiet": 0.0009,
+  "replayed_in_the_pause": 300,
+  "points_dropped": 1,
+  "clock": 916.476269197,
+  "seconds": 8.54
+ },
+ "unblocked": {
+  "what": "unblocked",
+  "at": 1798782199.164293,
+  "request": "SUM bad",
+  "point": 1103804,
+  "answer_in_a_fork": ":6"
+ },
+ "slowest_answer_around_the_switch_seconds": 0.007,
+ "trigger_answered_after_it": 6,
+ "requests_in_the_log": 1402210,
+ "second_crash": {
+  "what": "recovered",
+  "at": 1798782199.8549402,
+  "seconds": 0.317,
+  "confirmed": 1106208,
+  "point": 1103804,
+  "replayed": 2404,
+  "starts": 1,
+  "stepped_back": 0,
+  "triggers": [],
+  "may_still_be_corrupted": true,
+  "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+ },
+ "rule": {
+  "what": "rule made",
+  "at": 1798782190.0957124,
+  "rule": "NOTE with more than 24 bytes in argument 2",
+  "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
+  "variations": 41,
+  "harmful": 28,
+  "forks": 64,
+  "addresses_moved_for_requests_of": [
+   [
+    4,
+    1,
+    24
+   ],
+   [
+    4,
+    4096,
+    24
+   ]
+  ],
+  "seconds_in_all_forks": {
+   "starting": 18.6,
+   "attaching gdb": 52.6,
+   "all": 76.8
+  },
+  "seconds": 31.85,
+  "log_checked": {
+   "confirmed_requests": 979404,
+   "would_be_refused": [
+    68402
+   ],
+   "of_these_harmless": 0
+  }
+ },
+ "test_took_seconds": 99.8
+}

@@ -1,0 +1,63 @@
+{
+ "what": "stress-three",
+ "passed": true,
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 18.2,
+ "causes": [
+  {
+   "key": "alpha",
+   "found": true,
+   "by": "watchpoint",
+   "line": 82,
+   "trace_seconds": 29.05,
+   "replayed_from_the_point": 58704,
+   "end": "unblocked",
+   "why_not": null
+  },
+  {
+   "key": "beta",
+   "found": true,
+   "by": "watchpoint",
+   "line": 82,
+   "trace_seconds": 221.19,
+   "replayed_from_the_point": 1109707,
+   "end": "unblocked",
+   "why_not": null
+  },
+  {
+   "key": "gamma",
+   "found": true,
+   "by": "watchpoint",
+   "line": 82,
+   "trace_seconds": 844.0,
+   "replayed_from_the_point": 4461706,
+   "end": "not cleansed",
+   "why_not": "the copy did not catch up with the clients in 120 s"
+  }
+ ],
+ "sums_afterwards": {
+  "alpha": ":0",
+  "beta": ":2",
+  "gamma": "-ERR antibody: this request crashed the server and is blocked"
+ },
+ "traces": 3,
+ "rules": [
+  "NOTE with more than 24 bytes in argument 2"
+ ],
+ "clients": 100,
+ "confirmed_incr_checked_by_the_counters": 8450100,
+ "confirmed_set_checked_one_by_one": 10000,
+ "confirmed_set_overwritten_later": 8440100,
+ "values_read_back": 10100,
+ "wrong": 0,
+ "dropped_connections": 0,
+ "test_took_seconds": 1337.6
+}

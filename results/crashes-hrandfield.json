@@ -1,0 +1,540 @@
+{
+ "what": "crashes-hrandfield",
+ "passed": true,
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "pool_mib_used_before_and_after": [
+  512,
+  4480
+ ],
+ "summary": {
+  "recovery_seconds": {
+   "count": 20,
+   "median": 1.805,
+   "min": 0.863,
+   "max": 5.1
+  },
+  "replayed": {
+   "count": 20,
+   "median": 70701.0,
+   "min": 12101,
+   "max": 115502
+  },
+  "rounds_with_the_corruption_inside_the_point": 0,
+  "pause_per_capture_seconds": {
+   "count": 19,
+   "median": 0.0861,
+   "min": 0.0729,
+   "max": 0.1256
+  },
+  "before_it_until_no_request_was_open_seconds": {
+   "count": 19,
+   "median": 0.0015,
+   "min": 0.0,
+   "max": 3.527
+  }
+ },
+ "clients": 100,
+ "crashes": 20,
+ "seconds": 173.0,
+ "confirmed_writes_checked": 1692620,
+ "values_read_back": 846420,
+ "wrong": 0,
+ "dropped_connections": 0,
+ "slowest_answer_seconds": 5.17,
+ "requests_in_the_log": 2539061,
+ "rounds": [
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868231.792015,
+   "seconds": 1.002,
+   "confirmed": 43802,
+   "point": 0,
+   "replayed": 43802,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:0 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868235.6723497,
+   "seconds": 1.46,
+   "confirmed": 76304,
+   "point": 0,
+   "replayed": 76303,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:1 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868247.5855117,
+   "seconds": 1.892,
+   "confirmed": 215306,
+   "point": 104005,
+   "replayed": 111301,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:2 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868249.6309948,
+   "seconds": 0.863,
+   "confirmed": 229308,
+   "point": 217207,
+   "replayed": 12101,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:3 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868259.2014756,
+   "seconds": 2.192,
+   "confirmed": 332710,
+   "point": 217207,
+   "replayed": 115502,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:4 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868267.1666677,
+   "seconds": 1.67,
+   "confirmed": 418512,
+   "point": 332811,
+   "replayed": 85701,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:5 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868276.1396158,
+   "seconds": 1.563,
+   "confirmed": 520814,
+   "point": 449213,
+   "replayed": 71601,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:6 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868285.792178,
+   "seconds": 1.653,
+   "confirmed": 624416,
+   "point": 562115,
+   "replayed": 62301,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:7 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868294.4478357,
+   "seconds": 1.595,
+   "confirmed": 718918,
+   "point": 676917,
+   "replayed": 42001,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:8 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868305.409149,
+   "seconds": 1.69,
+   "confirmed": 845920,
+   "point": 792220,
+   "replayed": 53700,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:9 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868309.655783,
+   "seconds": 1.961,
+   "confirmed": 877822,
+   "point": 792220,
+   "replayed": 85601,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:10 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868317.6124995,
+   "seconds": 1.914,
+   "confirmed": 957524,
+   "point": 877923,
+   "replayed": 79601,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:11 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868330.4334729,
+   "seconds": 3.615,
+   "confirmed": 1071426,
+   "point": 988125,
+   "replayed": 83301,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:12 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868344.0638535,
+   "seconds": 5.1,
+   "confirmed": 1161628,
+   "point": 1071527,
+   "replayed": 90101,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:13 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868355.8069232,
+   "seconds": 4.223,
+   "confirmed": 1247430,
+   "point": 1161729,
+   "replayed": 85701,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:14 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868363.8513308,
+   "seconds": 2.378,
+   "confirmed": 1317332,
+   "point": 1247531,
+   "replayed": 69801,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:15 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868369.3814292,
+   "seconds": 1.718,
+   "confirmed": 1361034,
+   "point": 1346633,
+   "replayed": 14401,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:16 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868379.70198,
+   "seconds": 1.697,
+   "confirmed": 1472236,
+   "point": 1454036,
+   "replayed": 18200,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:17 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868391.3251107,
+   "seconds": 2.025,
+   "confirmed": 1598038,
+   "point": 1563138,
+   "replayed": 34900,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:18 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "corrupted_before_the_point": false,
+   "what": "recovered",
+   "at": 1798868400.5783603,
+   "seconds": 1.894,
+   "confirmed": 1692440,
+   "point": 1667540,
+   "replayed": 24900,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD hr:19 -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  }
+ ],
+ "points": [
+  {
+   "what": "point",
+   "at": 1798868227.6241019,
+   "position": 0,
+   "held": 0.2315,
+   "until_quiet": 0.0,
+   "waiting": 1
+  },
+  {
+   "what": "point",
+   "at": 1798868237.7121058,
+   "position": 104005,
+   "held": 0.086,
+   "until_quiet": 0.0026,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868247.7918258,
+   "position": 217207,
+   "held": 0.0782,
+   "until_quiet": 0.0023,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868259.287489,
+   "position": 332811,
+   "held": 1.495,
+   "until_quiet": 1.4103,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868269.376169,
+   "position": 449213,
+   "held": 0.0861,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868279.4613082,
+   "position": 562115,
+   "held": 0.0836,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868289.5492713,
+   "position": 676917,
+   "held": 0.0851,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868299.631063,
+   "position": 792220,
+   "held": 0.0806,
+   "until_quiet": 0.0025,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868309.7356453,
+   "position": 877923,
+   "held": 0.1044,
+   "until_quiet": 0.0258,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868319.8108501,
+   "position": 988125,
+   "held": 0.0744,
+   "until_quiet": 0.0015,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868330.5369127,
+   "position": 1071527,
+   "held": 0.7254,
+   "until_quiet": 0.6233,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868344.1833427,
+   "position": 1161729,
+   "held": 3.6452,
+   "until_quiet": 3.527,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868355.913821,
+   "position": 1247531,
+   "held": 1.7297,
+   "until_quiet": 1.624,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868366.0103796,
+   "position": 1346633,
+   "held": 0.0954,
+   "until_quiet": 0.0024,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868376.0930383,
+   "position": 1454036,
+   "held": 0.0797,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868386.1866107,
+   "position": 1563138,
+   "held": 0.0907,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868396.2761657,
+   "position": 1667540,
+   "held": 0.0876,
+   "until_quiet": 0.0,
+   "waiting": 100
+  },
+  {
+   "what": "point",
+   "at": 1798868406.405445,
+   "position": 1807141,
+   "held": 0.1256,
+   "until_quiet": 0.0,
+   "waiting": 500
+  },
+  {
+   "what": "point",
+   "at": 1798868416.5241134,
+   "position": 2071641,
+   "held": 0.1134,
+   "until_quiet": 0.0,
+   "waiting": 500
+  },
+  {
+   "what": "point",
+   "at": 1798868426.6269143,
+   "position": 2344641,
+   "held": 0.096,
+   "until_quiet": 0.0,
+   "waiting": 500
+  }
+ ],
+ "no_point": 0,
+ "stepped_back": 0,
+ "test_took_seconds": 215.8
+}

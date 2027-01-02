@@ -1,8 +1,8 @@
 {
  "what": "trace-controls",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
@@ -10,21 +10,21 @@
   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
   "cpus": 4
  },
- "installing_gdb_seconds": 18.1,
+ "installing_gdb_seconds": 18.3,
  "kill_9_during_a_request": {
   "what": "no cause found",
-  "at": 1798782102.0238926,
+  "at": 1798868247.1936173,
   "found": false,
   "trigger": 31,
   "why": "the same requests do not crash the server again",
-  "seconds": 0.47,
+  "seconds": 0.52,
   "replays": [
    {
     "what": "the trigger alone",
     "point": 0,
     "requests": 1,
     "crashed": false,
-    "seconds": 0.139
+    "seconds": 0.156
    },
    {
     "what": "does it crash again",
@@ -32,7 +32,7 @@
     "requests": 32,
     "batches": 32,
     "crashed": false,
-    "seconds": 0.184
+    "seconds": 0.21
    },
    {
     "what": "does it crash again",
@@ -40,7 +40,7 @@
     "requests": 32,
     "batches": 2,
     "crashed": false,
-    "seconds": 0.143
+    "seconds": 0.155
    }
   ],
   "said": []
@@ -57,18 +57,18 @@
   "needed_an_older_point": true,
   "method": "leaving requests out",
   "line": null,
-  "seconds": 7.29,
+  "seconds": 7.5,
   "prove": {
    "forks_each": 5,
    "crashes_with_it": 5,
    "crashes_without_it": 0,
    "crashes_without_another_request": 5,
    "others_left_out": [
-    101,
-    95,
-    83,
-    16,
-    19
+    82,
+    189,
+    74,
+    164,
+    29
    ],
    "proven": true
   },
@@ -78,7 +78,7 @@
     "point": 0,
     "requests": 1,
     "crashed": false,
-    "seconds": 0.142
+    "seconds": 0.16
    },
    {
     "what": "does it crash again",
@@ -86,14 +86,14 @@
     "requests": 36,
     "batches": 36,
     "crashed": true,
-    "seconds": 0.213
+    "seconds": 0.214
    },
    {
     "what": "find the instruction",
     "point": 159,
     "requests": 35,
     "batches": 35,
-    "seconds": 0.037
+    "seconds": 0.036
    },
    {
     "what": "the trigger alone",
@@ -107,91 +107,91 @@
     "point": 0,
     "requests": 1,
     "crashed": false,
-    "seconds": 0.166
+    "seconds": 0.17
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 195,
     "crashed": true,
-    "seconds": 0.351
+    "seconds": 0.37
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 98,
     "crashed": false,
-    "seconds": 0.276
+    "seconds": 0.266
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 98,
     "crashed": true,
-    "seconds": 0.287
+    "seconds": 0.279
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 50,
     "crashed": true,
-    "seconds": 0.223
+    "seconds": 0.229
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 26,
     "crashed": false,
-    "seconds": 0.189
+    "seconds": 0.217
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 25,
     "crashed": true,
-    "seconds": 0.213
+    "seconds": 0.185
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 13,
     "crashed": true,
-    "seconds": 0.177
+    "seconds": 0.186
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 7,
     "crashed": true,
-    "seconds": 0.183
+    "seconds": 0.169
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 4,
     "crashed": true,
-    "seconds": 0.185
+    "seconds": 0.178
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 3,
     "crashed": true,
-    "seconds": 0.186
+    "seconds": 0.182
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 2,
     "crashed": false,
-    "seconds": 0.178
+    "seconds": 0.184
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 2,
     "crashed": true,
-    "seconds": 0.18
+    "seconds": 0.192
    }
   ],
   "why": "the crash is in code without symbols"
@@ -208,18 +208,18 @@
   "needed_an_older_point": true,
   "method": "leaving requests out",
   "line": null,
-  "seconds": 6.89,
+  "seconds": 7.23,
   "prove": {
    "forks_each": 5,
    "crashes_with_it": 5,
    "crashes_without_it": 0,
    "crashes_without_another_request": 5,
    "others_left_out": [
-    66,
-    5,
-    184,
-    101,
-    127
+    97,
+    159,
+    147,
+    125,
+    4
    ],
    "proven": true
   },
@@ -229,7 +229,7 @@
     "point": 0,
     "requests": 1,
     "crashed": false,
-    "seconds": 0.163
+    "seconds": 0.161
    },
    {
     "what": "does it crash again",
@@ -237,119 +237,119 @@
     "requests": 8,
     "batches": 8,
     "crashed": true,
-    "seconds": 0.166
+    "seconds": 0.196
    },
    {
     "what": "the trigger alone",
     "point": 184,
     "requests": 1,
     "crashed": true,
-    "seconds": 0.17
+    "seconds": 0.197
    },
    {
     "what": "the trigger alone",
     "point": 0,
     "requests": 1,
     "crashed": false,
-    "seconds": 0.185
+    "seconds": 0.155
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 192,
     "crashed": true,
-    "seconds": 0.354
+    "seconds": 0.373
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 97,
     "crashed": false,
-    "seconds": 0.293
+    "seconds": 0.273
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 96,
     "crashed": true,
-    "seconds": 0.271
+    "seconds": 0.292
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 49,
     "crashed": false,
-    "seconds": 0.224
+    "seconds": 0.248
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 48,
     "crashed": true,
-    "seconds": 0.213
+    "seconds": 0.241
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 25,
     "crashed": false,
-    "seconds": 0.201
+    "seconds": 0.237
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 24,
     "crashed": true,
-    "seconds": 0.212
+    "seconds": 0.202
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 13,
     "crashed": true,
-    "seconds": 0.194
+    "seconds": 0.207
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 7,
     "crashed": true,
-    "seconds": 0.185
+    "seconds": 0.203
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 4,
     "crashed": false,
-    "seconds": 0.182
+    "seconds": 0.153
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 4,
     "crashed": true,
-    "seconds": 0.166
+    "seconds": 0.194
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 3,
     "crashed": true,
-    "seconds": 0.196
+    "seconds": 0.177
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 2,
     "crashed": false,
-    "seconds": 0.142
+    "seconds": 0.186
    },
    {
     "what": "leave requests out",
     "point": 0,
     "requests": 2,
     "crashed": true,
-    "seconds": 0.181
+    "seconds": 0.172
    }
   ]
  },
@@ -357,7 +357,7 @@
   {
    "seed": 0,
    "what": "cause found",
-   "at": 1798782125.051429,
+   "at": 1798868271.0432053,
    "found": true,
    "trigger": 66,
    "method": "watchpoint",
@@ -373,11 +373,11 @@
     "crashes_without_it": 0,
     "crashes_without_another_request": 5,
     "others_left_out": [
-     45,
-     65,
-     36,
-     37,
-     49
+     31,
+     46,
+     13,
+     0,
+     5
     ],
     "proven": true
    },
@@ -385,14 +385,14 @@
    "file": "notes.c",
    "line": 82,
    "loaded_by": "mov    0x20(%rax),%rax",
-   "seconds": 5.31,
+   "seconds": 5.42,
    "replays": [
     {
      "what": "the trigger alone",
      "point": 0,
      "requests": 1,
      "crashed": false,
-     "seconds": 0.132
+     "seconds": 0.133
     },
     {
      "what": "does it crash again",
@@ -400,29 +400,29 @@
      "requests": 67,
      "batches": 67,
      "crashed": true,
-     "seconds": 0.25
+     "seconds": 0.255
     },
     {
      "what": "find the instruction",
      "point": 0,
      "requests": 66,
      "batches": 66,
-     "seconds": 0.078
+     "seconds": 0.089
     },
     {
      "what": "find the address",
      "point": 0,
      "requests": 66,
      "batches": 66,
-     "seconds": 0.082
+     "seconds": 0.1
     },
     {
      "what": "watch the address",
      "point": 0,
      "requests": 66,
      "batches": 66,
-     "seconds": 0.119,
-     "address": "0x555569a20f80",
+     "seconds": 0.11,
+     "address": "0x555594d14f80",
      "writes": 4
     }
    ],
@@ -435,7 +435,7 @@
   {
    "seed": 1,
    "what": "cause narrowed down",
-   "at": 1798782159.1830597,
+   "at": 1798868308.524192,
    "found": true,
    "trigger": 86,
    "trail_went_cold": "the crash is in code without symbols",
@@ -456,22 +456,22 @@
     "crashes_without_it": 0,
     "crashes_without_another_request": 5,
     "others_left_out": [
-     46,
-     75,
-     1,
-     10,
-     50
+     77,
+     78,
+     19,
+     55,
+     7
     ],
     "proven": true
    },
-   "seconds": 33.2,
+   "seconds": 36.45,
    "replays": [
     {
      "what": "the trigger alone",
      "point": 0,
      "requests": 1,
      "crashed": false,
-     "seconds": 0.125
+     "seconds": 0.147
     },
     {
      "what": "does it crash again",
@@ -479,259 +479,322 @@
      "requests": 87,
      "batches": 87,
      "crashed": true,
-     "seconds": 0.262
+     "seconds": 0.271
     },
     {
      "what": "find the instruction",
      "point": 0,
      "requests": 86,
      "batches": 86,
-     "seconds": 0.111
+     "seconds": 0.113
     },
     {
      "what": "the trigger alone",
      "point": 0,
      "requests": 1,
      "crashed": false,
-     "seconds": 0.146
+     "seconds": 0.157
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 87,
      "crashed": true,
-     "seconds": 0.254
+     "seconds": 0.242
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 44,
      "crashed": false,
-     "seconds": 0.223
+     "seconds": 0.227
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 44,
      "crashed": false,
-     "seconds": 0.231
+     "seconds": 0.22
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 23,
      "crashed": false,
-     "seconds": 0.202
+     "seconds": 0.208
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 23,
      "crashed": false,
-     "seconds": 0.182
+     "seconds": 0.191
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 23,
      "crashed": false,
-     "seconds": 0.187
+     "seconds": 0.203
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 21,
      "crashed": false,
-     "seconds": 0.18
+     "seconds": 0.198
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 65,
      "crashed": false,
-     "seconds": 0.243
+     "seconds": 0.239
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 65,
      "crashed": true,
-     "seconds": 0.23
+     "seconds": 0.237
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 23,
      "crashed": false,
-     "seconds": 0.188
+     "seconds": 0.22
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 23,
      "crashed": false,
-     "seconds": 0.202
+     "seconds": 0.19
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 21,
-     "crashed": false,
-     "seconds": 0.172
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 43,
-     "crashed": false,
-     "seconds": 0.201
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 43,
-     "crashed": false,
-     "seconds": 0.212
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 45,
-     "crashed": true,
-     "seconds": 0.213
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 23,
-     "crashed": false,
-     "seconds": 0.204
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 23,
-     "crashed": false,
-     "seconds": 0.18
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 12,
-     "crashed": false,
-     "seconds": 0.169
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 12,
-     "crashed": false,
-     "seconds": 0.165
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 12,
-     "crashed": false,
-     "seconds": 0.189
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 12,
-     "crashed": false,
-     "seconds": 0.164
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 34,
-     "crashed": false,
-     "seconds": 0.21
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 34,
-     "crashed": false,
-     "seconds": 0.199
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 34,
-     "crashed": true,
-     "seconds": 0.226
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 12,
-     "crashed": false,
-     "seconds": 0.16
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 12,
-     "crashed": false,
-     "seconds": 0.173
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 12,
-     "crashed": false,
-     "seconds": 0.164
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 23,
      "crashed": false,
      "seconds": 0.196
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 23,
+     "requests": 43,
      "crashed": false,
-     "seconds": 0.181
+     "seconds": 0.199
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 43,
+     "crashed": false,
+     "seconds": 0.231
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 45,
+     "crashed": true,
+     "seconds": 0.238
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 23,
      "crashed": false,
-     "seconds": 0.211
+     "seconds": 0.218
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 7,
+     "requests": 23,
      "crashed": false,
-     "seconds": 0.136
+     "seconds": 0.184
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 7,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.179
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.205
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
      "crashed": false,
      "seconds": 0.183
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 7,
+     "requests": 12,
      "crashed": false,
-     "seconds": 0.164
+     "seconds": 0.177
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 34,
+     "crashed": false,
+     "seconds": 0.233
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 34,
+     "crashed": false,
+     "seconds": 0.213
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 34,
+     "crashed": true,
+     "seconds": 0.204
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.186
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.18
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 12,
+     "crashed": false,
+     "seconds": 0.203
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.198
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.189
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 23,
+     "crashed": false,
+     "seconds": 0.274
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 7,
      "crashed": false,
-     "seconds": 0.136
+     "seconds": 0.185
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.166
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.196
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.165
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.186
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.17
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": false,
+     "seconds": 0.185
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": false,
+     "seconds": 0.205
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": false,
+     "seconds": 0.203
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 28,
+     "crashed": true,
+     "seconds": 0.198
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.179
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.184
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.162
     },
     {
      "what": "leave requests out",
@@ -745,159 +808,117 @@
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.135
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 28,
-     "crashed": false,
-     "seconds": 0.186
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 28,
-     "crashed": false,
-     "seconds": 0.209
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 28,
-     "crashed": false,
-     "seconds": 0.198
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 28,
-     "crashed": true,
-     "seconds": 0.192
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.138
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.366
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.148
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.159
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.123
+     "seconds": 0.165
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 22,
      "crashed": false,
-     "seconds": 0.193
+     "seconds": 0.207
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 22,
      "crashed": false,
-     "seconds": 0.191
+     "seconds": 0.196
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 22,
      "crashed": false,
-     "seconds": 0.183
+     "seconds": 0.211
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 22,
      "crashed": false,
-     "seconds": 0.182
+     "seconds": 0.19
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 25,
      "crashed": true,
-     "seconds": 0.194
+     "seconds": 0.209
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 7,
-     "crashed": false,
-     "seconds": 0.141
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.16
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.168
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.148
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 19,
-     "crashed": false,
-     "seconds": 0.181
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 19,
      "crashed": false,
      "seconds": 0.192
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 19,
+     "requests": 7,
      "crashed": false,
-     "seconds": 0.173
+     "seconds": 0.175
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.175
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.17
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 19,
+     "crashed": false,
+     "seconds": 0.172
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.212
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.232
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.202
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.154
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.192
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
      "crashed": false,
      "seconds": 0.178
     },
@@ -906,21 +927,259 @@
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.13
+     "seconds": 0.177
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.172
+     "seconds": 0.156
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.131
+     "seconds": 0.161
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.149
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.163
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 22,
+     "crashed": true,
+     "seconds": 0.2
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.196
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.193
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.151
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.18
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.155
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.173
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.167
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.188
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": false,
+     "seconds": 0.197
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 19,
+     "crashed": true,
+     "seconds": 0.21
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.152
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.175
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.152
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.181
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.159
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.168
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.21
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.188
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.204
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": true,
+     "seconds": 0.199
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.165
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.14
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.15
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.177
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.168
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": false,
+     "seconds": 0.19
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": false,
+     "seconds": 0.207
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": false,
+     "seconds": 0.187
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 13,
+     "crashed": true,
+     "seconds": 0.188
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.175
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.161
     },
     {
      "what": "leave requests out",
@@ -934,315 +1193,105 @@
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.177
+     "seconds": 0.181
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
+     "requests": 10,
      "crashed": false,
-     "seconds": 0.152
+     "seconds": 0.164
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
+     "requests": 10,
      "crashed": false,
-     "seconds": 0.131
+     "seconds": 0.173
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
+     "requests": 10,
      "crashed": false,
-     "seconds": 0.137
+     "seconds": 0.192
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 22,
-     "crashed": true,
-     "seconds": 0.179
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.155
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.134
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.178
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.145
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.177
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.142
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.128
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 19,
-     "crashed": false,
-     "seconds": 0.188
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 19,
-     "crashed": false,
-     "seconds": 0.183
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 19,
-     "crashed": true,
-     "seconds": 0.184
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.155
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.136
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.178
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.135
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.127
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.128
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 16,
-     "crashed": false,
-     "seconds": 0.189
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 16,
+     "requests": 10,
      "crashed": false,
      "seconds": 0.181
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 16,
+     "requests": 3,
      "crashed": false,
-     "seconds": 0.181
+     "seconds": 0.149
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 16,
-     "crashed": true,
-     "seconds": 0.185
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
+     "requests": 3,
      "crashed": false,
-     "seconds": 0.135
+     "seconds": 0.161
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
+     "requests": 3,
      "crashed": false,
-     "seconds": 0.131
+     "seconds": 0.17
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
+     "requests": 3,
      "crashed": false,
-     "seconds": 0.166
+     "seconds": 0.158
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.138
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.135
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 13,
-     "crashed": false,
-     "seconds": 0.2
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 13,
-     "crashed": false,
-     "seconds": 0.168
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 13,
-     "crashed": false,
-     "seconds": 0.156
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 13,
-     "crashed": true,
-     "seconds": 0.201
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
+     "requests": 3,
      "crashed": false,
      "seconds": 0.144
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
+     "requests": 3,
      "crashed": false,
-     "seconds": 0.171
+     "seconds": 0.183
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.13
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.135
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 10,
-     "crashed": false,
-     "seconds": 0.171
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 10,
-     "crashed": false,
-     "seconds": 0.152
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 10,
-     "crashed": false,
-     "seconds": 0.179
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 10,
-     "crashed": false,
-     "seconds": 0.165
+     "requests": 11,
+     "crashed": true,
+     "seconds": 0.204
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.154
+     "seconds": 0.157
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.146
+     "seconds": 0.137
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.124
+     "seconds": 0.163
     },
     {
      "what": "leave requests out",
@@ -1256,105 +1305,49 @@
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.143
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 3,
-     "crashed": false,
-     "seconds": 0.137
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 11,
-     "crashed": true,
-     "seconds": 0.152
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 3,
-     "crashed": false,
-     "seconds": 0.179
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 3,
-     "crashed": false,
-     "seconds": 0.14
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 3,
-     "crashed": false,
-     "seconds": 0.166
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 3,
-     "crashed": false,
-     "seconds": 0.144
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 3,
-     "crashed": false,
-     "seconds": 0.128
+     "seconds": 0.153
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 9,
      "crashed": false,
-     "seconds": 0.133
+     "seconds": 0.184
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 9,
      "crashed": true,
-     "seconds": 0.188
+     "seconds": 0.191
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.161
+     "seconds": 0.15
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.152
+     "seconds": 0.193
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.151
+     "seconds": 0.148
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.13
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.176
+     "seconds": 0.187
     },
     {
      "what": "leave requests out",
@@ -1368,35 +1361,56 @@
      "point": 0,
      "requests": 7,
      "crashed": false,
-     "seconds": 0.127
+     "seconds": 0.205
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 7,
      "crashed": false,
-     "seconds": 0.21
+     "seconds": 0.169
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.199
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.13
+     "seconds": 0.185
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.189
+     "seconds": 0.157
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.14
+     "seconds": 0.18
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.202
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.137
     },
     {
      "what": "leave requests out",
@@ -1410,161 +1424,56 @@
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.133
+     "seconds": 0.139
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.123
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.134
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.137
+     "seconds": 0.152
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 8,
      "crashed": false,
-     "seconds": 0.135
+     "seconds": 0.184
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 8,
      "crashed": false,
-     "seconds": 0.187
+     "seconds": 0.197
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 8,
      "crashed": true,
-     "seconds": 0.151
+     "seconds": 0.182
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.147
+     "seconds": 0.158
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.134
+     "seconds": 0.173
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.135
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.156
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.147
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.121
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.127
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.156
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.148
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.135
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": true,
-     "seconds": 0.185
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.122
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.128
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.155
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.13
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.155
+     "seconds": 0.192
     },
     {
      "what": "leave requests out",
@@ -1576,44 +1485,16 @@
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 6,
+     "requests": 2,
      "crashed": false,
-     "seconds": 0.134
+     "seconds": 0.158
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 6,
+     "requests": 2,
      "crashed": false,
-     "seconds": 0.141
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.168
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.157
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.151
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": true,
-     "seconds": 0.163
+     "seconds": 0.138
     },
     {
      "what": "leave requests out",
@@ -1625,16 +1506,128 @@
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 2,
+     "requests": 7,
      "crashed": false,
-     "seconds": 0.135
+     "seconds": 0.184
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.181
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.168
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": true,
+     "seconds": 0.198
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.169
+     "seconds": 0.173
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.183
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.154
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.194
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.146
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.152
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.176
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.181
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.183
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.171
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.174
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": true,
+     "seconds": 0.178
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.18
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.199
     },
     {
      "what": "leave requests out",
@@ -1648,33 +1641,12 @@
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.148
+     "seconds": 0.159
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 5,
-     "crashed": false,
-     "seconds": 0.145
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 5,
-     "crashed": false,
-     "seconds": 0.14
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 5,
-     "crashed": false,
-     "seconds": 0.137
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 5,
+     "requests": 2,
      "crashed": false,
      "seconds": 0.172
     },
@@ -1683,42 +1655,70 @@
      "point": 0,
      "requests": 5,
      "crashed": false,
-     "seconds": 0.196
+     "seconds": 0.184
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.158
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.202
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.158
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 5,
+     "crashed": false,
+     "seconds": 0.176
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 86,
      "crashed": true,
-     "seconds": 0.248
+     "seconds": 0.255
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 86,
      "crashed": false,
-     "seconds": 0.243
+     "seconds": 0.282
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 86,
      "crashed": true,
-     "seconds": 0.249
+     "seconds": 0.265
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 86,
      "crashed": false,
-     "seconds": 0.258
+     "seconds": 0.275
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 86,
      "crashed": false,
-     "seconds": 0.246
+     "seconds": 0.267
     }
    ],
    "said": [
@@ -1733,9 +1733,9 @@
   },
   {
    "seed": 4,
-   "what": "no cause found",
-   "at": 1798782191.8839712,
-   "found": false,
+   "what": "cause narrowed down",
+   "at": 1798868343.1399474,
+   "found": true,
    "trigger": 77,
    "trail_went_cold": "the crash is in code without symbols",
    "method": "leaving requests out",
@@ -1754,25 +1754,24 @@
     "forks_each": 5,
     "crashes_with_it": 5,
     "crashes_without_it": 0,
-    "crashes_without_another_request": 4,
+    "crashes_without_another_request": 5,
     "others_left_out": [
-     68,
-     74,
-     45,
-     11,
-     37
+     71,
+     16,
+     21,
+     65,
+     75
     ],
-    "proven": false
+    "proven": true
    },
-   "why": "the suspect is not proven",
-   "seconds": 29.95,
+   "seconds": 31.65,
    "replays": [
     {
      "what": "the trigger alone",
      "point": 0,
      "requests": 1,
      "crashed": false,
-     "seconds": 0.148
+     "seconds": 0.144
     },
     {
      "what": "does it crash again",
@@ -1780,210 +1779,56 @@
      "requests": 78,
      "batches": 78,
      "crashed": true,
-     "seconds": 0.271
+     "seconds": 0.278
     },
     {
      "what": "find the instruction",
      "point": 0,
      "requests": 77,
      "batches": 77,
-     "seconds": 0.076
+     "seconds": 0.109
     },
     {
      "what": "the trigger alone",
      "point": 0,
      "requests": 1,
      "crashed": false,
-     "seconds": 0.204
+     "seconds": 0.16
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 78,
      "crashed": true,
-     "seconds": 0.262
+     "seconds": 0.27
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 40,
      "crashed": false,
-     "seconds": 0.23
+     "seconds": 0.24
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 39,
-     "crashed": false,
-     "seconds": 0.221
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 21,
-     "crashed": false,
-     "seconds": 0.214
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 21,
-     "crashed": false,
-     "seconds": 0.183
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 21,
      "crashed": false,
      "seconds": 0.208
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 18,
+     "requests": 21,
      "crashed": false,
-     "seconds": 0.186
+     "seconds": 0.23
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 58,
+     "requests": 21,
      "crashed": false,
-     "seconds": 0.232
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 58,
-     "crashed": true,
-     "seconds": 0.231
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 20,
-     "crashed": false,
-     "seconds": 0.2
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 20,
-     "crashed": false,
-     "seconds": 0.205
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 20,
-     "crashed": false,
-     "seconds": 0.21
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 39,
-     "crashed": false,
-     "seconds": 0.218
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 39,
-     "crashed": true,
-     "seconds": 0.217
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 20,
-     "crashed": false,
-     "seconds": 0.195
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 20,
-     "crashed": false,
-     "seconds": 0.207
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 11,
-     "crashed": false,
-     "seconds": 0.163
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 11,
-     "crashed": false,
-     "seconds": 0.199
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 11,
-     "crashed": false,
-     "seconds": 0.187
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 9,
-     "crashed": false,
-     "seconds": 0.199
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 29,
-     "crashed": false,
-     "seconds": 0.193
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 29,
-     "crashed": false,
-     "seconds": 0.213
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 29,
-     "crashed": false,
-     "seconds": 0.222
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 31,
-     "crashed": true,
-     "seconds": 0.226
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 11,
-     "crashed": false,
-     "seconds": 0.172
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 11,
-     "crashed": false,
-     "seconds": 0.18
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 11,
-     "crashed": false,
-     "seconds": 0.172
+     "seconds": 0.194
     },
     {
      "what": "leave requests out",
@@ -1995,93 +1840,226 @@
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 21,
-     "crashed": false,
-     "seconds": 0.189
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 21,
-     "crashed": false,
-     "seconds": 0.214
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.157
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.195
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.185
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.169
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.173
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.196
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 26,
-     "crashed": false,
-     "seconds": 0.215
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 26,
-     "crashed": true,
-     "seconds": 0.283
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.196
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
+     "requests": 18,
      "crashed": false,
      "seconds": 0.187
     },
     {
      "what": "leave requests out",
      "point": 0,
+     "requests": 58,
+     "crashed": false,
+     "seconds": 0.262
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 58,
+     "crashed": true,
+     "seconds": 0.243
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.217
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.185
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.276
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 39,
+     "crashed": false,
+     "seconds": 0.225
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 39,
+     "crashed": true,
+     "seconds": 0.239
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.208
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 20,
+     "crashed": false,
+     "seconds": 0.212
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.211
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.193
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.181
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 9,
+     "crashed": false,
+     "seconds": 0.204
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 29,
+     "crashed": false,
+     "seconds": 0.2
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 29,
+     "crashed": false,
+     "seconds": 0.241
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 29,
+     "crashed": false,
+     "seconds": 0.2
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 31,
+     "crashed": true,
+     "seconds": 0.211
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.178
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.218
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 11,
+     "crashed": false,
+     "seconds": 0.167
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.215
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.202
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 21,
+     "crashed": false,
+     "seconds": 0.219
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.197
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.199
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
      "requests": 6,
      "crashed": false,
      "seconds": 0.169
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.204
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.194
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.208
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 26,
+     "crashed": false,
+     "seconds": 0.288
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 26,
+     "crashed": true,
+     "seconds": 0.212
     },
     {
      "what": "leave requests out",
@@ -2095,91 +2073,49 @@
      "point": 0,
      "requests": 6,
      "crashed": false,
-     "seconds": 0.159
+     "seconds": 0.17
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.203
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.199
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.19
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 21,
      "crashed": false,
-     "seconds": 0.198
+     "seconds": 0.226
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 21,
      "crashed": false,
-     "seconds": 0.2
+     "seconds": 0.218
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 21,
      "crashed": true,
-     "seconds": 0.213
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.182
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.183
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.184
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.204
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 16,
-     "crashed": false,
-     "seconds": 0.174
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 16,
-     "crashed": false,
-     "seconds": 0.172
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 16,
-     "crashed": false,
-     "seconds": 0.201
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 16,
-     "crashed": true,
-     "seconds": 0.223
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.169
+     "seconds": 0.23
     },
     {
      "what": "leave requests out",
@@ -2193,91 +2129,140 @@
      "point": 0,
      "requests": 6,
      "crashed": false,
-     "seconds": 0.194
+     "seconds": 0.208
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.164
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.208
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.213
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.174
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": false,
+     "seconds": 0.201
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 16,
+     "crashed": true,
+     "seconds": 0.207
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.199
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.197
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.155
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 11,
      "crashed": false,
-     "seconds": 0.184
+     "seconds": 0.224
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 11,
      "crashed": false,
-     "seconds": 0.209
+     "seconds": 0.173
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 11,
      "crashed": false,
-     "seconds": 0.194
+     "seconds": 0.241
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.147
+     "seconds": 0.189
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.218
+     "seconds": 0.249
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.191
+     "seconds": 0.19
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.156
+     "seconds": 0.207
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.203
+     "seconds": 0.199
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 13,
      "crashed": false,
-     "seconds": 0.198
+     "seconds": 0.176
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 13,
      "crashed": true,
-     "seconds": 0.199
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.186
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 4,
-     "crashed": false,
-     "seconds": 0.185
+     "seconds": 0.218
     },
     {
      "what": "leave requests out",
@@ -2291,54 +2276,54 @@
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.178
+     "seconds": 0.176
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.227
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 4,
+     "crashed": false,
+     "seconds": 0.162
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 10,
      "crashed": false,
-     "seconds": 0.206
+     "seconds": 0.166
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 10,
      "crashed": true,
-     "seconds": 0.191
+     "seconds": 0.204
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.154
+     "seconds": 0.204
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
      "crashed": false,
-     "seconds": 0.177
+     "seconds": 0.16
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 4,
-     "crashed": false,
-     "seconds": 0.153
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.184
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
      "crashed": false,
      "seconds": 0.201
     },
@@ -2347,119 +2332,126 @@
      "point": 0,
      "requests": 7,
      "crashed": false,
-     "seconds": 0.193
+     "seconds": 0.192
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.211
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 7,
+     "crashed": false,
+     "seconds": 0.202
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.207
+     "seconds": 0.162
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.149
+     "seconds": 0.188
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.182
+     "seconds": 0.161
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.187
+     "seconds": 0.185
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.153
+     "seconds": 0.165
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 8,
      "crashed": false,
-     "seconds": 0.179
+     "seconds": 0.195
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 8,
      "crashed": false,
-     "seconds": 0.169
+     "seconds": 0.212
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 8,
      "crashed": false,
-     "seconds": 0.177
+     "seconds": 0.206
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 8,
      "crashed": false,
-     "seconds": 0.178
+     "seconds": 0.214
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 9,
      "crashed": true,
-     "seconds": 0.191
+     "seconds": 0.335
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.153
+     "seconds": 0.154
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.18
+     "seconds": 0.199
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.207
+     "seconds": 0.215
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 3,
      "crashed": false,
-     "seconds": 0.267
+     "seconds": 0.19
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 7,
      "crashed": false,
-     "seconds": 0.224
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 7,
-     "crashed": false,
-     "seconds": 0.2
+     "seconds": 0.214
     },
     {
      "what": "leave requests out",
@@ -2473,112 +2465,21 @@
      "point": 0,
      "requests": 7,
      "crashed": false,
-     "seconds": 0.197
+     "seconds": 0.222
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.189
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.184
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.192
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.179
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.202
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.194
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.164
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
+     "requests": 7,
      "crashed": false,
      "seconds": 0.18
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 8,
-     "crashed": true,
-     "seconds": 0.216
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.162
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.187
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.152
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.185
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.168
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 2,
-     "crashed": false,
-     "seconds": 0.207
+     "seconds": 0.222
     },
     {
      "what": "leave requests out",
@@ -2590,30 +2491,65 @@
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 7,
+     "requests": 2,
      "crashed": false,
-     "seconds": 0.205
+     "seconds": 0.197
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 7,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.197
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.21
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.197
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.206
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.218
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 8,
      "crashed": true,
-     "seconds": 0.194
+     "seconds": 0.236
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.163
+     "seconds": 0.19
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.174
+     "seconds": 0.156
     },
     {
      "what": "leave requests out",
@@ -2627,98 +2563,140 @@
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.175
+     "seconds": 0.208
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.248
+     "seconds": 0.158
     },
     {
      "what": "leave requests out",
      "point": 0,
      "requests": 2,
      "crashed": false,
-     "seconds": 0.135
+     "seconds": 0.19
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 6,
+     "requests": 2,
      "crashed": false,
-     "seconds": 0.196
+     "seconds": 0.187
     },
     {
      "what": "leave requests out",
      "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.168
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.183
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.191
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.197
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 6,
-     "crashed": false,
-     "seconds": 0.157
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 77,
-     "crashed": false,
-     "seconds": 0.268
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 77,
-     "crashed": false,
-     "seconds": 0.247
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 77,
-     "crashed": true,
-     "seconds": 0.262
-    },
-    {
-     "what": "leave requests out",
-     "point": 0,
-     "requests": 77,
+     "requests": 7,
      "crashed": false,
      "seconds": 0.254
     },
     {
      "what": "leave requests out",
      "point": 0,
+     "requests": 7,
+     "crashed": true,
+     "seconds": 0.181
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.216
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.178
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.195
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.197
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.194
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 2,
+     "crashed": false,
+     "seconds": 0.186
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.208
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.2
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.21
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.16
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.195
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 6,
+     "crashed": false,
+     "seconds": 0.19
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
      "requests": 77,
      "crashed": false,
-     "seconds": 0.28
+     "seconds": 0.283
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": false,
+     "seconds": 0.273
     },
     {
      "what": "leave requests out",
@@ -2726,6 +2704,27 @@
      "requests": 77,
      "crashed": true,
      "seconds": 0.279
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": false,
+     "seconds": 0.264
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": false,
+     "seconds": 0.286
+    },
+    {
+     "what": "leave requests out",
+     "point": 0,
+     "requests": 77,
+     "crashed": true,
+     "seconds": 0.311
     }
    ],
    "said": [
@@ -2736,13 +2735,14 @@
     "NOTE k3 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
     "SUM k4 k5"
    ],
+   "server_still_corrupted": true,
    "recovery_stopped": null
   }
  ],
  "of_which_never_crashed": 2,
  "redis_debug_segfault": {
   "what": "cause found",
-  "at": 1798782205.6649659,
+  "at": 1798868355.9735763,
   "found": true,
   "trigger": 51,
   "method": "the crashing request alone, on a clean server",
@@ -2758,22 +2758,22 @@
    "crashes_without_it": 0,
    "crashes_without_another_request": 5,
    "others_left_out": [
-    35,
-    30,
     49,
+    41,
+    50,
     31,
-    32
+    43
    ],
    "proven": true
   },
-  "seconds": 2.38,
+  "seconds": 2.49,
   "replays": [
    {
     "what": "the trigger alone",
     "point": 0,
     "requests": 1,
     "crashed": true,
-    "seconds": 0.196
+    "seconds": 0.201
    }
   ],
   "said": [
@@ -2781,5 +2781,5 @@
   ],
   "server_still_corrupted": false
  },
- "test_took_seconds": 123.1
+ "test_took_seconds": 128.5
 }

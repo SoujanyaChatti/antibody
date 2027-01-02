@@ -1,8 +1,8 @@
 {
  "what": "immune-controls",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
@@ -10,7 +10,7 @@
   "cpu": "Intel(R) Xeon(R) 6975P-C",
   "cpus": 4
  },
- "installing_gdb_seconds": 13.0,
+ "installing_gdb_seconds": 12.7,
  "the_log_is_checked": {
   "too_strict": "NOTE with more than 23 bytes in argument 2: that would refuse request 5, which is harmless",
   "harmful_only_by_a_later_reply": {
@@ -28,6 +28,6 @@
   "a_wrong_line_from_the_trace": "the write of the cause itself is not seen at memmove.S:345, only notes.c:76, notes.c:76, notes.c:80, notes.c:82, notes.c:82, so no variation can be called harmless",
   "with_crashes_as_the_only_harm": "NOTE with more than 26 bytes in argument 2"
  },
- "redis_debug_segfault": "the crashing request is itself the cause, so there is no earlier write to look for",
- "test_took_seconds": 87.0
+ "redis_debug_segfault": "only words that have to be as they are matter (SEGFAULT), which gives no limit",
+ "test_took_seconds": 89.7
 }

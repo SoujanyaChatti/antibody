@@ -1,0 +1,115 @@
+{
+  "what": "vmm-watch",
+  "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+  "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
+  "vmm_sha256": "7fdb7e1bf885228ad8336c91ba300a345b6ced8b900640fbf34b6b71c6297af3",
+  "vmm_base": "v0.1.28",
+  "host": {
+    "client": "0.1.28",
+    "cluster_build": "c4473dc9b62ba4b2",
+    "kernel": "7.0.0-1024-azure",
+    "cpus": 4
+  },
+  "guest": {
+    "image": "docker.io/library/debian:13",
+    "kernel": "6.18.66",
+    "gdb_inside": false,
+    "probe_pid": 3,
+    "cell": "0x55556f7cb4b0",
+    "probe_base": "0x7f55113d0000"
+  },
+  "armed": [
+    "8832 armed cpu 0 w 0x55556f7cb4b0"
+  ],
+  "watched": {
+    "N 5": {
+      "answer": "ok",
+      "hits": [],
+      "where": []
+    },
+    "W 7": {
+      "answer": "ok",
+      "hits": [
+        "8832 hit cpu 0 rip 0x7f55113d9bc3 dr6 0xffff0ff1 exception 1 cr3 0x2ab0004 rsp 0x7fffac1e2d00 rax 0x55556f7cb4b0 rbx 0x1 rcx 0x7f5511490cab rdx 0x7 rsi 0x0 rdi 0x7 rbp 0x7fffac1e2d00 r8 0x0 r9 0x7f5511490caa r10 0x0 r11 0xa r12 0x7fffac1e3078 r13 0x7fffac1e3088 r14 0x2 r15 0x7f551148a800 unread none stack 0x7fffac1e2ef0,0x7f55113d9df9,0x7f5511490ca8,0x500001000,0x4000000000,0x55556f7cb4b0,0x7,0x7f551148a800"
+      ],
+      "where": [
+        [
+          "write_cell",
+          "probe.c:13"
+        ]
+      ]
+    },
+    "I": {
+      "answer": "3 0x55556f7cb4b0 070000000000000035ac582",
+      "hits": [],
+      "where": []
+    },
+    "W 8": {
+      "answer": "ok",
+      "hits": [
+        "8832 hit cpu 0 rip 0x7f55113d9bc3 dr6 0xffff0ff1 exception 1 cr3 0x2ab0004 rsp 0x7fffac1e2d00 rax 0x55556f7cb4b0 rbx 0x1 rcx 0x7f5511490cab rdx 0x8 rsi 0x0 rdi 0x8 rbp 0x7fffac1e2d00 r8 0x0 r9 0x7f5511490caa r10 0x0 r11 0xa r12 0x7fffac1e3078 r13 0x7fffac1e3088 r14 0x2 r15 0x7f551148a800 unread none stack 0x7fffac1e2ef0,0x7f55113d9df9,0x7f5511490ca8,0x500001000,0x4000000000,0x55556f7cb4b0,0x8,0x7f551148a800"
+      ],
+      "where": [
+        [
+          "write_cell",
+          "probe.c:13"
+        ]
+      ]
+    }
+  },
+  "control": {
+    "armed": [],
+    "N 5": {
+      "answer": "ok",
+      "hits": []
+    },
+    "W 7": {
+      "answer": "ok",
+      "hits": []
+    },
+    "I": {
+      "answer": "3 0x55556f7cb4b0 070000000000000035ac582",
+      "hits": []
+    },
+    "W 8": {
+      "answer": "ok",
+      "hits": []
+    }
+  },
+  "source_after": {
+    "N 5": {
+      "answer": "ok",
+      "hits": []
+    },
+    "W 7": {
+      "answer": "ok",
+      "hits": []
+    },
+    "I": {
+      "answer": "3 0x55556f7cb4b0 070000000000000035ac582",
+      "hits": []
+    },
+    "W 8": {
+      "answer": "ok",
+      "hits": []
+    }
+  },
+  "all_hits_lines": 3,
+  "verdict": {
+    "armed_from_outside": true,
+    "no_gdb_inside": true,
+    "other_cell_no_hit": true,
+    "one_hit_per_write": true,
+    "read_no_hit": true,
+    "hit_is_the_writing_line": true,
+    "machine_ran_on": true,
+    "control_no_hit": true,
+    "source_no_hit": true
+  },
+  "caught": true,
+  "seconds": 11.3,
+  "left_behind": {
+    "machines": 0,
+    "points": 0
+  }
+}

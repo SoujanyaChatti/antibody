@@ -1,66 +1,66 @@
 {
  "what": "rate-redis",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
   "kernel": "7.0.0-1024-azure",
-  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
   "cpus": 4
  },
  "without_a_tunnel_for_each_client": {
   "clients": 100,
   "seconds": 10.01,
-  "requests": 133544,
+  "requests": 100854,
   "wrong": 0,
-  "requests_per_second": 13345,
-  "median_ms": 7.37,
-  "p99_ms": 12.26,
-  "slowest_ms": 37.2
+  "requests_per_second": 10073,
+  "median_ms": 9.85,
+  "p99_ms": 15.95,
+  "slowest_ms": 61.4
  },
  "without_from_another_machine": {
   "clients": 100,
   "seconds": 10.0,
-  "requests": 163510,
+  "requests": 146368,
   "wrong": 0,
-  "requests_per_second": 16346,
-  "median_ms": 6.08,
-  "p99_ms": 7.37,
-  "slowest_ms": 10.7
+  "requests_per_second": 14631,
+  "median_ms": 6.67,
+  "p99_ms": 8.46,
+  "slowest_ms": 10.9
  },
  "with_antibody_only_the_first_point": {
   "clients": 100,
-  "seconds": 10.0,
-  "requests": 226600,
+  "seconds": 10.01,
+  "requests": 201662,
   "wrong": 0,
-  "requests_per_second": 22650,
-  "median_ms": 4.27,
-  "p99_ms": 6.26,
-  "slowest_ms": 45.0
+  "requests_per_second": 20154,
+  "median_ms": 4.82,
+  "p99_ms": 7.14,
+  "slowest_ms": 17.2
  },
  "with_antibody_a_point_every_10_s": {
   "clients": 100,
-  "seconds": 25.01,
-  "requests": 472000,
+  "seconds": 25.0,
+  "requests": 404400,
   "wrong": 0,
-  "requests_per_second": 18875,
-  "median_ms": 5.01,
-  "p99_ms": 7.14,
-  "slowest_ms": 450.4,
+  "requests_per_second": 16173,
+  "median_ms": 6.04,
+  "p99_ms": 8.35,
+  "slowest_ms": 117.7,
   "pause_per_capture_seconds": {
    "count": 2,
-   "median": 0.1092,
-   "min": 0.0976,
-   "max": 0.1208
+   "median": 0.101,
+   "min": 0.1002,
+   "max": 0.1018
   },
   "before_it_until_no_request_was_open_seconds": {
    "count": 2,
-   "median": 0.0011,
-   "min": 0.0009,
-   "max": 0.0014
+   "median": 0.002,
+   "min": 0.0016,
+   "max": 0.0024
   }
  },
- "test_took_seconds": 91.2
+ "test_took_seconds": 96.1
 }

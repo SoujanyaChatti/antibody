@@ -1,58 +1,58 @@
 {
  "what": "everything-program",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
   "kernel": "7.0.0-1024-azure",
-  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
   "cpus": 4
  },
  "seconds_from_the_crash": {
-  "recovered": 0.29,
-  "cause found": 6.59,
-  "rule made": 37.06,
-  "cleansed": 37.22,
-  "unblocked": 37.48,
-  "the other server is protected": 37.06
+  "recovered": 0.42,
+  "cause found": 7.89,
+  "rule made": 44.74,
+  "cleansed": 44.98,
+  "unblocked": 45.27,
+  "the other server is protected": 44.77
  },
  "program_said": [
   {
    "what": "point",
-   "at": 1798782200.798,
+   "at": 1798868451.232,
    "position": 0,
-   "held": 0.076,
+   "held": 0.0835,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "point",
-   "at": 1798782202.917,
+   "at": 1798868453.363,
    "position": 41,
-   "held": 0.0511,
+   "held": 0.0531,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "point",
-   "at": 1798782204.968,
+   "at": 1798868455.418,
    "position": 82,
-   "held": 0.0487,
+   "held": 0.0532,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "died",
-   "at": 1798782204.992,
+   "at": 1798868455.463,
    "confirmed": 82,
    "unanswered": 1
   },
   {
    "what": "recovered",
-   "at": 1798782205.278,
-   "seconds": 0.286,
+   "at": 1798868455.879,
+   "seconds": 0.416,
    "confirmed": 82,
    "point": 82,
    "replayed": 0,
@@ -66,15 +66,15 @@
   },
   {
    "what": "point",
-   "at": 1798782207.049,
+   "at": 1798868457.499,
    "position": 83,
-   "held": 0.0808,
+   "held": 0.0806,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "cause found",
-   "at": 1798782211.581,
+   "at": 1798868463.355,
    "found": true,
    "trigger": 82,
    "method": "watchpoint",
@@ -91,10 +91,10 @@
     "crashes_without_another_request": 5,
     "others_left_out": [
      79,
-     63,
-     59,
-     69,
-     62
+     43,
+     53,
+     67,
+     72
     ],
     "proven": true
    },
@@ -102,14 +102,14 @@
    "file": "notes.c",
    "line": 82,
    "loaded_by": "mov    0x20(%rax),%rax",
-   "seconds": 6.3,
+   "seconds": 7.48,
    "replays": [
     {
      "what": "the trigger alone",
      "point": 0,
      "requests": 1,
      "crashed": false,
-     "seconds": 0.161
+     "seconds": 0.193
     },
     {
      "what": "does it crash again",
@@ -117,7 +117,7 @@
      "requests": 1,
      "batches": 1,
      "crashed": true,
-     "seconds": 0.139
+     "seconds": 0.192
     },
     {
      "what": "find the instruction",
@@ -139,7 +139,7 @@
      "requests": 0,
      "batches": 0,
      "seconds": 0.0,
-     "address": "0x55556433d900",
+     "address": "0x55557deaa900",
      "writes": 0
     },
     {
@@ -147,15 +147,15 @@
      "point": 41,
      "requests": 41,
      "batches": 41,
-     "seconds": 0.06
+     "seconds": 0.037
     },
     {
      "what": "watch the address",
      "point": 41,
      "requests": 41,
      "batches": 41,
-     "seconds": 0.068,
-     "address": "0x55556433d900",
+     "seconds": 0.064,
+     "address": "0x55557deaa900",
      "writes": 3
     }
    ],
@@ -166,19 +166,20 @@
   },
   {
    "what": "rule made",
-   "at": 1798782242.049,
+   "at": 1798868500.2,
    "rule": "NOTE with more than 24 bytes in argument 2",
    "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
-   "variations": 47,
-   "harmful": 31,
-   "forks": 71,
+   "variations": 50,
+   "refused_though_harmless_every_time": [],
+   "harmful": 34,
+   "forks": 74,
    "addresses_moved_for_requests_of": [],
    "seconds_in_all_forks": {
-    "starting": 18.0,
-    "attaching gdb": 55.0,
-    "all": 75.7
+    "starting": 24.7,
+    "attaching gdb": 64.5,
+    "all": 92.5
    },
-   "seconds": 30.47,
+   "seconds": 36.84,
    "log_checked": {
     "confirmed_requests": 83,
     "would_be_refused": [
@@ -375,6 +376,57 @@
      "replies_changed": []
     },
     {
+     "varied": "case of argument 1",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "case of argument 1",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "case of argument 1",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
      "varied": "length of argument 2",
      "bytes": [
       4,
@@ -382,6 +434,10 @@
       1
      ],
      "command": "NOTE",
+     "numbers": [
+      null,
+      1
+     ],
      "harmful": false,
      "why": [],
      "touched_by": [
@@ -1298,7 +1354,7 @@
   },
   {
    "what": "cleansed",
-   "at": 1798782242.217,
+   "at": 1798868500.448,
    "removed": [
     {
      "request": 41,
@@ -1311,20 +1367,20 @@
    "of_it_until_quiet": 0.0,
    "replayed_in_the_pause": 42,
    "points_dropped": 2,
-   "clock": 174.422528803,
-   "seconds": 0.17
+   "clock": 251.321927169,
+   "seconds": 0.25
   },
   {
    "what": "point",
-   "at": 1798782242.299,
+   "at": 1798868500.53,
    "position": 83,
-   "held": 0.0822,
+   "held": 0.0825,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "unblocked",
-   "at": 1798782242.469,
+   "at": 1798868500.737,
    "request": "SUM shopping",
    "point": 83,
    "answer_in_a_fork": ":12"
@@ -1333,15 +1389,15 @@
  "other_said": [
   {
    "what": "point",
-   "at": 1798782192.879,
+   "at": 1798868442.029,
    "position": 0,
-   "held": 0.2574,
+   "held": 0.1968,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "rule taken",
-   "at": 1798782242.055,
+   "at": 1798868500.238,
    "rule": "NOTE with more than 24 bytes in argument 2",
    "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99"
   }
@@ -1351,5 +1407,5 @@
   "points": 0,
   "disks": 0
  },
- "test_took_seconds": 58.2
+ "test_took_seconds": 66.9
 }

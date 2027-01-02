@@ -1,56 +1,56 @@
 {
  "what": "everything-clients-3",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
-  "kernel": "7.0.0-1021-aws",
-  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
   "cpus": 4
  },
- "installing_gdb_seconds": 12.7,
+ "installing_gdb_seconds": 15.1,
  "clients": 100,
- "confirmed_writes_checked": 794100,
+ "confirmed_writes_checked": 638100,
  "wrong": 0,
- "values_read_back": 264900,
+ "values_read_back": 212900,
  "dropped_connections": 0,
  "cleansed": {
   "what": "cleansed",
-  "at": 1798782405.209613,
+  "at": 1798868314.9202867,
   "removed": [
    {
-    "request": 79002,
+    "request": 43002,
     "said": "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
    }
   ],
-  "point": 78902,
-  "replayed": 959600,
-  "pause": 0.0011,
+  "point": 42902,
+  "replayed": 795900,
+  "pause": 0.0035,
   "of_it_until_quiet": 0.0,
-  "replayed_in_the_pause": 200,
+  "replayed_in_the_pause": 100,
   "points_dropped": 1,
-  "clock": 229.600467965,
-  "seconds": 6.53
+  "clock": 436.946085877,
+  "seconds": 8.36
  },
  "unblocked": {
   "what": "unblocked",
-  "at": 1798782405.4874427,
+  "at": 1798868315.3186707,
   "request": "SUM bad",
-  "point": 1038604,
+  "point": 838904,
   "answer_in_a_fork": ":6"
  },
- "slowest_answer_around_the_switch_seconds": 0.008,
+ "slowest_answer_around_the_switch_seconds": 0,
  "trigger_answered_after_it": 6,
- "requests_in_the_log": 1323710,
+ "requests_in_the_log": 1063710,
  "second_crash": {
   "what": "recovered",
-  "at": 1798782406.0789385,
-  "seconds": 0.286,
-  "confirmed": 1041008,
-  "point": 1038604,
-  "replayed": 2404,
+  "at": 1798868316.0779078,
+  "seconds": 0.384,
+  "confirmed": 842108,
+  "point": 838904,
+  "replayed": 3204,
   "starts": 1,
   "stepped_back": 0,
   "triggers": [],
@@ -59,26 +59,27 @@
  },
  "rule": {
   "what": "rule made",
-  "at": 1798782398.6765683,
+  "at": 1798868306.5577557,
   "rule": "NOTE with more than 24 bytes in argument 2",
   "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
-  "variations": 41,
-  "harmful": 28,
-  "forks": 62,
+  "variations": 47,
+  "refused_though_harmless_every_time": [],
+  "harmful": 34,
+  "forks": 68,
   "addresses_moved_for_requests_of": [],
   "seconds_in_all_forks": {
-   "starting": 15.8,
-   "attaching gdb": 30.6,
-   "all": 56.0
+   "starting": 27.7,
+   "attaching gdb": 65.3,
+   "all": 108.8
   },
-  "seconds": 23.78,
+  "seconds": 44.95,
   "log_checked": {
-   "confirmed_requests": 922004,
+   "confirmed_requests": 758504,
    "would_be_refused": [
-    79002
+    43002
    ],
    "of_these_harmless": 0
   }
  },
- "test_took_seconds": 79.8
+ "test_took_seconds": 115.9
 }

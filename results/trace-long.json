@@ -1,45 +1,45 @@
 {
  "what": "trace-long",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
   "kernel": "7.0.0-1024-azure",
-  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
   "cpus": 4
  },
- "installing_gdb_seconds": 15.9,
- "requests_after_the_point": 90988,
- "requests_per_second_before": 13159,
- "requests_per_second_during_the_trace": 7610,
- "slowest_answer_in_3_seconds_before": 0.004,
- "slowest_answer_during_the_trace_seconds": 1.003,
+ "installing_gdb_seconds": 16.1,
+ "requests_after_the_point": 79698,
+ "requests_per_second_before": 9385,
+ "requests_per_second_during_the_trace": 5304,
+ "slowest_answer_in_3_seconds_before": 0.014,
+ "slowest_answer_during_the_trace_seconds": 1.216,
  "answers_wrong": 0,
  "cause": {
   "what": "cause found",
-  "at": 1798782357.9009223,
+  "at": 1798868384.1245003,
   "found": true,
-  "trigger": 90987,
+  "trigger": 79697,
   "method": "watchpoint",
   "requests": [
-   1326
+   776
   ],
   "trigger_is_the_cause": false,
   "point": 0,
-  "after_the_point": 90988,
+  "after_the_point": 79698,
   "prove": {
    "forks_each": 5,
    "crashes_with_it": 5,
    "crashes_without_it": 0,
    "crashes_without_another_request": 5,
    "others_left_out": [
-    69358,
-    30268,
-    78657,
-    73234,
-    9877
+    10835,
+    57486,
+    47279,
+    35049,
+    51059
    ],
    "proven": true
   },
@@ -47,60 +47,60 @@
   "file": "notes.c",
   "line": 82,
   "loaded_by": "mov    0x20(%rax),%rax",
-  "seconds": 19.07,
+  "seconds": 24.53,
   "replays": [
    {
     "what": "the trigger alone",
     "point": 0,
     "requests": 1,
     "crashed": false,
-    "seconds": 0.165
+    "seconds": 0.202
    },
    {
     "what": "does it crash again",
     "point": 0,
-    "requests": 90988,
-    "batches": 358,
+    "requests": 79698,
+    "batches": 313,
     "crashed": true,
-    "seconds": 0.87
+    "seconds": 1.031
    },
    {
     "what": "find the instruction",
     "point": 0,
-    "requests": 90987,
-    "batches": 357,
-    "seconds": 0.74
+    "requests": 79697,
+    "batches": 312,
+    "seconds": 0.944
    },
    {
     "what": "find the address",
     "point": 0,
-    "requests": 90987,
-    "batches": 357,
-    "seconds": 0.727
+    "requests": 79697,
+    "batches": 312,
+    "seconds": 0.915
    },
    {
     "what": "watch the address",
     "point": 0,
-    "requests": 90987,
-    "batches": 357,
-    "seconds": 0.787,
-    "address": "0x55557e5eabd0",
+    "requests": 79697,
+    "batches": 312,
+    "seconds": 0.941,
+    "address": "0x555569d86bd0",
     "writes": 4
    },
    {
     "what": "find the address",
     "point": 0,
-    "requests": 90987,
-    "batches": 592,
-    "seconds": 1.037
+    "requests": 79697,
+    "batches": 567,
+    "seconds": 1.342
    },
    {
     "what": "watch the address",
     "point": 0,
-    "requests": 90987,
-    "batches": 592,
-    "seconds": 1.047,
-    "address": "0x55557e5eabd0",
+    "requests": 79697,
+    "batches": 567,
+    "seconds": 1.52,
+    "address": "0x555569d86bd0",
     "writes": 4
    }
   ],
@@ -109,5 +109,5 @@
   ],
   "server_still_corrupted": true
  },
- "test_took_seconds": 44.4
+ "test_took_seconds": 51.7
 }

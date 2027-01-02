@@ -1,0 +1,177 @@
+{
+ "what": "rules-network",
+ "passed": true,
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1021-aws",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 4
+ },
+ "machines": {
+  "one": "mch_838d69453332b5583838",
+  "two": "mch_b01b22bfa202a3190bdc",
+  "address_of_one": "10.64.0.3"
+ },
+ "rule": "NOTE with more than 24 bytes in argument 2",
+ "seconds_from_the_crash": {
+  "rule_made": 4.09,
+  "taken_on_the_other_machine": 4.5
+ },
+ "forged": {
+  "another_key.json": "its signature is not that of the shared key",
+  "unsigned.json": "it is not signed"
+ },
+ "other_server_crashed": false,
+ "first_said": [
+  {
+   "what": "point",
+   "at": 1798868225.474,
+   "position": 0,
+   "held": 0.0,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "point",
+   "at": 1798868226.476,
+   "position": 31,
+   "held": 0.0001,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "died",
+   "at": 1798868226.55,
+   "confirmed": 62,
+   "unanswered": 1
+  },
+  {
+   "what": "recovered",
+   "at": 1798868226.565,
+   "seconds": 0.015,
+   "confirmed": 62,
+   "point": 31,
+   "replayed": 31,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SUM bad"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "cause found",
+   "at": 1798868227.077,
+   "found": true,
+   "trigger": 62,
+   "method": "watchpoint",
+   "requests": [
+    31
+   ],
+   "trigger_is_the_cause": false,
+   "point": 31,
+   "after_the_point": 32,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     49,
+     56,
+     46,
+     35,
+     60
+    ],
+    "proven": true
+   },
+   "function": "take_note",
+   "file": "notes.c",
+   "line": 82,
+   "loaded_by": "mov    0x20(%rax),%rax",
+   "seconds": 0.51,
+   "said": [
+    "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "server_still_corrupted": true
+  },
+  {
+   "what": "point",
+   "at": 1798868227.478,
+   "position": 63,
+   "held": 0.0001,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "rule made",
+   "at": 1798868230.64,
+   "rule": "NOTE with more than 24 bytes in argument 2",
+   "build": "fc6f3d856304794477aa563b45f95f8d88a04130d208b1e4e953334f114dc6f7",
+   "variations": 47,
+   "refused_though_harmless_every_time": [],
+   "harmful": 34,
+   "forks": 68,
+   "addresses_moved_for_requests_of": [],
+   "seconds_in_all_forks": {
+    "starting": 0.6,
+    "attaching gdb": 8.1,
+    "all": 9.4
+   },
+   "seconds": 3.56,
+   "log_checked": {
+    "confirmed_requests": 63,
+    "would_be_refused": [
+     31
+    ],
+    "of_these_harmless": 0
+   }
+  },
+  {
+   "what": "not a rule",
+   "at": 1798868231.135,
+   "file": "another_key.json",
+   "why": "its signature is not that of the shared key"
+  },
+  {
+   "what": "not a rule",
+   "at": 1798868231.135,
+   "file": "unsigned.json",
+   "why": "it is not signed"
+  }
+ ],
+ "second_said": [
+  {
+   "what": "point",
+   "at": 1798868225.501,
+   "position": 0,
+   "held": 0.0,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "rule taken",
+   "at": 1798868231.045,
+   "rule": "NOTE with more than 24 bytes in argument 2",
+   "build": "fc6f3d856304794477aa563b45f95f8d88a04130d208b1e4e953334f114dc6f7"
+  },
+  {
+   "what": "not a rule",
+   "at": 1798868231.547,
+   "file": "another_key.json",
+   "why": "its signature is not that of the shared key"
+  },
+  {
+   "what": "not a rule",
+   "at": 1798868231.548,
+   "file": "unsigned.json",
+   "why": "it is not signed"
+  }
+ ],
+ "noise": [],
+ "test_took_seconds": 28.2
+}

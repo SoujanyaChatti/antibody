@@ -1,0 +1,84 @@
+{
+ "what": "everything-clients-3",
+ "passed": true,
+ "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1021-aws",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 4
+ },
+ "installing_gdb_seconds": 12.7,
+ "clients": 100,
+ "confirmed_writes_checked": 794100,
+ "wrong": 0,
+ "values_read_back": 264900,
+ "dropped_connections": 0,
+ "cleansed": {
+  "what": "cleansed",
+  "at": 1798782405.209613,
+  "removed": [
+   {
+    "request": 79002,
+    "said": "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   }
+  ],
+  "point": 78902,
+  "replayed": 959600,
+  "pause": 0.0011,
+  "of_it_until_quiet": 0.0,
+  "replayed_in_the_pause": 200,
+  "points_dropped": 1,
+  "clock": 229.600467965,
+  "seconds": 6.53
+ },
+ "unblocked": {
+  "what": "unblocked",
+  "at": 1798782405.4874427,
+  "request": "SUM bad",
+  "point": 1038604,
+  "answer_in_a_fork": ":6"
+ },
+ "slowest_answer_around_the_switch_seconds": 0.008,
+ "trigger_answered_after_it": 6,
+ "requests_in_the_log": 1323710,
+ "second_crash": {
+  "what": "recovered",
+  "at": 1798782406.0789385,
+  "seconds": 0.286,
+  "confirmed": 1041008,
+  "point": 1038604,
+  "replayed": 2404,
+  "starts": 1,
+  "stepped_back": 0,
+  "triggers": [],
+  "may_still_be_corrupted": true,
+  "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+ },
+ "rule": {
+  "what": "rule made",
+  "at": 1798782398.6765683,
+  "rule": "NOTE with more than 24 bytes in argument 2",
+  "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
+  "variations": 41,
+  "harmful": 28,
+  "forks": 62,
+  "addresses_moved_for_requests_of": [],
+  "seconds_in_all_forks": {
+   "starting": 15.8,
+   "attaching gdb": 30.6,
+   "all": 56.0
+  },
+  "seconds": 23.78,
+  "log_checked": {
+   "confirmed_requests": 922004,
+   "would_be_refused": [
+    79002
+   ],
+   "of_these_harmless": 0
+  }
+ },
+ "test_took_seconds": 79.8
+}

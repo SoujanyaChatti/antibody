@@ -1,19 +1,19 @@
 {
  "what": "cleanse-controls",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
   "kernel": "7.0.0-1024-azure",
-  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
   "cpus": 4
  },
- "installing_gdb_seconds": 14.1,
+ "installing_gdb_seconds": 15.8,
  "another_reply_differs": {
   "what": "not cleansed",
-  "at": 1798782226.078603,
+  "at": 1798868219.43147,
   "why": "1 other confirmed replies would be different",
   "cause": [
    "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -28,5 +28,5 @@
   ]
  },
  "without_cleanse": "5 reworded requests, 5 crashes",
- "test_took_seconds": 27.6
+ "test_took_seconds": 31.2
 }

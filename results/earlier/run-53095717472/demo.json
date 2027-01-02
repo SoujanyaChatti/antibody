@@ -1,0 +1,31 @@
+{
+ "client": "0.1.28",
+ "passed": true,
+ "recovered_seconds": 0.377,
+ "client_waited_seconds": 0.449,
+ "cause_seconds": 12.4,
+ "rule_seconds": 43.9,
+ "other_server_protected_seconds": 43.9,
+ "cleansed_seconds": 44.5,
+ "pause_seconds": 0.0,
+ "line": 82,
+ "prove": {
+  "forks_each": 5,
+  "crashes_with_it": 5,
+  "crashes_without_it": 0,
+  "crashes_without_another_request": 5,
+  "others_left_out": [
+   9905,
+   9956,
+   14053,
+   16636,
+   16780
+  ],
+  "proven": true
+ },
+ "rule": "NOTE with more than 24 bytes in argument 2",
+ "writes_checked": 109752,
+ "wrong": 0,
+ "without_the_rule": "dies",
+ "seconds": 75.5
+}

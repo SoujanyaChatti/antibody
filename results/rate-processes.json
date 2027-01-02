@@ -1,8 +1,8 @@
 {
  "what": "rate-processes",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
@@ -13,42 +13,42 @@
  "notes_without": {
   "clients": 100,
   "seconds": 8.0,
-  "requests": 467000,
+  "requests": 622268,
   "wrong": 0,
-  "requests_per_second": 58368,
-  "median_ms": 1.71,
-  "p99_ms": 1.96,
-  "slowest_ms": 3.0
+  "requests_per_second": 77777,
+  "median_ms": 1.26,
+  "p99_ms": 1.89,
+  "slowest_ms": 2.9
  },
  "notes_with": {
   "clients": 100,
   "seconds": 8.04,
-  "requests": 317794,
+  "requests": 304754,
   "wrong": 0,
-  "requests_per_second": 39505,
-  "median_ms": 2.46,
-  "p99_ms": 3.55,
-  "slowest_ms": 46.2
+  "requests_per_second": 37887,
+  "median_ms": 2.57,
+  "p99_ms": 3.78,
+  "slowest_ms": 41.6
  },
  "redis_without": {
   "clients": 100,
   "seconds": 8.0,
-  "requests": 599970,
+  "requests": 440788,
   "wrong": 0,
-  "requests_per_second": 74988,
-  "median_ms": 1.28,
-  "p99_ms": 1.87,
-  "slowest_ms": 3.4
+  "requests_per_second": 55089,
+  "median_ms": 1.79,
+  "p99_ms": 2.12,
+  "slowest_ms": 4.0
  },
  "redis_with": {
   "clients": 100,
   "seconds": 8.0,
-  "requests": 306400,
+  "requests": 313000,
   "wrong": 0,
-  "requests_per_second": 38283,
-  "median_ms": 2.46,
+  "requests_per_second": 39116,
+  "median_ms": 2.48,
   "p99_ms": 3.69,
-  "slowest_ms": 230.3
+  "slowest_ms": 102.3
  },
  "test_took_seconds": 32.6
 }

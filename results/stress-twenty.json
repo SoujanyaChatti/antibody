@@ -1,0 +1,1553 @@
+{
+ "what": "stress-twenty",
+ "passed": true,
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "stops": 20,
+ "attacks_sent": 20,
+ "refused_by_a_rule_made_earlier": [],
+ "recoveries_seconds": [
+  0.744,
+  0.745,
+  0.831,
+  1.025,
+  1.144,
+  1.199,
+  1.376,
+  1.495,
+  1.525,
+  1.559,
+  1.592,
+  1.616,
+  1.624,
+  1.745,
+  1.749,
+  1.841,
+  1.948,
+  2.015,
+  2.404,
+  2.916
+ ],
+ "traces": {
+  "cause found": 20,
+  "other": []
+ },
+ "methods": [
+  "the crashing request alone, on a clean server",
+  "the crashing request itself, with the data before it in place"
+ ],
+ "rules": [
+  {
+   "rule": "HRANDFIELD with argument 2 below -20535250, when argument 3 is WITHVALUES",
+   "seconds": 121.62,
+   "variations": 69
+  },
+  {
+   "rule": "ZRANDMEMBER with argument 2 below -11874097, when argument 3 is WITHSCORES",
+   "seconds": 209.55,
+   "variations": 93
+  },
+  {
+   "rule": "HRANDFIELD with argument 2 below -37758737",
+   "seconds": 147.64,
+   "variations": 64
+  },
+  {
+   "rule": "SRANDMEMBER with argument 2 below -38025518",
+   "seconds": 169.52,
+   "variations": 70
+  }
+ ],
+ "no_rule": [
+  "only words that have to be as they are matter (SEGFAULT), which gives no limit",
+  "there is one already that refuses this request"
+ ],
+ "not_cleansed": [
+  "the trigger is itself the cause, and recovery has left it out"
+ ],
+ "stopped": [
+  "HRANDFIELD k:0 -7559624335417432631 WITHVALUES",
+  "ZRANDMEMBER k:1 -8824070814675620424 withscores",
+  "DEBUG SEGFAULT 2",
+  "HRANDFIELD k:3 -9223372036854775808",
+  "SRANDMEMBER k:4 -9223372036854775808",
+  "HRANDFIELD k:5 -5234580393065336772 WITHVALUES",
+  "ZRANDMEMBER k:6 -5949941502480626091 withscores",
+  "DEBUG SEGFAULT 7",
+  "HRANDFIELD k:8 -9223372036854775808",
+  "SRANDMEMBER k:9 -9223372036854775808",
+  "HRANDFIELD k:10 -8310738368835018357 withvalues",
+  "ZRANDMEMBER k:11 -8830006227595048866 withscores",
+  "DEBUG SEGFAULT 12",
+  "HRANDFIELD k:13 -9223372036854775808",
+  "SRANDMEMBER k:14 -9223372036854775808",
+  "HRANDFIELD k:15 -7229111951561470145 WITHVALUES",
+  "ZRANDMEMBER k:16 -7452905571264165467 WITHSCORES",
+  "DEBUG SEGFAULT 17",
+  "HRANDFIELD k:18 -9223372036854775808",
+  "SRANDMEMBER k:19 -9223372036854775808"
+ ],
+ "clients": 100,
+ "confirmed_incr_checked_by_the_counters": 2605900,
+ "confirmed_set_checked_one_by_one": 10000,
+ "confirmed_set_overwritten_later": 2595900,
+ "values_read_back": 10100,
+ "wrong": 0,
+ "dropped_connections": 0,
+ "events": [
+  {
+   "what": "died",
+   "at": 1798868354.4406128,
+   "confirmed": 20502,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868355.1856968,
+   "seconds": 0.745,
+   "confirmed": 20502,
+   "point": 0,
+   "replayed": 20502,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:0 -7559624335417432631 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868357.9878597,
+   "confirmed": 43704,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868360.3911881,
+   "seconds": 2.404,
+   "confirmed": 43704,
+   "point": 0,
+   "replayed": 43703,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "ZRANDMEMBER k:1 -8824070814675620424 withscores"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "cause found",
+   "at": 1798868362.7831647,
+   "found": true,
+   "trigger": 20502,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    20502
+   ],
+   "trigger_is_the_cause": true,
+   "point": 0,
+   "after_the_point": 20503,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     12840,
+     3743,
+     18127,
+     16610,
+     430
+    ],
+    "proven": true
+   },
+   "seconds": 7.59,
+   "said": [
+    "HRANDFIELD k:0 -7559624335417432631 WITHVALUES"
+   ],
+   "harmless_version": "HRANDFIELD k:0 1 WITHVALUES",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "died",
+   "at": 1798868363.5034835,
+   "confirmed": 62305,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868364.6478133,
+   "seconds": 1.144,
+   "confirmed": 62305,
+   "point": 57405,
+   "replayed": 4900,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 2"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868368.6397343,
+   "confirmed": 77207,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868370.015859,
+   "seconds": 1.376,
+   "confirmed": 77207,
+   "point": 57405,
+   "replayed": 19801,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:3 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868373.6190243,
+   "confirmed": 99909,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868374.6438835,
+   "seconds": 1.025,
+   "confirmed": 99909,
+   "point": 96509,
+   "replayed": 3400,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SRANDMEMBER k:4 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868377.7818944,
+   "confirmed": 119811,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868380.697835,
+   "seconds": 2.916,
+   "confirmed": 119811,
+   "point": 96509,
+   "replayed": 23301,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:5 -5234580393065336772 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868383.622461,
+   "confirmed": 148013,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868384.4538143,
+   "seconds": 0.831,
+   "confirmed": 148013,
+   "point": 142113,
+   "replayed": 5900,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "ZRANDMEMBER k:6 -5949941502480626091 withscores"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868387.139282,
+   "confirmed": 174814,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868388.730796,
+   "seconds": 1.592,
+   "confirmed": 174814,
+   "point": 142113,
+   "replayed": 32700,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 7"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868392.5490193,
+   "confirmed": 199516,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868394.298131,
+   "seconds": 1.749,
+   "confirmed": 199516,
+   "point": 142113,
+   "replayed": 57401,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:8 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868395.9105537,
+   "confirmed": 213818,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868397.108933,
+   "seconds": 1.199,
+   "confirmed": 213818,
+   "point": 199617,
+   "replayed": 14201,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SRANDMEMBER k:9 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868398.4016237,
+   "confirmed": 226120,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868400.2417943,
+   "seconds": 1.841,
+   "confirmed": 226120,
+   "point": 199617,
+   "replayed": 26502,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:10 -8310738368835018357 withvalues"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868401.783659,
+   "confirmed": 236922,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868403.7988153,
+   "seconds": 2.015,
+   "confirmed": 236922,
+   "point": 199617,
+   "replayed": 37303,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "ZRANDMEMBER k:11 -8830006227595048866 withscores"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868405.2641065,
+   "confirmed": 243923,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868406.0079305,
+   "seconds": 0.744,
+   "confirmed": 243923,
+   "point": 241123,
+   "replayed": 2800,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 12"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868408.2210672,
+   "confirmed": 258925,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868410.168471,
+   "seconds": 1.948,
+   "confirmed": 258925,
+   "point": 241123,
+   "replayed": 17801,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:13 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868411.4182062,
+   "confirmed": 265827,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868412.9431689,
+   "seconds": 1.525,
+   "confirmed": 265827,
+   "point": 241123,
+   "replayed": 24702,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SRANDMEMBER k:14 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868416.1227958,
+   "confirmed": 286629,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868417.73829,
+   "seconds": 1.616,
+   "confirmed": 286629,
+   "point": 277429,
+   "replayed": 9200,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:15 -7229111951561470145 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868419.8072484,
+   "confirmed": 295831,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868421.3660932,
+   "seconds": 1.559,
+   "confirmed": 295831,
+   "point": 277429,
+   "replayed": 18401,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "ZRANDMEMBER k:16 -7452905571264165467 WITHSCORES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868424.0561297,
+   "confirmed": 314932,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868425.8013883,
+   "seconds": 1.745,
+   "confirmed": 314932,
+   "point": 277429,
+   "replayed": 37501,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "DEBUG SEGFAULT 17"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868429.8041668,
+   "confirmed": 326734,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868431.2984545,
+   "seconds": 1.495,
+   "confirmed": 326734,
+   "point": 315033,
+   "replayed": 11701,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD k:18 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "died",
+   "at": 1798868433.9668665,
+   "confirmed": 344936,
+   "unanswered": 101
+  },
+  {
+   "what": "recovered",
+   "at": 1798868435.5905483,
+   "seconds": 1.624,
+   "confirmed": 344936,
+   "point": 315033,
+   "replayed": 29902,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SRANDMEMBER k:19 -9223372036854775808"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "rule made",
+   "at": 1798868484.4022262,
+   "rule": "HRANDFIELD with argument 2 below -20535250, when argument 3 is WITHVALUES",
+   "build": "44634262cf25d10f9520a0355008d27c798694f43a4a10e6202aae954b7eab51",
+   "variations": 69,
+   "refused_though_harmless_every_time": [],
+   "harmful": 28,
+   "forks": 69,
+   "addresses_moved_for_requests_of": [],
+   "seconds_in_all_forks": {
+    "starting": 34.4,
+    "all": 322.7
+   },
+   "seconds": 121.62,
+   "log_checked": {
+    "confirmed_requests": 637437,
+    "would_be_refused": [
+     20502
+    ],
+    "of_these_harmless": 0
+   }
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798868484.403285,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:0 -7559624335417432631 WITHVALUES"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798868498.114628,
+   "found": true,
+   "trigger": 43704,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    43704
+   ],
+   "trigger_is_the_cause": true,
+   "point": 0,
+   "after_the_point": 43704,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     8911,
+     6256,
+     37994,
+     10674,
+     14670
+    ],
+    "proven": true
+   },
+   "seconds": 13.71,
+   "said": [
+    "ZRANDMEMBER k:1 -8824070814675620424 withscores"
+   ],
+   "harmless_version": "ZRANDMEMBER k:1 1 withscores",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "rule made",
+   "at": 1798868707.6684937,
+   "rule": "ZRANDMEMBER with argument 2 below -11874097, when argument 3 is WITHSCORES",
+   "build": "44634262cf25d10f9520a0355008d27c798694f43a4a10e6202aae954b7eab51",
+   "variations": 93,
+   "refused_though_harmless_every_time": [],
+   "harmful": 35,
+   "forks": 93,
+   "addresses_moved_for_requests_of": [],
+   "seconds_in_all_forks": {
+    "starting": 47.6,
+    "all": 580.6
+   },
+   "seconds": 209.55,
+   "log_checked": {
+    "confirmed_requests": 2154137,
+    "would_be_refused": [
+     43704
+    ],
+    "of_these_harmless": 0
+   }
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798868707.6706493,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "ZRANDMEMBER k:1 -8824070814675620424 withscores"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798868712.3481362,
+   "found": true,
+   "trigger": 62305,
+   "method": "the crashing request alone, on a clean server",
+   "requests": [
+    62305
+   ],
+   "trigger_is_the_cause": true,
+   "point": 57405,
+   "after_the_point": 4901,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     57881,
+     59186,
+     58943,
+     58426,
+     60782
+    ],
+    "proven": true
+   },
+   "seconds": 4.67,
+   "said": [
+    "DEBUG SEGFAULT 2"
+   ],
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798868719.970248,
+   "why": "only words that have to be as they are matter (SEGFAULT), which gives no limit",
+   "seconds": 7.62
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798868719.9762084,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "DEBUG SEGFAULT 2"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798868729.2008846,
+   "found": true,
+   "trigger": 77207,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    77207
+   ],
+   "trigger_is_the_cause": true,
+   "point": 57405,
+   "after_the_point": 19802,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     68611,
+     68660,
+     58279,
+     68874,
+     74750
+    ],
+    "proven": true
+   },
+   "seconds": 9.22,
+   "said": [
+    "HRANDFIELD k:3 -9223372036854775808"
+   ],
+   "harmless_version": "HRANDFIELD k:3 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "rule made",
+   "at": 1798868876.8402135,
+   "rule": "HRANDFIELD with argument 2 below -37758737",
+   "build": "44634262cf25d10f9520a0355008d27c798694f43a4a10e6202aae954b7eab51",
+   "variations": 64,
+   "refused_though_harmless_every_time": [
+    "HRANDFIELD k:3 -39092641"
+   ],
+   "harmful": 22,
+   "forks": 64,
+   "addresses_moved_for_requests_of": [],
+   "seconds_in_all_forks": {
+    "starting": 34.0,
+    "all": 404.7
+   },
+   "seconds": 147.64,
+   "log_checked": {
+    "confirmed_requests": 3137537,
+    "would_be_refused": [
+     77207
+    ],
+    "of_these_harmless": 0
+   }
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798868876.8437455,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:3 -9223372036854775808"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798868882.0903249,
+   "found": true,
+   "trigger": 99909,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    99909
+   ],
+   "trigger_is_the_cause": true,
+   "point": 96509,
+   "after_the_point": 3401,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     96583,
+     98143,
+     97642,
+     99425,
+     98617
+    ],
+    "proven": true
+   },
+   "seconds": 5.24,
+   "said": [
+    "SRANDMEMBER k:4 -9223372036854775808"
+   ],
+   "harmless_version": "SRANDMEMBER k:4 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "rule made",
+   "at": 1798869051.611121,
+   "rule": "SRANDMEMBER with argument 2 below -38025518",
+   "build": "44634262cf25d10f9520a0355008d27c798694f43a4a10e6202aae954b7eab51",
+   "variations": 70,
+   "refused_though_harmless_every_time": [],
+   "harmful": 30,
+   "forks": 70,
+   "addresses_moved_for_requests_of": [],
+   "seconds_in_all_forks": {
+    "starting": 34.8,
+    "all": 465.8
+   },
+   "seconds": 169.52,
+   "log_checked": {
+    "confirmed_requests": 4172737,
+    "would_be_refused": [
+     99909
+    ],
+    "of_these_harmless": 0
+   }
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869051.6154637,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "SRANDMEMBER k:4 -9223372036854775808"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869061.9253194,
+   "found": true,
+   "trigger": 119811,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    119811
+   ],
+   "trigger_is_the_cause": true,
+   "point": 96509,
+   "after_the_point": 23302,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     119586,
+     103192,
+     108577,
+     102179,
+     101123
+    ],
+    "proven": true
+   },
+   "seconds": 10.3,
+   "said": [
+    "HRANDFIELD k:5 -5234580393065336772 WITHVALUES"
+   ],
+   "harmless_version": "HRANDFIELD k:5 1 WITHVALUES",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869062.0662432,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.14
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869062.0714428,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:5 -5234580393065336772 WITHVALUES"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869067.902286,
+   "found": true,
+   "trigger": 148013,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    148013
+   ],
+   "trigger_is_the_cause": true,
+   "point": 142113,
+   "after_the_point": 5901,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     147992,
+     147197,
+     143315,
+     147760,
+     143393
+    ],
+    "proven": true
+   },
+   "seconds": 5.82,
+   "said": [
+    "ZRANDMEMBER k:6 -5949941502480626091 withscores"
+   ],
+   "harmless_version": "ZRANDMEMBER k:6 1 withscores",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869068.0518084,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.15
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869068.058061,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "ZRANDMEMBER k:6 -5949941502480626091 withscores"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869077.8186467,
+   "found": true,
+   "trigger": 174814,
+   "method": "the crashing request alone, on a clean server",
+   "requests": [
+    174814
+   ],
+   "trigger_is_the_cause": true,
+   "point": 142113,
+   "after_the_point": 32701,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     155769,
+     171329,
+     164434,
+     155258,
+     157989
+    ],
+    "proven": true
+   },
+   "seconds": 9.75,
+   "said": [
+    "DEBUG SEGFAULT 7"
+   ],
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869086.9252257,
+   "why": "only words that have to be as they are matter (SEGFAULT), which gives no limit",
+   "seconds": 9.11
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869086.9336517,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "DEBUG SEGFAULT 7"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869104.2392406,
+   "found": true,
+   "trigger": 199516,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    199516
+   ],
+   "trigger_is_the_cause": true,
+   "point": 142113,
+   "after_the_point": 57402,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     187136,
+     168600,
+     199129,
+     198886,
+     183042
+    ],
+    "proven": true
+   },
+   "seconds": 17.29,
+   "said": [
+    "HRANDFIELD k:8 -9223372036854775808"
+   ],
+   "harmless_version": "HRANDFIELD k:8 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869104.4367142,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.2
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869104.4452183,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:8 -9223372036854775808"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869112.5925486,
+   "found": true,
+   "trigger": 213818,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    213818
+   ],
+   "trigger_is_the_cause": true,
+   "point": 199617,
+   "after_the_point": 14202,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     205795,
+     213557,
+     208290,
+     205322,
+     211469
+    ],
+    "proven": true
+   },
+   "seconds": 8.14,
+   "said": [
+    "SRANDMEMBER k:9 -9223372036854775808"
+   ],
+   "harmless_version": "SRANDMEMBER k:9 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869112.8045757,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.21
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869112.8136535,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "SRANDMEMBER k:9 -9223372036854775808"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869123.8903053,
+   "found": true,
+   "trigger": 226120,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    226120
+   ],
+   "trigger_is_the_cause": true,
+   "point": 199617,
+   "after_the_point": 26503,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     206008,
+     212887,
+     224332,
+     211567,
+     204606
+    ],
+    "proven": true
+   },
+   "seconds": 11.06,
+   "said": [
+    "HRANDFIELD k:10 -8310738368835018357 withvalues"
+   ],
+   "harmless_version": "HRANDFIELD k:10 1 withvalues",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869124.1321833,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.24
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869124.142046,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:10 -8310738368835018357 withvalues"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869137.6538053,
+   "found": true,
+   "trigger": 236922,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    236922
+   ],
+   "trigger_is_the_cause": true,
+   "point": 199617,
+   "after_the_point": 37304,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     211929,
+     222330,
+     219574,
+     223759,
+     216413
+    ],
+    "proven": true
+   },
+   "seconds": 13.5,
+   "said": [
+    "ZRANDMEMBER k:11 -8830006227595048866 withscores"
+   ],
+   "harmless_version": "ZRANDMEMBER k:11 1 withscores",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869137.8934894,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.24
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869137.9043882,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "ZRANDMEMBER k:11 -8830006227595048866 withscores"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869142.1554282,
+   "found": true,
+   "trigger": 243923,
+   "method": "the crashing request alone, on a clean server",
+   "requests": [
+    243923
+   ],
+   "trigger_is_the_cause": true,
+   "point": 241123,
+   "after_the_point": 2801,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     242018,
+     243476,
+     243776,
+     241798,
+     242112
+    ],
+    "proven": true
+   },
+   "seconds": 4.24,
+   "said": [
+    "DEBUG SEGFAULT 12"
+   ],
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869150.4405756,
+   "why": "only words that have to be as they are matter (SEGFAULT), which gives no limit",
+   "seconds": 8.29
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869150.4518306,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "DEBUG SEGFAULT 12"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869159.53585,
+   "found": true,
+   "trigger": 259025,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    259025
+   ],
+   "trigger_is_the_cause": true,
+   "point": 241123,
+   "after_the_point": 17902,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     257146,
+     250349,
+     251342,
+     243356,
+     252668
+    ],
+    "proven": true
+   },
+   "seconds": 9.06,
+   "said": [
+    "HRANDFIELD k:13 -9223372036854775808"
+   ],
+   "harmless_version": "HRANDFIELD k:13 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869159.8103857,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.27
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869159.8213382,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:13 -9223372036854775808"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869170.5862224,
+   "found": true,
+   "trigger": 265827,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    265827
+   ],
+   "trigger_is_the_cause": true,
+   "point": 241123,
+   "after_the_point": 24703,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     263429,
+     264501,
+     265061,
+     260819,
+     245487
+    ],
+    "proven": true
+   },
+   "seconds": 10.75,
+   "said": [
+    "SRANDMEMBER k:14 -9223372036854775808"
+   ],
+   "harmless_version": "SRANDMEMBER k:14 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869170.8560278,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.27
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869170.8682663,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "SRANDMEMBER k:14 -9223372036854775808"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869177.8450756,
+   "found": true,
+   "trigger": 286629,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    286629
+   ],
+   "trigger_is_the_cause": true,
+   "point": 277429,
+   "after_the_point": 9201,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     280971,
+     285880,
+     285060,
+     278940,
+     286463
+    ],
+    "proven": true
+   },
+   "seconds": 6.96,
+   "said": [
+    "HRANDFIELD k:15 -7229111951561470145 WITHVALUES"
+   ],
+   "harmless_version": "HRANDFIELD k:15 1 WITHVALUES",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869178.134958,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.29
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869178.1472356,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:15 -7229111951561470145 WITHVALUES"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869187.6213198,
+   "found": true,
+   "trigger": 295931,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    295931
+   ],
+   "trigger_is_the_cause": true,
+   "point": 277429,
+   "after_the_point": 18502,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     282539,
+     279960,
+     278426,
+     287311,
+     295415
+    ],
+    "proven": true
+   },
+   "seconds": 9.45,
+   "said": [
+    "ZRANDMEMBER k:16 -7452905571264165467 WITHSCORES"
+   ],
+   "harmless_version": "ZRANDMEMBER k:16 1 WITHSCORES",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869187.9279268,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.31
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869187.94043,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "ZRANDMEMBER k:16 -7452905571264165467 WITHSCORES"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869198.476167,
+   "found": true,
+   "trigger": 314932,
+   "method": "the crashing request alone, on a clean server",
+   "requests": [
+    314932
+   ],
+   "trigger_is_the_cause": true,
+   "point": 277429,
+   "after_the_point": 37502,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     283930,
+     303612,
+     296147,
+     298056,
+     310345
+    ],
+    "proven": true
+   },
+   "seconds": 10.52,
+   "said": [
+    "DEBUG SEGFAULT 17"
+   ],
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869208.2933302,
+   "why": "only words that have to be as they are matter (SEGFAULT), which gives no limit",
+   "seconds": 9.82
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869208.3110564,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "DEBUG SEGFAULT 17"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869216.139365,
+   "found": true,
+   "trigger": 326834,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    326834
+   ],
+   "trigger_is_the_cause": true,
+   "point": 315033,
+   "after_the_point": 11802,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     318291,
+     323478,
+     319372,
+     316102,
+     318642
+    ],
+    "proven": true
+   },
+   "seconds": 7.81,
+   "said": [
+    "HRANDFIELD k:18 -9223372036854775808"
+   ],
+   "harmless_version": "HRANDFIELD k:18 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869216.5012455,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.36
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869216.5152225,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "HRANDFIELD k:18 -9223372036854775808"
+   ],
+   "differ": []
+  },
+  {
+   "what": "cause found",
+   "at": 1798869228.468841,
+   "found": true,
+   "trigger": 344936,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    344936
+   ],
+   "trigger_is_the_cause": true,
+   "point": 315033,
+   "after_the_point": 29903,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     344616,
+     330581,
+     325424,
+     318192,
+     336832
+    ],
+    "proven": true
+   },
+   "seconds": 11.93,
+   "said": [
+    "SRANDMEMBER k:19 -9223372036854775808"
+   ],
+   "harmless_version": "SRANDMEMBER k:19 1",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "no rule",
+   "at": 1798869228.8275,
+   "why": "there is one already that refuses this request",
+   "seconds": 0.36
+  },
+  {
+   "what": "not cleansed",
+   "at": 1798869228.842336,
+   "why": "the trigger is itself the cause, and recovery has left it out",
+   "cause": [
+    "SRANDMEMBER k:19 -9223372036854775808"
+   ],
+   "differ": []
+  }
+ ],
+ "test_took_seconds": 884.2
+}

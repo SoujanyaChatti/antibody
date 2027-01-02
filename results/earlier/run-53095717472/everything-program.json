@@ -1,0 +1,1355 @@
+{
+ "what": "everything-program",
+ "passed": true,
+ "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "cpus": 4
+ },
+ "seconds_from_the_crash": {
+  "recovered": 0.29,
+  "cause found": 6.59,
+  "rule made": 37.06,
+  "cleansed": 37.22,
+  "unblocked": 37.48,
+  "the other server is protected": 37.06
+ },
+ "program_said": [
+  {
+   "what": "point",
+   "at": 1798782200.798,
+   "position": 0,
+   "held": 0.076,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "point",
+   "at": 1798782202.917,
+   "position": 41,
+   "held": 0.0511,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "point",
+   "at": 1798782204.968,
+   "position": 82,
+   "held": 0.0487,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "died",
+   "at": 1798782204.992,
+   "confirmed": 82,
+   "unanswered": 1
+  },
+  {
+   "what": "recovered",
+   "at": 1798782205.278,
+   "seconds": 0.286,
+   "confirmed": 82,
+   "point": 82,
+   "replayed": 0,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "SUM shopping"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "point",
+   "at": 1798782207.049,
+   "position": 83,
+   "held": 0.0808,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "cause found",
+   "at": 1798782211.581,
+   "found": true,
+   "trigger": 82,
+   "method": "watchpoint",
+   "requests": [
+    41
+   ],
+   "trigger_is_the_cause": false,
+   "point": 41,
+   "after_the_point": 42,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     79,
+     63,
+     59,
+     69,
+     62
+    ],
+    "proven": true
+   },
+   "function": "take_note",
+   "file": "notes.c",
+   "line": 82,
+   "loaded_by": "mov    0x20(%rax),%rax",
+   "seconds": 6.3,
+   "replays": [
+    {
+     "what": "the trigger alone",
+     "point": 0,
+     "requests": 1,
+     "crashed": false,
+     "seconds": 0.161
+    },
+    {
+     "what": "does it crash again",
+     "point": 82,
+     "requests": 1,
+     "batches": 1,
+     "crashed": true,
+     "seconds": 0.139
+    },
+    {
+     "what": "find the instruction",
+     "point": 82,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0
+    },
+    {
+     "what": "find the address",
+     "point": 82,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0
+    },
+    {
+     "what": "watch the address",
+     "point": 82,
+     "requests": 0,
+     "batches": 0,
+     "seconds": 0.0,
+     "address": "0x55556433d900",
+     "writes": 0
+    },
+    {
+     "what": "find the address",
+     "point": 41,
+     "requests": 41,
+     "batches": 41,
+     "seconds": 0.06
+    },
+    {
+     "what": "watch the address",
+     "point": 41,
+     "requests": 41,
+     "batches": 41,
+     "seconds": 0.068,
+     "address": "0x55556433d900",
+     "writes": 3
+    }
+   ],
+   "said": [
+    "NOTE shopping 12 eggs, 3 loaves of bread and 1 cake"
+   ],
+   "server_still_corrupted": true
+  },
+  {
+   "what": "rule made",
+   "at": 1798782242.049,
+   "rule": "NOTE with more than 24 bytes in argument 2",
+   "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99",
+   "variations": 47,
+   "harmful": 31,
+   "forks": 71,
+   "addresses_moved_for_requests_of": [],
+   "seconds_in_all_forks": {
+    "starting": 18.0,
+    "attaching gdb": 55.0,
+    "all": 75.7
+   },
+   "seconds": 30.47,
+   "log_checked": {
+    "confirmed_requests": 83,
+    "would_be_refused": [
+     41
+    ],
+    "of_these_harmless": 0
+   },
+   "tried": [
+    {
+     "varied": "nothing",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "case of the command",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "note",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "case of the command",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "nOtE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "case of the command",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NoTe",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1",
+     "bytes": [
+      4,
+      1,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1",
+     "bytes": [
+      4,
+      200,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1",
+     "bytes": [
+      4,
+      4096,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1",
+     "bytes": [
+      4,
+      65536,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "content of argument 1",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "content of argument 1",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "content of argument 1",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      1
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":1",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      200
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      4096
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      65536
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "content of argument 2",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "content of argument 2",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "content of argument 2",
+     "bytes": [
+      4,
+      8,
+      37
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      10
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      19
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      28
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      21
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      23
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      25
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "writes to the address"
+     ],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 82
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":4611686018427387904",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 2",
+     "bytes": [
+      4,
+      8,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: numbers",
+     "bytes": [
+      4,
+      8,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":66",
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: one letter",
+     "bytes": [
+      4,
+      8,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":0",
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: any bytes",
+     "bytes": [
+      4,
+      8,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":0",
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: numbers",
+     "bytes": [
+      4,
+      8,
+      25
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "writes to the address"
+     ],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 82
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":4683743612465315840",
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: one letter",
+     "bytes": [
+      4,
+      8,
+      25
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "writes to the address"
+     ],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 82
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":2305843009213693952",
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: any bytes",
+     "bytes": [
+      4,
+      8,
+      25
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "writes to the address"
+     ],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 82
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":4259840",
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: numbers",
+     "bytes": [
+      4,
+      8,
+      200
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: one letter",
+     "bytes": [
+      4,
+      8,
+      200
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: any bytes",
+     "bytes": [
+      4,
+      8,
+      200
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: numbers",
+     "bytes": [
+      4,
+      8,
+      4096
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: one letter",
+     "bytes": [
+      4,
+      8,
+      4096
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: any bytes",
+     "bytes": [
+      4,
+      8,
+      4096
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: numbers",
+     "bytes": [
+      4,
+      8,
+      65536
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: one letter",
+     "bytes": [
+      4,
+      8,
+      65536
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "length and content of argument 2: any bytes",
+     "bytes": [
+      4,
+      8,
+      65536
+     ],
+     "command": "NOTE",
+     "harmful": true,
+     "why": [
+      "crash"
+     ],
+     "touched_by": [],
+     "trigger_crashes": true,
+     "trigger_reply": null,
+     "replies_changed": []
+    },
+    {
+     "varied": "case of the command, with a harmless length",
+     "bytes": [
+      4,
+      8,
+      24
+     ],
+     "command": "note",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "case of the command, with a harmless length",
+     "bytes": [
+      4,
+      8,
+      24
+     ],
+     "command": "nOtE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "case of the command, with a harmless length",
+     "bytes": [
+      4,
+      8,
+      24
+     ],
+     "command": "NoTe",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1, with a harmless length of argument 2",
+     "bytes": [
+      4,
+      1,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1, with a harmless length of argument 2",
+     "bytes": [
+      4,
+      200,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1, with a harmless length of argument 2",
+     "bytes": [
+      4,
+      4096,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    },
+    {
+     "varied": "length of argument 1, with a harmless length of argument 2",
+     "bytes": [
+      4,
+      65536,
+      24
+     ],
+     "command": "NOTE",
+     "harmful": false,
+     "why": [],
+     "touched_by": [
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 76
+      },
+      {
+       "function": "take_note",
+       "file": "notes.c",
+       "line": 80
+      }
+     ],
+     "trigger_crashes": false,
+     "trigger_reply": ":15",
+     "replies_changed": []
+    }
+   ]
+  },
+  {
+   "what": "cleansed",
+   "at": 1798782242.217,
+   "removed": [
+    {
+     "request": 41,
+     "said": "NOTE shopping 12 eggs, 3 loaves of bread and 1 cake"
+    }
+   ],
+   "point": 41,
+   "replayed": 40,
+   "pause": 0.0029,
+   "of_it_until_quiet": 0.0,
+   "replayed_in_the_pause": 42,
+   "points_dropped": 2,
+   "clock": 174.422528803,
+   "seconds": 0.17
+  },
+  {
+   "what": "point",
+   "at": 1798782242.299,
+   "position": 83,
+   "held": 0.0822,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "unblocked",
+   "at": 1798782242.469,
+   "request": "SUM shopping",
+   "point": 83,
+   "answer_in_a_fork": ":12"
+  }
+ ],
+ "other_said": [
+  {
+   "what": "point",
+   "at": 1798782192.879,
+   "position": 0,
+   "held": 0.2574,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "rule taken",
+   "at": 1798782242.055,
+   "rule": "NOTE with more than 24 bytes in argument 2",
+   "build": "e3889c83969e7f1b18699f96de1d024f4a66200025482a844345c35d77e00e99"
+  }
+ ],
+ "left_behind": {
+  "machines": 0,
+  "points": 0,
+  "disks": 0
+ },
+ "test_took_seconds": 58.2
+}

@@ -1,50 +1,50 @@
 {
  "what": "trace-first",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
   "kernel": "7.0.0-1024-azure",
-  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
   "cpus": 4
  },
  "events": [
   {
    "what": "point",
-   "at": 1798782308.225,
+   "at": 1798868190.434,
    "position": 0,
-   "held": 0.1304,
+   "held": 0.1319,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "point",
-   "at": 1798782310.339,
+   "at": 1798868192.535,
    "position": 40,
-   "held": 0.1137,
+   "held": 0.0985,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "point",
-   "at": 1798782312.439,
+   "at": 1798868194.627,
    "position": 81,
-   "held": 0.0966,
+   "held": 0.0885,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "died",
-   "at": 1798782312.459,
+   "at": 1798868194.646,
    "confirmed": 82,
    "unanswered": 1
   },
   {
    "what": "recovered",
-   "at": 1798782312.906,
-   "seconds": 0.447,
+   "at": 1798868194.887,
+   "seconds": 0.241,
    "confirmed": 82,
    "point": 81,
    "replayed": 1,
@@ -58,15 +58,15 @@
   },
   {
    "what": "point",
-   "at": 1798782314.615,
+   "at": 1798868196.732,
    "position": 84,
-   "held": 0.174,
+   "held": 0.1039,
    "until_quiet": 0.0,
    "waiting": 0
   },
   {
    "what": "cause found",
-   "at": 1798782318.535,
+   "at": 1798868199.711,
    "found": true,
    "trigger": 82,
    "method": "watchpoint",
@@ -82,11 +82,11 @@
     "crashes_without_it": 0,
     "crashes_without_another_request": 5,
     "others_left_out": [
-     76,
-     80,
-     72,
-     54,
-     66
+     73,
+     66,
+     56,
+     44,
+     74
     ],
     "proven": true
    },
@@ -94,14 +94,14 @@
    "file": "notes.c",
    "line": 82,
    "loaded_by": "mov    0x20(%rax),%rax",
-   "seconds": 5.63,
+   "seconds": 4.82,
    "replays": [
     {
      "what": "the trigger alone",
      "point": 0,
      "requests": 1,
      "crashed": false,
-     "seconds": 0.15
+     "seconds": 0.141
     },
     {
      "what": "does it crash again",
@@ -109,7 +109,7 @@
      "requests": 2,
      "batches": 2,
      "crashed": true,
-     "seconds": 0.152
+     "seconds": 0.125
     },
     {
      "what": "find the instruction",
@@ -131,7 +131,7 @@
      "requests": 1,
      "batches": 1,
      "seconds": 0.011,
-     "address": "0x555567a68e00",
+     "address": "0x55558d86de00",
      "writes": 0
     },
     {
@@ -139,15 +139,15 @@
      "point": 40,
      "requests": 42,
      "batches": 42,
-     "seconds": 0.049
+     "seconds": 0.043
     },
     {
      "what": "watch the address",
      "point": 40,
      "requests": 42,
      "batches": 42,
-     "seconds": 0.047,
-     "address": "0x555567a78e30",
+     "seconds": 0.041,
+     "address": "0x55558d87de30",
      "writes": 2
     }
    ],
@@ -159,7 +159,7 @@
  ],
  "cause": {
   "what": "cause found",
-  "at": 1798782318.535,
+  "at": 1798868199.711,
   "found": true,
   "trigger": 82,
   "method": "watchpoint",
@@ -175,11 +175,11 @@
    "crashes_without_it": 0,
    "crashes_without_another_request": 5,
    "others_left_out": [
-    76,
-    80,
-    72,
-    54,
-    66
+    73,
+    66,
+    56,
+    44,
+    74
    ],
    "proven": true
   },
@@ -187,14 +187,14 @@
   "file": "notes.c",
   "line": 82,
   "loaded_by": "mov    0x20(%rax),%rax",
-  "seconds": 5.63,
+  "seconds": 4.82,
   "replays": [
    {
     "what": "the trigger alone",
     "point": 0,
     "requests": 1,
     "crashed": false,
-    "seconds": 0.15
+    "seconds": 0.141
    },
    {
     "what": "does it crash again",
@@ -202,7 +202,7 @@
     "requests": 2,
     "batches": 2,
     "crashed": true,
-    "seconds": 0.152
+    "seconds": 0.125
    },
    {
     "what": "find the instruction",
@@ -224,7 +224,7 @@
     "requests": 1,
     "batches": 1,
     "seconds": 0.011,
-    "address": "0x555567a68e00",
+    "address": "0x55558d86de00",
     "writes": 0
    },
    {
@@ -232,15 +232,15 @@
     "point": 40,
     "requests": 42,
     "batches": 42,
-    "seconds": 0.049
+    "seconds": 0.043
    },
    {
     "what": "watch the address",
     "point": 40,
     "requests": 42,
     "batches": 42,
-    "seconds": 0.047,
-    "address": "0x555567a78e30",
+    "seconds": 0.041,
+    "address": "0x55558d87de30",
     "writes": 2
    }
   ],
@@ -255,5 +255,5 @@
   "points": 0,
   "disks": 0
  },
- "test_took_seconds": 26.2
+ "test_took_seconds": 23.2
 }

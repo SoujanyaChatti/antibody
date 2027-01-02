@@ -1,0 +1,1037 @@
+{
+ "what": "real-immune-1",
+ "passed": true,
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
+ "host": {
+  "release": "0.1.28",
+  "client": "0.1.28",
+  "kernel": "7.0.0-1024-azure",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4
+ },
+ "events": [
+  {
+   "what": "point",
+   "at": 1798868516.3780603,
+   "position": 0,
+   "held": 0.2117,
+   "until_quiet": 0.0,
+   "waiting": 1
+  },
+  {
+   "what": "point",
+   "at": 1798868528.7496576,
+   "position": 135,
+   "held": 0.0695,
+   "until_quiet": 0.0,
+   "waiting": 0
+  },
+  {
+   "what": "died",
+   "at": 1798868528.9489775,
+   "confirmed": 234,
+   "unanswered": 1
+  },
+  {
+   "what": "recovered",
+   "at": 1798868529.3990676,
+   "seconds": 0.45,
+   "confirmed": 234,
+   "point": 135,
+   "replayed": 99,
+   "starts": 2,
+   "stepped_back": 0,
+   "triggers": [
+    "HRANDFIELD myhash -9223372036854770000 WITHVALUES"
+   ],
+   "may_still_be_corrupted": true,
+   "note": "the trigger is blocked, its cause is not known: the server may still be corrupted"
+  },
+  {
+   "what": "cause found",
+   "at": 1798868533.5729935,
+   "found": true,
+   "trigger": 234,
+   "method": "the crashing request itself, with the data before it in place",
+   "requests": [
+    234
+   ],
+   "trigger_is_the_cause": true,
+   "point": 135,
+   "after_the_point": 100,
+   "prove": {
+    "forks_each": 5,
+    "crashes_with_it": 5,
+    "crashes_without_it": 0,
+    "crashes_without_another_request": 5,
+    "others_left_out": [
+     183,
+     186,
+     229,
+     175,
+     200
+    ],
+    "proven": true
+   },
+   "seconds": 4.17,
+   "said": [
+    "HRANDFIELD myhash -9223372036854770000 WITHVALUES"
+   ],
+   "harmless_version": "HRANDFIELD myhash 1 WITHVALUES",
+   "server_still_corrupted": false
+  },
+  {
+   "what": "rule made",
+   "at": 1798868655.57763,
+   "rule": "HRANDFIELD with argument 2 below -25732527",
+   "build": "44634262cf25d10f9520a0355008d27c798694f43a4a10e6202aae954b7eab51",
+   "variations": 62,
+   "refused_though_harmless_every_time": [],
+   "harmful": 23,
+   "forks": 62,
+   "addresses_moved_for_requests_of": [],
+   "seconds_in_all_forks": {
+    "starting": 23.3,
+    "all": 308.9
+   },
+   "seconds": 122.0,
+   "log_checked": {
+    "confirmed_requests": 236,
+    "would_be_refused": [
+     234
+    ],
+    "of_these_harmless": 0
+   }
+  }
+ ],
+ "cause": {
+  "what": "cause found",
+  "at": 1798868533.5729935,
+  "found": true,
+  "trigger": 234,
+  "method": "the crashing request itself, with the data before it in place",
+  "requests": [
+   234
+  ],
+  "trigger_is_the_cause": true,
+  "point": 135,
+  "after_the_point": 100,
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    183,
+    186,
+    229,
+    175,
+    200
+   ],
+   "proven": true
+  },
+  "seconds": 4.17,
+  "said": [
+   "HRANDFIELD myhash -9223372036854770000 WITHVALUES"
+  ],
+  "harmless_version": "HRANDFIELD myhash 1 WITHVALUES",
+  "server_still_corrupted": false
+ },
+ "rule": {
+  "what": "rule made",
+  "rule": "HRANDFIELD with argument 2 below -25732527",
+  "build": "44634262cf25d10f9520a0355008d27c798694f43a4a10e6202aae954b7eab51",
+  "variations": 62,
+  "refused_though_harmless_every_time": [],
+  "harmful": 23,
+  "forks": 62,
+  "addresses_moved_for_requests_of": [],
+  "seconds_in_all_forks": {
+   "starting": 23.3,
+   "all": 308.9
+  },
+  "seconds": 122.0,
+  "log_checked": {
+   "confirmed_requests": 236,
+   "would_be_refused": [
+    234
+   ],
+   "of_these_harmless": 0
+  },
+  "stops_by_a_crash": 23,
+  "stops_without_a_whole_answer": 0,
+  "tried": [
+   {
+    "varied": "nothing",
+    "numbers": [
+     null,
+     -9223372036854770000,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 0.034,
+    "answer": ""
+   },
+   {
+    "varied": "case of the command",
+    "numbers": [
+     null,
+     -9223372036854770000,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 0.092,
+    "answer": ""
+   },
+   {
+    "varied": "case of the command",
+    "numbers": [
+     null,
+     -9223372036854770000,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 0.071,
+    "answer": ""
+   },
+   {
+    "varied": "case of the command",
+    "numbers": [
+     null,
+     -9223372036854770000,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 0.076,
+    "answer": ""
+   },
+   {
+    "varied": "length of argument 2",
+    "harmful": false,
+    "why": [],
+    "seconds": 0.007,
+    "answer": "-ERR value is not an integer or out of range"
+   },
+   {
+    "varied": "length of argument 2",
+    "harmful": false,
+    "why": [],
+    "seconds": 0.007,
+    "answer": "-ERR value is not an integer or out of range"
+   },
+   {
+    "varied": "length of argument 2",
+    "harmful": false,
+    "why": [],
+    "seconds": 0.041,
+    "answer": "-ERR value is not an integer or out of range"
+   },
+   {
+    "varied": "length of argument 2",
+    "harmful": false,
+    "why": [],
+    "seconds": 0.036,
+    "answer": "-ERR value is not an integer or out of range"
+   },
+   {
+    "varied": "content of argument 2",
+    "harmful": false,
+    "why": [],
+    "seconds": 0.035,
+    "answer": "-ERR value is not an integer or out of range"
+   },
+   {
+    "varied": "content of argument 2",
+    "harmful": false,
+    "why": [],
+    "seconds": 0.019,
+    "answer": "-ERR value is not an integer or out of range"
+   },
+   {
+    "varied": "content of argument 2",
+    "harmful": false,
+    "why": [],
+    "seconds": 0.005,
+    "answer": "-ERR value is not an integer or out of range"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     0,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.01,
+    "answer": "*0"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     1,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.018,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -1,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.018,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     1000,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.003,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -1000,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.023,
+    "answer": "*2000"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     1000000,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.011,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -1000000,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.711,
+    "answer": "*2000000"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     1000000000,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.008,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -1000000000,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 7.101,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     1000000000000,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.003,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -1000000000000,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 9.378,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     1000000000000000000,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.003,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -1000000000000000000,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 8.272,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     9223372036854775807,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.011,
+    "answer": "*2"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -9223372036854775808,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 5.985,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -5623413,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 1.851,
+    "answer": "*11246826"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -31622777,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 10.001,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -177827941,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 5.51,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -8659643,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 3.403,
+    "answer": "*17319286"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -13335214,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 3.579,
+    "answer": "*26670428"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -20535250,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 6.302,
+    "answer": "*41070500"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -23307131,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 8.335,
+    "answer": "*46614262"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -26079013,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 7.17,
+    "answer": "*52158026"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -28850895,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 8.928,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -26771983,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 10.001,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -27464954,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 10.001,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -28157924,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 7.311,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -26252255,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 7.624,
+    "answer": "*52504510"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -26425498,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 6.978,
+    "answer": "*52850996"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -26598740,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 10.001,
+    "answer": ""
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -26079013,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 4.451,
+    "answer": "*52158026"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -26079013,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 6.205,
+    "answer": "*52158026"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -26079013,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 7.691,
+    "answer": "*52158026"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -24000101,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 8.549,
+    "answer": "*48000202"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -24693072,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 9.443,
+    "answer": "*49386144"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -25386042,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 7.27,
+    "answer": "*50772084"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -25559284,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 8.268,
+    "answer": "*51118568"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -25732527,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 8.555,
+    "answer": "*51465054"
+   },
+   {
+    "varied": "value of argument 2",
+    "numbers": [
+     null,
+     -25905770,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 9.798,
+    "answer": "*51811540"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -25905770,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 8.139,
+    "answer": "*51811540"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -25905770,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 5.867,
+    "answer": "*51811540"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -25905770,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 8.964,
+    "answer": "*51811540"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -25732527,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 9.53,
+    "answer": "*51465054"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -25732527,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 6.429,
+    "answer": "*51465054"
+   },
+   {
+    "varied": "value of argument 2, once more",
+    "numbers": [
+     null,
+     -25732527,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 9.491,
+    "answer": "*51465054"
+   },
+   {
+    "varied": "case of the command, with 9223372036854775807",
+    "numbers": [
+     null,
+     9223372036854775807,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.06,
+    "answer": "*2"
+   },
+   {
+    "varied": "case of the command, with 9223372036854775807",
+    "numbers": [
+     null,
+     9223372036854775807,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.007,
+    "answer": "*2"
+   },
+   {
+    "varied": "case of the command, with 9223372036854775807",
+    "numbers": [
+     null,
+     9223372036854775807,
+     null
+    ],
+    "harmful": false,
+    "why": [],
+    "seconds": 0.003,
+    "answer": "*2"
+   },
+   {
+    "varied": "case of the command, with -9223372036854775808",
+    "numbers": [
+     null,
+     -9223372036854775808,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 10.001,
+    "answer": ""
+   },
+   {
+    "varied": "case of the command, with -9223372036854775808",
+    "numbers": [
+     null,
+     -9223372036854775808,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 10.001,
+    "answer": ""
+   },
+   {
+    "varied": "case of the command, with -9223372036854775808",
+    "numbers": [
+     null,
+     -9223372036854775808,
+     null
+    ],
+    "harmful": true,
+    "why": [
+     "crash"
+    ],
+    "seconds": 7.814,
+    "answer": ""
+   }
+  ]
+ },
+ "seconds_from_the_stop": {
+  "to_recovery": 0.45,
+  "to_the_cause": 4.62,
+  "to_the_rule": 126.63,
+  "to_all_three_others_protected": 126.67
+ },
+ "others": [
+  {
+   "attacks_refused": 100,
+   "normal_requests_right": 1000,
+   "hrandfield_normal": 300,
+   "of_them_negative": 75,
+   "same_process": true,
+   "stops": 0
+  },
+  {
+   "attacks_refused": 100,
+   "normal_requests_right": 1000,
+   "hrandfield_normal": 300,
+   "of_them_negative": 65,
+   "same_process": true,
+   "stops": 0
+  },
+  {
+   "attacks_refused": 100,
+   "normal_requests_right": 1000,
+   "hrandfield_normal": 300,
+   "of_them_negative": 82,
+   "same_process": true,
+   "stops": 0
+  }
+ ],
+ "redis_7_0_8": {
+  "took_the_rule": false,
+  "answer_to_the_regression_test": "-ERR value is out of range"
+ },
+ "controls": {
+  "redis_7_0_7_without_the_rule": {
+   "stopped": 100,
+   "of_them_by_a_crash": 100,
+   "answered": 0
+  },
+  "not_covered_on_7_0_7": {
+   "without WITHVALUES, below the limit": {
+    "refused_by_the_rule": false,
+    "stops_the_server": true,
+    "why": [
+     "crash"
+    ],
+    "answer": ""
+   },
+   "without WITHVALUES, at -2**63": {
+    "refused_by_the_rule": false,
+    "stops_the_server": true,
+    "why": [
+     "crash"
+    ],
+    "answer": ""
+   },
+   "ZRANDMEMBER with WITHSCORES": {
+    "refused_by_the_rule": false,
+    "stops_the_server": true,
+    "why": [
+     "crash"
+    ],
+    "answer": ""
+   },
+   "ZRANDMEMBER without WITHSCORES, at -2**63": {
+    "refused_by_the_rule": false,
+    "stops_the_server": true,
+    "why": [
+     "crash"
+    ],
+    "answer": ""
+   }
+  },
+  "redis_7_0_8_the_same_kind_of_attack_30": {
+   "stopped": 19,
+   "of_them_by_a_crash": 19,
+   "answered_out_of_range": 11
+  },
+  "not_covered_on_7_0_8": {
+   "without WITHVALUES, below the limit": {
+    "refused_by_the_rule": false,
+    "stops_the_server": true,
+    "why": [
+     "crash"
+    ],
+    "answer": ""
+   },
+   "without WITHVALUES, at -2**63": {
+    "refused_by_the_rule": false,
+    "stops_the_server": true,
+    "why": [
+     "crash"
+    ],
+    "answer": ""
+   },
+   "ZRANDMEMBER with WITHSCORES": {
+    "refused_by_the_rule": false,
+    "stops_the_server": false,
+    "why": [],
+    "answer": "-ERR value is out of range"
+   },
+   "ZRANDMEMBER without WITHSCORES, at -2**63": {
+    "refused_by_the_rule": false,
+    "stops_the_server": true,
+    "why": [
+     "crash"
+    ],
+    "answer": ""
+   }
+  }
+ },
+ "test_took_seconds": 344.7
+}

@@ -1,16 +1,16 @@
 {
  "what": "trace-edges",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
   "kernel": "7.0.0-1024-azure",
-  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
   "cpus": 4
  },
- "installing_gdb_seconds": 16.8,
+ "installing_gdb_seconds": 16.4,
  "note_bytes": {
   "24": {
    "corrupts": false,
@@ -139,5 +139,5 @@
    "right_answer": ":14"
   }
  },
- "test_took_seconds": 29.0
+ "test_took_seconds": 30.7
 }

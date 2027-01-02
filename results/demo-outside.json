@@ -1,0 +1,29 @@
+{
+ "client": "0.1.28",
+ "passed": true,
+ "outside": {
+  "recovered_seconds": 0.526,
+  "cause_seconds": 22.5,
+  "line": 82,
+  "function": "take_note",
+  "address": "0x555572931850",
+  "prove": {
+   "forks_each": 5,
+   "crashes_with_it": 5,
+   "crashes_without_it": 0,
+   "crashes_without_another_request": 5,
+   "others_left_out": [
+    8001,
+    14086,
+    9703,
+    11311,
+    14488
+   ],
+   "proven": true
+  },
+  "writes_checked": 44734,
+  "wrong": 0,
+  "gdb_in_the_machine": false
+ },
+ "seconds": 50.9
+}

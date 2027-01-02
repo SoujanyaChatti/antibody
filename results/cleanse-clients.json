@@ -1,56 +1,56 @@
 {
  "what": "cleanse-clients",
  "passed": true,
- "commit": "ffdf0fe4c3830223693d32d07cddea878696b82e",
- "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472",
+ "commit": "df600d94e725da59a786c42dfacbc63cc2783cdf",
+ "run": "https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882",
  "host": {
   "release": "0.1.28",
   "client": "0.1.28",
   "kernel": "7.0.0-1024-azure",
-  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
   "cpus": 4
  },
- "installing_gdb_seconds": 16.7,
+ "installing_gdb_seconds": 18.3,
  "clients": 100,
- "confirmed_writes_checked": 356700,
+ "confirmed_writes_checked": 431400,
  "wrong": 0,
- "values_read_back": 119100,
+ "values_read_back": 144000,
  "dropped_connections": 0,
  "cleansed": {
   "what": "cleansed",
-  "at": 1798782384.4560833,
+  "at": 1798868392.6849544,
   "removed": [
    {
-    "request": 43102,
+    "request": 59502,
     "said": "NOTE bad AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
    }
   ],
-  "point": 43002,
-  "replayed": 420200,
-  "pause": 0.0056,
-  "of_it_until_quiet": 0.0,
-  "replayed_in_the_pause": 500,
+  "point": 59402,
+  "replayed": 498900,
+  "pause": 0.0045,
+  "of_it_until_quiet": 0.001,
+  "replayed_in_the_pause": 100,
   "points_dropped": 1,
-  "clock": 204.457055432,
-  "seconds": 4.86
+  "clock": 169.308199464,
+  "seconds": 4.55
  },
  "unblocked": {
   "what": "unblocked",
-  "at": 1798782384.792082,
+  "at": 1798868393.1544921,
   "request": "SUM bad",
-  "point": 463304,
+  "point": 558404,
   "answer_in_a_fork": ":6"
  },
- "slowest_answer_around_the_switch_seconds": 0,
+ "slowest_answer_around_the_switch_seconds": 0.008,
  "trigger_answered_after_it": 6,
- "requests_in_the_log": 594709,
+ "requests_in_the_log": 719209,
  "second_crash": {
   "what": "recovered",
-  "at": 1798782385.4972343,
-  "seconds": 0.334,
-  "confirmed": 465607,
-  "point": 463304,
-  "replayed": 2303,
+  "at": 1798868393.868949,
+  "seconds": 0.36,
+  "confirmed": 561207,
+  "point": 558404,
+  "replayed": 2803,
   "starts": 1,
   "stepped_back": 0,
   "triggers": [],
@@ -61,9 +61,9 @@
  "pauses_for_points": {
   "pause_per_capture_seconds": {
    "count": 3,
-   "median": 0.0626,
-   "min": 0.0482,
-   "max": 0.1005
+   "median": 0.1652,
+   "min": 0.1426,
+   "max": 0.2643
   },
   "before_it_until_no_request_was_open_seconds": {
    "count": 3,
@@ -72,5 +72,5 @@
    "max": 0.0034
   }
  },
- "test_took_seconds": 67.1
+ "test_took_seconds": 64.8
 }

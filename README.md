@@ -16,18 +16,22 @@ bug **planted** on purpose in [`notes.c`](notes.c), a small server of our own.
 <!-- summary -->
 |  | Measured |
 | --- | --- |
-| **Recover:** 20 crashes, 100 clients writing | `notes`: back in 1.56 s (median), 2.40 s at worst; Redis: 1.27 s and 2.66 s |
-| Confirmed writes checked, wrong, connections dropped | 2,393,020, 0, 0 |
-| **Trace:** random runs with the right request and line | 20 of 20, in 8.5 s (median) |
+| **A real bug**, CVE-2023-22458 in the official `redis:7.0.7`, stopped by Redis's own regression test | back in 0.34 to 0.45 s; the cause proven 5, 0, 5 after 3.4 to 4.6 s, in 3 of 3 runs |
+| Its rule, on 3 other servers of 7.0.7 that never stopped | 900 of 900 reworded attacks refused; 9,000 of 9,000 normal requests answered right; made 71 to 127 s after the stop |
+| 20 of its stops, 100 clients writing | back in 1.80 s (median); 1,692,620 confirmed writes checked, 0 wrong |
+| **The planted bug**, in `notes` | for what Trace and Cleanse do about damage in memory, below |
+| **Recover:** 20 crashes, 100 clients writing | `notes`: back in 1.69 s (median), 2.71 s at worst; Redis: 1.60 s and 2.61 s |
+| Confirmed writes checked, wrong, connections dropped | 2,519,420, 0, 0 |
+| **Trace:** random runs with the right request and line | 20 of 20, in 6.5 s (median) |
 | **Prove:** crashes of 5 with the request, without it, without another | 5, 0, 5 in each of them |
 | **Immunise:** attacks refused by servers that never crashed | 900 of 900; normal requests answered right: 9,000 of 9,000 |
-| The same attacks without the rule, of 100 | 96 to 97 crash the server, 1 to 2 give a wrong answer |
-| First crash until the other servers are protected | 27 to 45 s |
-| **Cleanse:** clients wait for the switch | 1.1 to 5.6 ms, with 356,700 to 841,200 confirmed writes checked and 0 wrong |
+| The same attacks without the rule, of 100 | 94 to 96 crash the server, 3 to 5 give a wrong answer |
+| First crash until the other servers are protected | 29 to 44 s |
+| **Cleanse:** clients wait for the switch | 1.7 to 4.5 ms, with 431,400 to 797,400 confirmed writes checked and 0 wrong |
 <!-- /summary -->
 
 <!-- source -->
-Every number here comes from [one run](https://github.com/SoujanyaChatti/antibody/actions/runs/53095717472) of commit `ffdf0fe`, on GitHub runners with 4 processors and Virtax 0.1.28. Its files are in [`results`](results).
+Every number here comes from [one run](https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882) of commit `df600d9`, on GitHub runners with 4 processors and Virtax 0.1.28. Its files are in [`results`](results).
 <!-- /source -->
 
 ## Run it
@@ -44,7 +48,7 @@ minutes, and removes what it made. The cluster needs x86-64 processors and a way
 `debian:13` and packages, and room for a few machines of 512 MiB. For a
 cluster of another release than 0.1.28, name the client that goes with it: `make demo VIRTAX=...`.
 <!-- demo -->
-In the run the numbers below come from, it took 76 s: back after 0.38 s, cause after 12.4 s, second server protected after 43.9 s, cause taken out after 44.5 s.
+In the run the numbers below come from, it took 188 s. Redis 7.0.7: back after 0.35 s, cause after 2.6 s, the rule and the second server protected after 110.0 s. `notes`: back after 0.31 s, cause after 10.8 s, second server protected after 35.1 s, cause taken out after 35.7 s.
 <!-- /demo -->
 
 **Without a cluster:** fork this repository, and start the workflow [`demo`](.github/workflows/demo.yml) under *Actions*. It makes
@@ -94,13 +98,15 @@ unchanged and its clients connected:
 ## Found about Virtax
 
 <!-- virtax -->
-- **A request can slip into a point after the capture call has returned.** With requests let on as soon as `machine.capture` returns, 60 of 60 points held requests that came later. Held until `point.ready` returns, it was 0 of 60. The call returns after 3 ms and the point is ready after 109 ms (medians of ten). Whoever needs to know what is in a point has to wait for `ready`.
-- **Starting from a point takes 0.13 s**, and 0.15 s until the server in it answers. The longest silence of the running server around a capture was 25 ms (median of ten), against 7 ms without one.
-- **Two forks hold the same bytes at the same addresses**, and give the same requests the same new addresses. A second start of the program, the control, does neither.
-- **But not always.** In 6 searches for a rule, an address was another one than in the fork before 2 times. We think that a batch of requests reached the server in one piece in one fork and in two in the other. We have not shown that.
+- **A request can slip into a point after the capture call has returned.** With requests let on as soon as `machine.capture` returns, 59 of 60 points held requests that came later. Held until `point.ready` returns, it was 0 of 60. The call returns after 3 ms and the point is ready after 114 ms (medians of ten). Whoever needs to know what is in a point has to wait for `ready`. We asked in [boxd-sh/virtax#3329](https://github.com/boxd-sh/virtax/issues/3329): it is intended, and Virtax answered that it is adding a line on it to `machine.capture` in each SDK and in the docs.
+- **Starting from a point takes 0.18 s**, and 0.20 s until the server in it answers. The longest silence of the running server around a capture was 30 ms (median of ten), against 3 ms without one.
+- **Forks of one point hold the same bytes as the source.** 20 of 20 forks, compared byte for byte with the source in every writable mapping of the server process except `[vvar]` and `[vdso]` (the clock), were identical. Whole guest memory was not compared.
+- **Given the same requests the same way, they stay the same.** After 2,000 requests more, in batches as Trace sends them: 9 of 9 forks identical to the first; one at a time: 9 of 9; five forks at a time: 10 of 10 identical to the first batched fork.
+- **The same requests in other pieces are placed elsewhere.** With each batch written in two pieces, 0 of 10 forks matched the batched one, and 9 of 9 matched each other: the server's buffers grow by what one read brings, which moves what it allocates next. This is the server, not Virtax. It is probably why, in 6 searches for a rule, an address was another one than in the fork before 0 times: we think because the fork that watches runs under gdb the whole time and so reads its batches in more pieces; that part we have not shown. The search then watches the new address too.
 - **Hardware watchpoints work in a fork**, and name the function and line that wrote.
 - **A fork can have less reach than its source.** The source could reach the outside; its forks, made with `egress=False`, could not.
-- **Points cost room in the pool:** 128 MiB (median) for a nearly idle machine of 512 MiB. All captures together took 2,112 MiB. 1,728 MiB of it was given back within 5 s after they were removed, and 1,728 MiB in all after 20 s.
+- **Points cost room in the pool:** 128 MiB (median) for a nearly idle machine of 512 MiB. All captures together took 2,176 MiB. 1,728 MiB of it was given back within 5 s after they were removed, and 1,728 MiB in all after 20 s.
+- **KVM guest debugging works on a fork, from outside it.** With a patch of about 200 lines to virtax-vmm 0.1.28 ([virtax/patches](virtax/patches/vmm-watch.patch)), hardware breakpoints set through `KVM_SET_GUEST_DEBUG` before a fork's processors run catch writes and stop before an instruction, with no debugger in the machine. What they cannot see: which process wrote (they watch a guest linear address, whatever runs), the value written (Trace takes the value at the crash, from a core file), writes by devices, and the caller of a write in code without lines when the return address is not on top of the stack. `KVM_TRANSLATE` answered that the guest's stack was not mapped, so the patch walks the guest's page tables itself.
 <!-- /virtax -->
 
 ## Built during the hackathon
@@ -202,6 +208,13 @@ the request of Redis's own regression test, `HRANDFIELD myhash -9223372036854770
 server stops. Three others of 7.0.7, which never did, are running already, and so is one of 7.0.8.
 
 <!-- real -->
+- **Redis's own regression test** stopped the official image `redis:7.0.7` in 3 of 3 runs. Antibody had it back after 0.34 to 0.45 s.
+- **The cause** was named after 3.4 to 4.6 s: the crashing request itself, with the data before it in place. Proof, crashes of 5 with it, with `HRANDFIELD myhash 1 WITHVALUES` instead, and without another request: 5, 0, 5.
+- **The rule:** HRANDFIELD with argument 2 below -25732527. It came from 50 to 62 variations, 16 to 23 of them harmful, 71 to 127 s after the stop. Nobody told the code the number.
+- **Each of three other servers of 7.0.7**, in each run, refused 100 of 100 reworded attacks and answered 1,000 of 1,000 normal requests right, among them 300 normal `HRANDFIELD`, 62 to 84 with a negative count. None of them stopped.
+- **Controls:** 7.0.8 does not take the rule, and answers the regression test with `-ERR value is out of range`. Without the rule, 100 of 100 of the attacks stopped 7.0.7.
+- **Not covered, and each still stops 7.0.7:** without WITHVALUES, below the limit; without WITHVALUES, at -2**63; ZRANDMEMBER with WITHSCORES; ZRANDMEMBER without WITHSCORES, at -2**63. On 7.0.8, of 30 attacks of the kind the rule refuses, 18 to 20 stopped it and 10 to 12 were answered "out of range": far below zero, but above -2^62, the count asks for a reply larger than the machine's memory, in 7.0.8 as well: the kernel killed it for that in a [spike](https://github.com/SoujanyaChatti/antibody/actions/runs/53107907439) ([its file](results/spike-counts.json)).
+- **20 of these stops in a row** with 100 clients writing: back in 1.80 s (median), 5.10 s at worst; 1,692,620 confirmed writes checked, 0 wrong, 0 connections dropped.
 <!-- /real -->
 
 ### Recover
@@ -209,20 +222,20 @@ server stops. Three others of 7.0.7, which never did, are running already, and s
 <!-- recover -->
 | 100 clients writing without a pause, 20 crashes | `notes` | Redis |
 | --- | --- | --- |
-| Confirmed writes checked, wrong, connections dropped | 1,590,820, 0, 0 | 802,200, 0, 0 |
-| Recovery, median and worst | 1.56 s, 2.40 s | 1.27 s, 2.66 s |
-| Requests replayed, median and most | 80,302, 213,002 | 44,650, 116,400 |
-| Pause for a point, median and worst | 0.06 s, 0.07 s | 0.07 s, 0.08 s |
+| Confirmed writes checked, wrong, connections dropped | 1,099,820, 0, 0 | 1,419,600, 0, 0 |
+| Recovery, median and worst | 1.69 s, 2.71 s | 1.60 s, 2.61 s |
+| Requests replayed, median and most | 76,452, 146,002 | 115,550, 192,200 |
+| Pause for a point, median and worst | 0.18 s, 0.30 s | 0.06 s, 0.09 s |
 
-- **Points and the log agree:** in 0 of 60 points a counter differed from the log. In the control, which lets requests on as soon as the capture call returns, it was 60 of 60.
+- **Points and the log agree:** in 0 of 60 points a counter differed from the log. In the control, which lets requests on as soon as the capture call returns, it was 59 of 60.
 - **Written to disk**, under load, around points and in a crash: 0 sectors, by the count of the machine's own kernel.
 
 | Requests per second, 100 clients that each wait for their answer | `notes` | Redis |
 | --- | --- | --- |
-| Processes on one computer, without Antibody | 58,368 | 74,988 |
-| The same, with Antibody | 39,505 | 38,283 |
-| In a machine, clients in a second machine, without Antibody | 14,886 | 16,346 |
-| In a machine, with Antibody and a point every 10 s | 20,974 | 18,875 |
+| Processes on one computer, without Antibody | 77,777 | 55,089 |
+| The same, with Antibody | 37,887 | 39,116 |
+| In a machine, clients in a second machine, without Antibody | 14,863 | 14,631 |
+| In a machine, with Antibody and a point every 10 s | 17,074 | 16,173 |
 <!-- /recover -->
 
 The proxy itself costs throughput, as the two rows for one computer show. In machines it sends many clients' requests together over
@@ -236,11 +249,11 @@ alone.
 ### Trace and Prove
 
 <!-- trace -->
-- **20 random runs**, 200 requests each, the bad note at a random place and the crash at a random later one: all named right, 12 from an older point than the latest. A trace took 8.5 s (median), 12.5 s at worst.
-- **A long replay:** 90,988 requests in 0.7 to 1.0 s, and the whole trace in 19.1 s. Meanwhile clients got 0 wrong answers, but 7,610 requests per second instead of 13,159, and the slowest answer took 1.00 s.
+- **20 random runs**, 200 requests each, the bad note at a random place and the crash at a random later one: all named right, 10 from an older point than the latest. A trace took 6.5 s (median), 10.7 s at worst.
+- **A long replay:** 79,698 requests in 0.9 to 1.5 s, and the whole trace in 24.5 s. Meanwhile clients got 0 wrong answers, but 5,304 requests per second instead of 9,385, and the slowest answer took 1.22 s.
 - **Does a note of this many bytes write to the address, and what does `SUM` do then?** 24: no, right; 25: yes, wrong sum; 26: yes, wrong sum; 27: yes, crash.
 - **Controls:** `kill -9` during a request ends in "no cause found". For `DEBUG SEGFAULT` the request itself is named. Without symbols in `notes`, the trace says that the trail went cold, and finds the request by leaving others out.
-- **A note of 200 bytes** also damages its neighbours in memory. 3 such crashes ended in: one request (watchpoint); 5 requests with the guilty one among them; no proven cause.
+- **A note of 200 bytes** also damages its neighbours in memory. 3 such crashes ended in: one request (watchpoint); 5 requests with the guilty one among them; 6 requests with the guilty one among them.
 <!-- /trace -->
 
 ### Immunise
@@ -249,26 +262,30 @@ Three runs of one test. One server crashes. Three others of its build, which nev
 fixed build.
 
 <!-- immunise -->
-- **The rule**, NOTE with more than 24 bytes in argument 2, came out of 3 of 3 runs, from 47 to 48 variations in 70 to 72 forks. 31 to 33 were harmful, 4 to 5 of them without a crash.
-- **From the first crash to the three others being protected:** 26.6, 45.0, 32.1 s. The cause was known after 6.2, 9.3, 6.9 s.
+- **The rule**, NOTE with more than 24 bytes in argument 2, came out of 3 of 3 runs, from 50 variations in 73 to 75 forks. 33 to 36 were harmful, 4 to 5 of them without a crash.
+- **From the first crash to the three others being protected:** 44.4, 28.6, 33.6 s. The cause was known after 6.7, 6.3, 7.0 s.
 - **Each of the three others** refused 100 of 100 reworded attacks and answered 1,000 of 1,000 normal requests right, among them notes of exactly 24 bytes, long `SET` values and long keys. Every sum was right, from the same process as before.
-- **Without the rule**, 100 of the same attacks, each on a fresh server: 96 to 97 crashed it, 1 to 2 gave a wrong answer, 2 did no harm that showed.
+- **Without the rule**, 100 of the same attacks, each on a fresh server: 94 to 96 crashed it, 3 to 5 gave a wrong answer, 0 to 1 did no harm that showed.
 - **Controls:** a fixed build of `notes` does not take the rule. A rule one byte too strict is turned down, since it would refuse a harmless request in the log. With crashes as the only harm the search ends with: NOTE with more than 26 bytes in argument 2. When the forks do not see the cause's own write at the traced line, there is no rule.
 <!-- /immunise -->
 
 ### Cleanse
 
 <!-- cleanse -->
-- **4 of 4 runs** with 100 clients writing past the bad note, the crash, the switch, a second crash and its recovery: 356,700 to 841,200 confirmed writes checked, 0 wrong, 0 connections dropped. 3 of them made a rule first.
-- **The switch held clients for 1.1 to 5.6 ms**, for the last 100 to 500 of up to 1,035,400 replayed requests.
+- **4 of 4 runs** with 100 clients writing past the bad note, the crash, the switch, a second crash and its recovery: 431,400 to 797,400 confirmed writes checked, 0 wrong, 0 connections dropped. 3 of them made a rule first.
+- **The switch held clients for 1.7 to 4.5 ms**, for the last 100 to 200 of up to 965,800 replayed requests.
 - **The `SUM` that had crashed the server** then gives the right answer, also after the server is killed and recovers.
 - **Controls:** when a client had read the bad note, there was no switch, and that `GET` was listed. Without Cleanse: 5 reworded requests, 5 crashes.
-- **The program itself**, beside a second one: back after 0.29 s, cause after 6.6 s, the other server protected after 37.1 s, cause taken out after 37.2 s.
+- **The program itself**, beside a second one: back after 0.42 s, cause after 7.9 s, the other server protected after 44.8 s, cause taken out after 45.0 s.
 <!-- /cleanse -->
 
 ### Under load
 
 <!-- load -->
+- **20 different requests that stop Redis 7.0.7**, one after another, with Trace, rules and Cleanse on and 100 clients writing: 20 causes found, back in 1.58 s (median), 2.92 s at worst. Rules: HRANDFIELD with argument 2 below -20535250, when argument 3 is WITHVALUES; ZRANDMEMBER with argument 2 below -11874097, when argument 3 is WITHSCORES; HRANDFIELD with argument 2 below -37758737; SRANDMEMBER with argument 2 below -38025518. No rule: only words that have to be as they are matter (SEGFAULT), which gives no limit; there is one already that refuses this request. 2,605,900 confirmed `INCR` went into counters that were all right, and the last 10,000 `SET` were read back one by one: 0 wrong, 0 connections dropped.
+- **Three bad notes in the log at once**, each found after the one before was taken out: `alpha`: found by watchpoint, line 82, in 29 s from 58,704 requests back, taken out; `beta`: found by watchpoint, line 82, in 221 s from 1,109,707 requests back, taken out; `gamma`: found by watchpoint, line 82, in 844 s from 4,461,706 requests back, not taken out: the copy did not catch up with the clients in 120 s. Each trace replays more than the one before, since after a Cleanse the clean points are those before the first cause. 0 wrong answers, 0 connections dropped.
+- **Rules between two machines**, over the network and signed: the other machine had the rule 0.41 s after it was made. Turned down, each with its reason: an unsigned rule ("it is not signed") and one signed with another key ("its signature is not that of the shared key").
+- **An hour of 100 clients writing without a pause**, a point every 10 s: 50,577,301 requests, 0 wrong answers. In memory, the log kept 1,988,900 to 4,182,500 requests after the first 5 minutes, and the proxy with its clients used 260 MiB after one minute and 888 MiB after the hour. The pool held 1,600 to 5,376 MiB, with 8 points at most. The longest pause for a point was 0.07 s, and the slowest answer 0.25 s. The log file on disk was at most 267 MiB, and 201 MiB at the end. A crash after the hour: back in 1.82 s.
 <!-- /load -->
 
 ### Trace from outside the machine
@@ -286,6 +303,10 @@ Virtax's core, under Virtax's own licence, PolyForm Noncommercial 1.0.0 with the
 [`patched-vmm`](.github/actions/patched-vmm/action.yml). Antibody has to run on the cluster's host, and may run `sudo`.
 Tested only with machines of one and of two processors, and only on the planted bug in `notes`: see [Limits](#limits).
 <!-- outside -->
+- **The spike.** A probe in a machine with no gdb says where its cell is; a point is taken, and a fork is started while the VMM's watch names the cell. Each write to the cell is one hit (1 and 1), at `write_cell`, probe.c line 13. A write to another cell and a read: none. A fork of the same point started without the watch, and the machine it came from: none.
+- **Trace, 3 random runs of the planted bug, no gdb in any machine:** each found by the watchpoint that the VMM set, at notes.c line 82, in 5.3 to 7.8 s, and proven 5/0/5, 5/0/5, 5/0/5. Control, the VMM not told of the address: "the watch was set by 0 machines, not one: is the VMM the patched one?", and Trace left requests out instead (`leaving requests out`).
+- **The same in machines of two processors:** 3 runs, each found by the VMM's watchpoint at notes.c line 82; the last write was caught on processor 0, 0, 0.
+- **`make demo-outside`:** back after 0.526 s, cause after 22.5 s, at `take_note`, notes.c line 82; 44,734 writes checked, 0 wrong. It took 51 s.
 <!-- /outside -->
 
 ## Limits
