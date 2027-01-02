@@ -18,16 +18,18 @@ import time
 
 import virtax
 
-from m1 import clean, describe, must, start
+from m1 import clean, describe, must, run, start
 
 IMAGE = "docker.io/library/redis:7.0.7"
 
 
 def measure(client, result, output):
     network = client.network.create(name="watch-demo")
-    machine = start(client, client.image.oci(IMAGE), "wd-redis", network, False, memory=512 * virtax.MiB, cpus=2)
-    for _ in range(100):
-        if must(client, machine, "redis-cli", "ping").strip() == "PONG":
+    # Its own command, with nothing saved to disk, so that Redis writes only its replies.
+    machine = start(client, client.image.oci(IMAGE), "wd-redis", network, False, memory=512 * virtax.MiB, cpus=2,
+                    args=["redis-server", "--save", "", "--appendonly", "no"])
+    for _ in range(300):
+        if run(client, machine, "redis-cli", "ping")[1].strip() == "PONG":
             break
         time.sleep(0.1)
     pid = int(must(client, machine, "pidof", "redis-server").split()[0])

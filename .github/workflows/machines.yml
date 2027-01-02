@@ -47,7 +47,8 @@ jobs:
             spikes/vmm_proto.sh ~/virtax /tmp/vmm-proto
             # As root, for the VMMs' sockets. This sudo keeps no environment (-E is ignored): the API's address and
             # key go in a file only root reads, never on a command line.
-            printf 'export VIRTAX_API=%s VIRTAX_API_KEY=%s VMM_PROTO=/tmp/vmm-proto\n' "$VIRTAX_API" "$VIRTAX_API_KEY" |
+            printf 'export VIRTAX_API=%s VIRTAX_API_KEY=%s VMM_PROTO=/tmp/vmm-proto GITHUB_RUN_ID=%s GITHUB_REPOSITORY=%s GITHUB_SHA=%s\n' \
+              "$VIRTAX_API" "$VIRTAX_API_KEY" "$GITHUB_RUN_ID" "$GITHUB_REPOSITORY" "$GITHUB_SHA" |
               sudo install -m 600 /dev/stdin /root/antibody.env
             sudo sh -c ". /root/antibody.env && cd spikes && exec $HOME/venv/bin/python watch_vmm.py watchee ../watch-vmm.json"
           elif [ "${{ matrix.what }}" = watch-api ]; then
