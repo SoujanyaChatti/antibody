@@ -47,7 +47,7 @@ def measure(client, result, output):
             if isinstance(said, virtax.Chunk):
                 file.write(said.bytes)
     symbols = subprocess.run(["nm", "-D", "--defined-only", local], capture_output=True, text=True).stdout
-    offset = next(int(l.split()[0], 16) for l in symbols.splitlines() if l.split()[-1:] == ["write"])
+    offset = next(int(l.split()[0], 16) for l in symbols.splitlines() if l.split()[-1:] and l.split()[-1].split("@")[0] == "write")
     address = base + offset
     result["found"] = {"redis_pid": pid, "libc": path, "libc_base": hex(base), "write_offset": hex(offset),
                        "write_at": hex(address), "gdb_in_the_machine": must(client, machine, "sh", "-c",

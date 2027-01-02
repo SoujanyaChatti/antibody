@@ -178,12 +178,13 @@ def measure(client, binary, result, save):
     line.ask("W 1")
     v["let_go_when_the_caller_went"] = w.hits() == []
     sizes = {}
-    for said in ("B 0 7", "B 1 7", "H 2 513", "B 3 7", "F 4 65537", "B 8 7", "B 15 7"):
+    # Byte 3 is the second byte of the 2-byte point at 2, so it is a hit; bytes 1 and 16 are in no point.
+    for said in ("B 0 7", "B 1 7", "H 2 513", "B 3 7", "F 4 65537", "B 8 7", "B 15 7", "B 16 7"):
         line.ask(said)
         sizes[said] = [list(h.points) for h in w.hits()]
     result["sizes"] = sizes
-    v["sizes_1_2_4_8"] = sizes == {"B 0 7": [[0]], "B 1 7": [], "H 2 513": [[1]], "B 3 7": [],
-                                   "F 4 65537": [[2]], "B 8 7": [[3]], "B 15 7": [[3]]}
+    v["sizes_1_2_4_8"] = sizes == {"B 0 7": [[0]], "B 1 7": [], "H 2 513": [[1]], "B 3 7": [[1]],
+                                   "F 4 65537": [[2]], "B 8 7": [[3]], "B 15 7": [[3]], "B 16 7": []}
     w.close()
 
     # Execution: stops before marked() runs, and the machine goes on past it.
