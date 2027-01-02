@@ -50,7 +50,7 @@ runs:
         cd ~/virtax
         mkdir -p ~/vx-target
         touch ~/vx-target/patched-files
-        xargs -r touch < ~/vx-target/patched-files
+        xargs -r touch -c < ~/vx-target/patched-files
         : > ~/vx-target/patched-files
         if [ "${{ inputs.patched }}" = yes ]; then
           while read -r p; do
@@ -59,7 +59,7 @@ runs:
           done < "$GITHUB_WORKSPACE/virtax/patches/series"
         fi
         { git diff --name-only; git ls-files --others --exclude-standard; } | tee ~/vx-target/patched-files
-        xargs -r touch < ~/vx-target/patched-files
+        xargs -r touch -c < ~/vx-target/patched-files
     - name: Virtax's toolchain (./setup --release)
       shell: bash
       run: |
