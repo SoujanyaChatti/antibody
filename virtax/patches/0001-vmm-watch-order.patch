@@ -1,0 +1,744 @@
+Antibody's change to Virtax, 1 of the series in series: the VMM's Watch order. Hardware watchpoints set on a machine
+from outside it through KVM guest debugging, one caller at a time, ended when it goes; no file, no sudo.
+
+Base: https://github.com/boxd-sh/virtax, tag v0.1.28, commit bb0563d86d3d49b924a08c09c78677dde611eddb
+SPDX-FileCopyrightText: 2026 Azin Tech Operating Company B.V. (the files changed); 2027 the Antibody authors (the change)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 AND LicenseRef-Virtax-Small-Company-Exception
+Required Notice: Copyright (c) 2026 Azin Tech Operating Company B.V.
+A noncommercial modification made for the Virtax Holiday Hackathon: see ../NOTICE.
+
+diff --git a/worker/vmm/proto/virtax/vmm/vmm.proto b/worker/vmm/proto/virtax/vmm/vmm.proto
+index 8839f07..a6bc924 100644
+--- a/worker/vmm/proto/virtax/vmm/vmm.proto
++++ b/worker/vmm/proto/virtax/vmm/vmm.proto
+@@ -26,6 +26,9 @@ service Vmm {
+   rpc Gain(GainRequest) returns (Busy);
+   rpc Seen(SeenRequest) returns (Seen);
+   rpc Telemetry(TelemetryRequest) returns (stream TelemetryBatch);
++  // Hardware watchpoints set from outside the machine: the first answer says they are set, then one
++  // for each hit. They end when the caller goes. Antibody's change (see virtax/NOTICE there).
++  rpc Watch(WatchRequest) returns (stream WatchEvent);
+ }
+ 
+ message TelemetryRequest {
+@@ -309,3 +312,51 @@ message BadPlace {
+ message AssetsFull {
+   string at = 1;
+ }
++
++message WatchPoint {
++  enum Kind {
++    KIND_UNSPECIFIED = 0;
++    KIND_WRITE = 1;
++    KIND_EXECUTE = 2;
++  }
++  uint64 address = 1;
++  // 1, 2, 4 or 8 for a write; 0 or 1 for an execution.
++  uint64 length = 2;
++  Kind kind = 3;
++}
++
++message WatchRequest {
++  repeated WatchPoint points = 1;
++  // Only hits in this address space (a CR3; its PCID and user or kernel table are not compared).
++  optional uint64 address_space = 2;
++}
++
++message WatchArmed {
++  uint32 processors = 1;
++  // Whether the machine already ran: then each processor was held at the gate while it was set.
++  bool running = 2;
++}
++
++message WatchHit {
++  repeated uint32 points = 1;
++  uint32 processor = 2;
++  uint64 rip = 3;
++  uint64 dr6 = 4;
++  uint64 cr3 = 5;
++  // rax, rbx, rcx, rdx, rsi, rdi, rbp, rsp, r8 to r15, rflags.
++  repeated uint64 registers = 6;
++  repeated uint64 stack = 7;
++  string unread = 8;
++  optional uint64 before = 9;
++  optional uint64 after = 10;
++  uint64 dropped = 11;
++  uint64 filtered = 12;
++  bool guest_uses_debug_registers = 13;
++}
++
++message WatchEvent {
++  oneof event {
++    WatchArmed armed = 1;
++    WatchHit hit = 2;
++  }
++}
+diff --git a/worker/vmm/src/orders.rs b/worker/vmm/src/orders.rs
+index 66298de..465a42b 100644
+--- a/worker/vmm/src/orders.rs
++++ b/worker/vmm/src/orders.rs
+@@ -945,6 +945,13 @@ impl Shared {
+                 shared.let_go_late(run, kind, &name);
+             }
+         }));
++        // A watch asked for before the machine ran: its processors may have started before it was.
++        #[cfg(target_arch = "x86_64")]
++        if crate::vm::watch::is_armed()
++            && let Err(why) = vm.set_watch(false)
++        {
++            tracing::warn!("the watch is not set on the machine as it starts: {why}");
++        }
+         held.vm = Some(vm);
+         held.run = run;
+         held.boots += 1;
+@@ -1122,6 +1129,40 @@ impl Drop for Ended<'_> {
+ 
+ type Answers<T> = Pin<Box<dyn Stream<Item = Result<T, Status>> + Send>>;
+ 
++/// Lets a watch go when its caller has gone: its stream is dropped, and the processors are set
++/// back, each held at the gate while it is.
++struct GiveUp {
++    caller: u64,
++    shared: Option<Arc<Shared>>,
++}
++
++impl Drop for GiveUp {
++    fn drop(&mut self) {
++        let (caller, Some(shared)) = (self.caller, self.shared.take()) else {
++            return;
++        };
++        let clear = move || {
++            if !crate::vm::watch::give_up(caller) {
++                return;
++            }
++            #[cfg(target_arch = "x86_64")]
++            if let Holding::Busy(held) = &*lock(&shared.holding)
++                && let Some(vm) = &held.vm
++                && let Err(why) = vm.set_watch(false)
++            {
++                tracing::warn!("the watch is not taken off every processor: {why}");
++            }
++            #[cfg(not(target_arch = "x86_64"))]
++            let _ = shared;
++            tracing::info!(caller, "the machine is no longer watched");
++        };
++        match tokio::runtime::Handle::try_current() {
++            Ok(runtime) => drop(runtime.spawn_blocking(clear)),
++            Err(_) => clear(),
++        }
++    }
++}
++
+ /// Whether a call failed on its way to init rather than in init.
+ fn broken(status: &Status) -> bool {
+     matches!(
+@@ -1822,6 +1863,87 @@ impl vmm_server::Vmm for Orders {
+         Ok(Response::new(Box::pin(stream)))
+     }
+ 
++    async fn watch(
++        &self,
++        request: Request<proto::WatchRequest>,
++    ) -> Result<Response<Answers<proto::WatchEvent>>, Status> {
++        use crate::vm::watch::{self, Kind, Point};
++        let asked = request.into_inner();
++        let points = asked
++            .points
++            .iter()
++            .map(|point| {
++                Ok(Point {
++                    address: point.address,
++                    length: point.length,
++                    kind: match proto::watch_point::Kind::try_from(point.kind) {
++                        Ok(proto::watch_point::Kind::Write) => Kind::Write,
++                        Ok(proto::watch_point::Kind::Execute) => Kind::Execute,
++                        _ => return Err(Status::invalid_argument("a watched point is a write or an execution")),
++                    },
++                })
++            })
++            .collect::<Result<Vec<_>, Status>>()?;
++        let space_of = asked.address_space;
++        let (caller, hits, armed) = self
++            .blocking(move |shared| {
++                let holding = lock(&shared.holding);
++                let Holding::Busy(held) = &*holding else {
++                    return Err(unoccupied());
++                };
++                if held.ending {
++                    return Err(ending());
++                }
++                let refused = |why: watch::Refused| match why {
++                    watch::Refused::Busy => Status::already_exists(why.to_string()),
++                    watch::Refused::Architecture => Status::unimplemented(why.to_string()),
++                    watch::Refused::GuestUses(..) => Status::failed_precondition(why.to_string()),
++                    _ => Status::invalid_argument(why.to_string()),
++                };
++                let (caller, hits) = watch::take(points, space_of).map_err(refused)?;
++                let mut armed = proto::WatchArmed { processors: held.machine.cpus, running: false };
++                #[cfg(target_arch = "x86_64")]
++                if let Some(vm) = &held.vm {
++                    if let Err(why) = vm.set_watch(true) {
++                        watch::give_up(caller);
++                        return Err(Status::failed_precondition(why));
++                    }
++                    armed.running = held.phase == Phase::Running;
++                }
++                tracing::info!(machine = %held.machine.id, caller, "the machine is watched");
++                Ok((caller, hits, armed))
++            })
++            .await?;
++        let first = tokio_stream::once(Ok(proto::WatchEvent {
++            event: Some(proto::watch_event::Event::Armed(armed)),
++        }));
++        let hits = tokio_stream::wrappers::ReceiverStream::new(hits).map(|hit| {
++            Ok(proto::WatchEvent {
++                event: Some(proto::watch_event::Event::Hit(proto::WatchHit {
++                    points: hit.points,
++                    processor: hit.processor,
++                    rip: hit.rip,
++                    dr6: hit.dr6,
++                    cr3: hit.cr3,
++                    registers: hit.registers,
++                    stack: hit.stack,
++                    unread: hit.unread,
++                    before: hit.before,
++                    after: hit.after,
++                    dropped: hit.dropped,
++                    filtered: hit.filtered,
++                    guest_uses_debug_registers: hit.guest_uses_debug_registers,
++                })),
++            })
++        });
++        let given_up = GiveUp { caller, shared: Some(self.shared.clone()) };
++        let stream = first.chain(hits).map(move |event| {
++            let _ = &given_up;
++            event
++        });
++        Ok(Response::new(until_stopped(stream, &self.stopping, &self.shared)))
++    }
++
+     async fn gain(
+         &self,
+         request: Request<proto::GainRequest>,
+diff --git a/worker/vmm/src/vm/memory.rs b/worker/vmm/src/vm/memory.rs
+index c7cbce9..8f2a753 100644
+--- a/worker/vmm/src/vm/memory.rs
++++ b/worker/vmm/src/vm/memory.rs
+@@ -209,6 +209,13 @@ pub fn register(vm: &VmFd, memory: &GuestMemoryMmap) -> anyhow::Result<()> {
+         // SAFETY: the region is a live mapping of memory held by the machine for as long as the VM exists.
+         unsafe { vm.set_user_memory_region(entry) }?;
+     }
++    // Where the machine's memory is here, for the watch to read what a watched write left.
++    super::watch::remember_ram(
++        memory
++            .iter()
++            .map(|region| (region.start_addr().0, region.len(), region.as_ptr().addr()))
++            .collect(),
++    );
+     Ok(())
+ }
+ 
+diff --git a/worker/vmm/src/vm/mod.rs b/worker/vmm/src/vm/mod.rs
+index 1e90998..d3c18ff 100644
+--- a/worker/vmm/src/vm/mod.rs
++++ b/worker/vmm/src/vm/mod.rs
+@@ -10,6 +10,7 @@ pub mod refill;
+ pub mod serial;
+ pub mod vcpu;
+ pub mod virtio;
++pub mod watch;
+ 
+ use std::fs::OpenOptions;
+ use std::sync::{Arc, Mutex};
+@@ -1997,6 +1998,25 @@ impl Vm {
+             .eject(slot, hotplug::patience(EJECT_PATIENCE))?)
+     }
+ 
++    /// Sets the watch as it now is on each processor, holding each at the gate while it is set.
++    /// Refused, and nothing set, when the guest has its own debug registers on.
++    #[cfg(target_arch = "x86_64")]
++    pub fn set_watch(&self, checking: bool) -> Result<(), String> {
++        self.processors.still(|vcpus| {
++            if checking {
++                for (id, cell) in vcpus.iter().enumerate() {
++                    if let Some(dr7) = watch::guest_uses(&lock(cell)) {
++                        return Err(watch::Refused::GuestUses(dr7, id).to_string());
++                    }
++                }
++            }
++            for (id, cell) in vcpus.iter().enumerate() {
++                watch::apply(&lock(cell)).map_err(|error| format!("processor {id}: {error}"))?;
++            }
++            Ok(())
++        })
++    }
++
+     pub fn pause(&self) -> vcpu::Paused {
+         // Said before the processors stop, so that an ask of init already on
+         // its way is not taken for silence.
+diff --git a/worker/vmm/src/vm/vcpu.rs b/worker/vmm/src/vm/vcpu.rs
+index 9796c6e..8ce9fb5 100644
+--- a/worker/vmm/src/vm/vcpu.rs
++++ b/worker/vmm/src/vm/vcpu.rs
+@@ -432,6 +432,20 @@ impl Processors {
+         self.gate.set(Wanted::Run);
+     }
+ 
++    /// Does `f` to the processors while each is held at the gate, and lets them go on as they were:
++    /// a running machine runs again, a paused one stays paused.
++    pub fn still<T>(&self, f: impl FnOnce(&[Vcpu]) -> T) -> T {
++        let running = self.gate.wanted() == Wanted::Run;
++        if running {
++            self.pause();
++        }
++        let done = f(&self.vcpus);
++        if running && self.gate.wanted() == Wanted::Pause {
++            self.resume();
++        }
++        done
++    }
++
+     /// How many of the processors' threads have not ended.
+     fn still_running(&self) -> usize {
+         self.running
+@@ -495,6 +509,8 @@ enum Step {
+ 
+ /// Runs processor `id` once, and does what it left for.
+ fn step(id: usize, vcpu: &mut VcpuFd, buses: &Buses) -> Step {
++    #[cfg(target_arch = "x86_64")]
++    let mut debugged = None;
+     match vcpu.run() {
+         Ok(VcpuExit::IoIn(port, data)) => buses.ports.read(u64::from(port), data),
+         Ok(VcpuExit::IoOut(port, data)) => buses.ports.write(u64::from(port), data),
+@@ -511,6 +527,8 @@ fn step(id: usize, vcpu: &mut VcpuFd, buses: &Buses) -> Step {
+             });
+         }
+         Ok(VcpuExit::Hlt) => std::thread::yield_now(),
++        #[cfg(target_arch = "x86_64")]
++        Ok(VcpuExit::Debug(exit)) => debugged = Some((exit.pc, exit.dr6)),
+         Ok(VcpuExit::FailEntry(reason, cpu)) => {
+             return Step::Ended(Ending::Crash(
+                 super::Fault::Refused("to enter a processor of the machine")
+@@ -544,6 +562,10 @@ fn step(id: usize, vcpu: &mut VcpuFd, buses: &Buses) -> Step {
+             ));
+         }
+     }
++    #[cfg(target_arch = "x86_64")]
++    if let Some((pc, dr6)) = debugged {
++        super::watch::hit(id, vcpu, pc, dr6);
++    }
+     Step::Went
+ }
+ 
+@@ -569,6 +591,11 @@ fn run(id: usize, cell: Vcpu, gate: &Gate, buses: &Buses, endings: &UnboundedSen
+     RUN.with(|run| run.set(lock(&cell).get_kvm_run()));
+     // SAFETY: pthread_self has no preconditions.
+     buses.psci.here(id, unsafe { libc::pthread_self() });
++    // A machine watched before it runs, as a fork is: set before its first instruction.
++    #[cfg(target_arch = "x86_64")]
++    if let Err(error) = super::watch::apply(&lock(&cell)) {
++        tracing::warn!(processor = id, "the watch is not set on this processor: {error}");
++    }
+     let ending = loop {
+         match gate.wanted_by(id) {
+             Wanted::Run => {}
+diff --git a/worker/vmm/src/vm/watch.rs b/worker/vmm/src/vm/watch.rs
+new file mode 100644
+index 0000000..3fc0bfb
+--- /dev/null
++++ b/worker/vmm/src/vm/watch.rs
+@@ -0,0 +1,394 @@
++//! Hardware watchpoints on the machine, set from outside it through KVM guest debugging, with no
++//! debugger or agent in the guest. One VMM runs one machine, so what is kept here belongs to that
++//! machine alone. One caller watches at a time; its watch ends when it goes.
++//!
++//! Antibody's change for the Virtax Holiday Hackathon, a noncommercial modification: see
++//! virtax/NOTICE in Antibody's repository.
++
++use std::sync::Mutex;
++use std::sync::atomic::{AtomicU64, Ordering};
++
++use kvm_ioctls::VcpuFd;
++
++/// The most addresses a machine is watched at: x86-64 has four debug address registers.
++pub const MOST: usize = 4;
++/// The most hits kept for the caller while it reads: more are counted as dropped, never waited on.
++pub const BACKLOG: usize = 1024;
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum Kind {
++    Write,
++    Execute,
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub struct Point {
++    pub address: u64,
++    pub length: u64,
++    pub kind: Kind,
++}
++
++/// One stop of a processor at a watched address.
++#[derive(Debug, Clone)]
++pub struct Hit {
++    /// Which of the points, by their place in the request.
++    pub points: Vec<u32>,
++    pub processor: u32,
++    pub rip: u64,
++    pub dr6: u64,
++    pub cr3: u64,
++    /// rax, rbx, rcx, rdx, rsi, rdi, rbp, rsp, r8 to r15, rflags.
++    pub registers: Vec<u64>,
++    /// Eight words from the top of the stack, as far as they could be read.
++    pub stack: Vec<u64>,
++    /// Why the stack or the value could not be read: empty when all was.
++    pub unread: String,
++    /// For a write: the value before, when it was known, and after.
++    pub before: Option<u64>,
++    pub after: Option<u64>,
++    /// Hits not given since the last one given, as the caller read too slowly.
++    pub dropped: u64,
++    /// Hits in another address space than the one asked for, since the last one given.
++    pub filtered: u64,
++    /// Whether the guest had its own debug registers on at this hit: they do not work while watched.
++    pub guest_uses_debug_registers: bool,
++}
++
++#[derive(Debug, thiserror::Error, PartialEq, Eq)]
++pub enum Refused {
++    #[error("no address to watch")]
++    None,
++    #[error("at most 4 addresses are watched on one machine, and {0} were asked")]
++    TooMany(usize),
++    #[error("a watched write is 1, 2, 4 or 8 bytes long, and {0} was asked")]
++    Length(u64),
++    #[error("address {address:#x} is not aligned to its length {length}")]
++    Unaligned { address: u64, length: u64 },
++    #[error("address {0:#x} is not a canonical x86-64 address")]
++    NotCanonical(u64),
++    #[error("an execution is watched at one address, with no length, and {0} was asked")]
++    ExecuteLength(u64),
++    #[error("the machine is already watched by another caller")]
++    Busy,
++    #[error("the guest uses its own debug registers (DR7 {0:#x} on processor {1}): they would stop working while watched")]
++    GuestUses(u64, usize),
++    #[error("hardware watchpoints from outside are made on x86-64 alone")]
++    Architecture,
++}
++
++/// Checks what is asked, before anything is set.
++pub fn check(points: &[Point]) -> Result<(), Refused> {
++    if points.is_empty() {
++        return Err(Refused::None);
++    }
++    if points.len() > MOST {
++        return Err(Refused::TooMany(points.len()));
++    }
++    for point in points {
++        let top = point.address >> 47;
++        if top != 0 && top != 0x1_ffff {
++            return Err(Refused::NotCanonical(point.address));
++        }
++        match point.kind {
++            Kind::Write => {
++                if ![1, 2, 4, 8].contains(&point.length) {
++                    return Err(Refused::Length(point.length));
++                }
++                if point.address % point.length != 0 {
++                    return Err(Refused::Unaligned { address: point.address, length: point.length });
++                }
++            }
++            Kind::Execute if point.length > 1 => return Err(Refused::ExecuteLength(point.length)),
++            Kind::Execute => {}
++        }
++    }
++    Ok(())
++}
++
++/// The part of CR3 that names an address space: the page table's frame, with the PCID (bits 0 to
++/// 11) and page-table isolation's choice of user or kernel table (bit 12, as Linux lays the two
++/// out side by side) masked off, so that both tables of one process compare equal.
++pub fn space(cr3: u64) -> u64 {
++    cr3 & 0x000f_ffff_ffff_e000
++}
++
++/// DR7 and the four address registers for `points`.
++pub fn registers(points: &[Point]) -> [u64; 8] {
++    let mut debugreg = [0u64; 8];
++    let mut dr7 = 0u64;
++    for (slot, point) in points.iter().enumerate() {
++        debugreg[slot] = point.address;
++        // RW: 00 execution, 01 writes. LEN: 00 one byte, 01 two, 11 four, 10 eight.
++        let (rw, len) = match point.kind {
++            Kind::Execute => (0b00, 0b00),
++            Kind::Write => (
++                0b01,
++                match point.length {
++                    1 => 0b00,
++                    2 => 0b01,
++                    4 => 0b11,
++                    _ => 0b10,
++                },
++            ),
++        };
++        dr7 |= 1 << (2 * slot);
++        dr7 |= (rw | (len << 2)) << (16 + 4 * slot);
++    }
++    debugreg[7] = dr7;
++    debugreg
++}
++
++struct Armed {
++    points: Vec<Point>,
++    space: Option<u64>,
++    /// The last value seen at each point, for the next write's "before".
++    last: Vec<Option<u64>>,
++    hits: tokio::sync::mpsc::Sender<Hit>,
++    /// The caller it belongs to, so that one that went does not disarm the next.
++    caller: u64,
++}
++
++static ARMED: Mutex<Option<Armed>> = Mutex::new(None);
++static DROPPED: AtomicU64 = AtomicU64::new(0);
++static FILTERED: AtomicU64 = AtomicU64::new(0);
++static CALLERS: AtomicU64 = AtomicU64::new(0);
++
++fn armed() -> std::sync::MutexGuard<'static, Option<Armed>> {
++    ARMED.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
++}
++
++/// Takes the watch for a new caller: the points are kept, to be set on each processor by
++/// [`apply`]. Answers the caller's number and the stream of its hits.
++pub fn take(
++    points: Vec<Point>,
++    space_of: Option<u64>,
++) -> Result<(u64, tokio::sync::mpsc::Receiver<Hit>), Refused> {
++    check(&points)?;
++    if !cfg!(target_arch = "x86_64") {
++        return Err(Refused::Architecture);
++    }
++    let mut armed = armed();
++    if armed.as_ref().is_some_and(|a| !a.hits.is_closed()) {
++        return Err(Refused::Busy);
++    }
++    let (send, receive) = tokio::sync::mpsc::channel(BACKLOG);
++    let caller = CALLERS.fetch_add(1, Ordering::Relaxed) + 1;
++    let last = points
++        .iter()
++        .map(|point| match (point.kind, space_of) {
++            (Kind::Write, Some(cr3)) => read(cr3, false, point.address, point.length).ok(),
++            _ => None,
++        })
++        .collect();
++    DROPPED.store(0, Ordering::Relaxed);
++    FILTERED.store(0, Ordering::Relaxed);
++    *armed = Some(Armed { points, space: space_of.map(space), last, hits: send, caller });
++    Ok((caller, receive))
++}
++
++/// Lets the watch go, if it is still `caller`'s. Answers whether it was.
++pub fn give_up(caller: u64) -> bool {
++    let mut armed = armed();
++    if armed.as_ref().is_some_and(|a| a.caller == caller) {
++        *armed = None;
++        return true;
++    }
++    false
++}
++
++/// Whether a caller watches the machine.
++pub fn is_armed() -> bool {
++    armed().as_ref().is_some_and(|a| !a.hits.is_closed())
++}
++
++/// The guest's own DR7 on `vcpu`, if it has any breakpoint on.
++#[cfg(target_arch = "x86_64")]
++pub fn guest_uses(vcpu: &VcpuFd) -> Option<u64> {
++    vcpu.get_debug_regs().ok().map(|regs| regs.dr7).filter(|dr7| dr7 & 0xff != 0)
++}
++
++/// Sets the debug registers of the processor as the watch now is: on, or off. The processor is
++/// not running (its thread has not started it, or it is held at the gate).
++#[cfg(target_arch = "x86_64")]
++pub fn apply(vcpu: &VcpuFd) -> std::io::Result<()> {
++    let mut debug = kvm_bindings::kvm_guest_debug::default();
++    if let Some(armed) = armed().as_ref() {
++        debug.control = kvm_bindings::KVM_GUESTDBG_ENABLE | kvm_bindings::KVM_GUESTDBG_USE_HW_BP;
++        debug.arch.debugreg = registers(&armed.points);
++    }
++    vcpu.set_guest_debug(&debug).map_err(|error| std::io::Error::from_raw_os_error(error.errno()))
++}
++
++/// What a processor does at a debug exit: writes the hit down for the caller, and lets an
++/// instruction breakpoint run its instruction once.
++#[cfg(target_arch = "x86_64")]
++pub fn hit(id: usize, vcpu: &VcpuFd, rip: u64, dr6: u64) {
++    let regs = vcpu.get_regs().unwrap_or_default();
++    // A breakpoint at an instruction stops before it: the resume flag lets it run once.
++    let slots: Vec<usize> = (0..MOST).filter(|slot| dr6 & (1 << slot) != 0).collect();
++    let mut armed = armed();
++    let Some(watch) = armed.as_mut() else {
++        // The watch was let go while this processor ran into it.
++        return resume_past(vcpu, regs, &slots, None);
++    };
++    resume_past(vcpu, regs, &slots, Some(&watch.points));
++    let sregs = vcpu.get_sregs().unwrap_or_default();
++    if watch.space.is_some_and(|space_of| space_of != space(sregs.cr3)) {
++        FILTERED.fetch_add(1, Ordering::Relaxed);
++        return;
++    }
++    let la57 = sregs.cr4 & (1 << 12) != 0;
++    let mut unread = Vec::new();
++    let stack: Vec<u64> = (0..8)
++        .map_while(|n| match read(sregs.cr3, la57, regs.rsp + 8 * n, 8) {
++            Ok(word) => Some(word),
++            Err(why) => {
++                unread.push(format!("stack: {why}"));
++                None
++            }
++        })
++        .collect();
++    let (mut before, mut after) = (None, None);
++    if let Some(&slot) = slots.first()
++        && let Some(point) = watch.points.get(slot)
++        && point.kind == Kind::Write
++    {
++        match read(sregs.cr3, la57, point.address, point.length) {
++            Ok(value) => {
++                before = watch.last[slot];
++                after = Some(value);
++                watch.last[slot] = Some(value);
++            }
++            Err(why) => unread.push(format!("value: {why}")),
++        }
++    }
++    let record = Hit {
++        points: slots.iter().map(|&slot| slot as u32).collect(),
++        processor: id as u32,
++        rip,
++        dr6,
++        cr3: sregs.cr3,
++        registers: vec![
++            regs.rax, regs.rbx, regs.rcx, regs.rdx, regs.rsi, regs.rdi, regs.rbp, regs.rsp, regs.r8,
++            regs.r9, regs.r10, regs.r11, regs.r12, regs.r13, regs.r14, regs.r15, regs.rflags,
++        ],
++        stack,
++        unread: unread.join("; "),
++        before,
++        after,
++        dropped: DROPPED.swap(0, Ordering::Relaxed),
++        filtered: FILTERED.swap(0, Ordering::Relaxed),
++        guest_uses_debug_registers: guest_uses(vcpu).is_some(),
++    };
++    // Never waits: a caller that reads too slowly loses hits, and is told how many.
++    if let Err(tokio::sync::mpsc::error::TrySendError::Full(lost)) = watch.hits.try_send(record) {
++        DROPPED.fetch_add(1 + lost.dropped, Ordering::Relaxed);
++        FILTERED.fetch_add(lost.filtered, Ordering::Relaxed);
++    }
++}
++
++#[cfg(target_arch = "x86_64")]
++fn resume_past(vcpu: &VcpuFd, regs: kvm_bindings::kvm_regs, slots: &[usize], points: Option<&[Point]>) {
++    let executed = slots.iter().any(|&slot| {
++        points.is_none_or(|points| points.get(slot).is_none_or(|p| p.kind == Kind::Execute))
++    });
++    if executed {
++        let mut regs = regs;
++        regs.rflags |= 1 << 16;
++        if let Err(error) = vcpu.set_regs(&regs) {
++            tracing::warn!("a watched processor cannot be let past its breakpoint: {error}");
++        }
++    }
++}
++
++/// The machine's RAM as KVM was given it: guest physical start, length, and where it is mapped
++/// in this process.
++static RAM: Mutex<Vec<(u64, u64, usize)>> = Mutex::new(Vec::new());
++
++pub fn remember_ram(regions: Vec<(u64, u64, usize)>) {
++    *RAM.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = regions;
++}
++
++/// The eight bytes at a guest physical address.
++fn physical_word(physical: u64) -> Result<u64, String> {
++    let ram = RAM.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++    let (start, _, here) = ram
++        .iter()
++        .find(|(start, length, _)| physical >= *start && physical + 8 <= start + length)
++        .ok_or_else(|| format!("{physical:#x} is not in the machine's memory"))?;
++    let at = here + usize::try_from(physical - start).map_err(|e| e.to_string())?;
++    // SAFETY: `at` and the seven bytes after it lie in a live mapping of the machine's RAM.
++    Ok(unsafe { std::ptr::read_unaligned(at as *const u64) })
++}
++
++/// `length` bytes (1 to 8, not across a page) at a guest linear address, by walking the guest's
++/// page tables from `cr3`: four levels, five with LA57, with 2 MiB and 1 GiB pages. KVM_TRANSLATE
++/// is not used: it refused user pages in Antibody's tests.
++fn read(cr3: u64, la57: bool, linear: u64, length: u64) -> Result<u64, String> {
++    const FRAME: u64 = 0x000f_ffff_ffff_f000;
++    let within_page = linear % 4096;
++    // Read eight bytes from an address that keeps them in the page, and take the ones asked for.
++    let start = if within_page > 4088 { linear - (within_page - 4088) } else { linear };
++    if linear % 4096 + length > 4096 {
++        return Err("across two pages".into());
++    }
++    let mut table = cr3 & FRAME;
++    let mut physical = None;
++    for level in (0..if la57 { 5 } else { 4 }).rev() {
++        let shift = 12 + 9 * level;
++        let entry = physical_word(table + ((start >> shift) & 0x1ff) * 8)?;
++        if entry & 1 == 0 {
++            return Err(format!("{start:#x} is not mapped"));
++        }
++        if (level == 1 || level == 2) && entry & 0x80 != 0 {
++            let inside = (1u64 << shift) - 1;
++            physical = Some((entry & FRAME & !inside) | (start & inside));
++            break;
++        }
++        table = entry & FRAME;
++    }
++    let word = physical_word(physical.unwrap_or(table | (start & 0xfff)))?;
++    let word = word >> (8 * (linear - start));
++    Ok(match length {
++        8 => word,
++        n => word & ((1u64 << (8 * n)) - 1),
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn write(address: u64, length: u64) -> Point {
++        Point { address, length, kind: Kind::Write }
++    }
++
++    #[test]
++    fn dr7_as_the_manual_lays_it_out() {
++        let regs = registers(&[write(0x1000, 8), write(0x2004, 4), write(0x3002, 2), Point {
++            address: 0x4000,
++            length: 0,
++            kind: Kind::Execute,
++        }]);
++        assert_eq!(regs[..4], [0x1000, 0x2004, 0x3002, 0x4000]);
++        // L0..L3 on; slot 0 RW=01 LEN=10, slot 1 RW=01 LEN=11, slot 2 RW=01 LEN=01, slot 3 RW=00 LEN=00.
++        assert_eq!(regs[7], 0b0101_0101 | (0b1001 << 16) | (0b1101 << 20) | (0b0101 << 24));
++    }
++
++    #[test]
++    fn asks_refused() {
++        assert_eq!(check(&[]), Err(Refused::None));
++        assert_eq!(check(&[write(8, 8); 5]), Err(Refused::TooMany(5)));
++        assert_eq!(check(&[write(8, 3)]), Err(Refused::Length(3)));
++        assert_eq!(check(&[write(4, 8)]), Err(Refused::Unaligned { address: 4, length: 8 }));
++        assert_eq!(check(&[write(0x0000_8000_0000_0000, 8)]), Err(Refused::NotCanonical(0x0000_8000_0000_0000)));
++        assert_eq!(check(&[write(0xffff_8000_0000_0000, 8)]), Ok(()));
++    }
++
++    #[test]
++    fn both_tables_of_a_process_are_one_space() {
++        let kernel = 0x1_2345_6000u64;
++        assert_eq!(space(kernel | 0x5), space(kernel | 0x1000 | 0x805));
++        assert_ne!(space(kernel), space(kernel + 0x2000));
++    }
++}

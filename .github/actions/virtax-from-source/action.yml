@@ -29,14 +29,9 @@ runs:
         git clone -q --depth 1 --branch "${{ inputs.base }}" https://github.com/boxd-sh/virtax.git ~/virtax 2>/dev/null
         cd ~/virtax
         test "$(git rev-parse HEAD)" = "${{ inputs.commit }}"
-        if [ "${{ inputs.patched }}" = yes ]; then
-          while read -r p; do
-            case "$p" in ''|'#'*) continue ;; esac
-            echo "applying $p"; git apply --whitespace=nowarn "$GITHUB_WORKSPACE/virtax/patches/$p"
-          done < "$GITHUB_WORKSPACE/virtax/patches/series"
-        fi
-        git status --short
-        echo "SRC_PATCHES=$(cat $GITHUB_WORKSPACE/virtax/patches/series 2>/dev/null | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
+        # Cargo rebuilds what is newer than its last build: a fresh clone is all new. Every file is given the
+        # commit's time, and only what a patch changes, now or in the build the cache holds, is newer.
+        git ls-files -z | xargs -0 touch -d "@$(git log -1 --format=%ct)"
     - uses: actions/cache@v4
       with:
         path: |
@@ -49,6 +44,22 @@ runs:
         restore-keys: |
           vx-src-${{ inputs.commit }}-${{ inputs.patched }}-
           vx-src-${{ inputs.commit }}-
+    - name: Apply the patches
+      shell: bash
+      run: |
+        cd ~/virtax
+        mkdir -p ~/vx-target
+        touch ~/vx-target/patched-files
+        xargs -r touch < ~/vx-target/patched-files
+        : > ~/vx-target/patched-files
+        if [ "${{ inputs.patched }}" = yes ]; then
+          while read -r p; do
+            case "$p" in ''|'#'*) continue ;; esac
+            echo "applying $p"; git apply --whitespace=nowarn "$GITHUB_WORKSPACE/virtax/patches/$p"
+          done < "$GITHUB_WORKSPACE/virtax/patches/series"
+        fi
+        { git diff --name-only; git ls-files --others --exclude-standard; } | tee ~/vx-target/patched-files
+        xargs -r touch < ~/vx-target/patched-files
     - name: Virtax's toolchain (./setup --release)
       shell: bash
       run: |
