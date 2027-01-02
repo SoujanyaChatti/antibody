@@ -1,10 +1,10 @@
 """Trace with no debugger in the machine: an optional backend, for servers in machines on a cluster built from Virtax
-with Antibody's change (virtax/patches), which adds `machine.watch` to the control API. gdb inside the machine stays
+with Antibody's change (virtax/patches), which adds `machine.watchpoint` to the control API. gdb inside the machine stays
 the default, and the fallback.
 
 The crash is read on this computer from a core file that the fork's kernel writes (fork A). The last write to the place
 the bad pointer was read from is caught by a hardware watchpoint that the fork's VMM sets from outside the machine,
-through KVM guest debugging, asked for with `machine.watch` like any other call of the API (fork B). Antibody needs only
+through KVM guest debugging, asked for with `machine.watchpoint` like any other call of the API (fork B). Antibody needs only
 the API's address and key: no sudo, no file on the cluster's host, and it need not run there.
 
 What it cannot see: the value before the first write it watched, writes by devices, and a write whose instruction has
@@ -142,7 +142,7 @@ class Watched(Fork):
             await self.core.base(machine, self.pid)
             if self.points and ARM:
                 try:
-                    self.stream = await self.snapshots.client.machine.watch(machine, *self.points)
+                    self.stream = await self.snapshots.client.machine.watchpoint(machine, *self.points)
                     armed = await anext(self.stream)
                 except virtax.VirtaxError as error:
                     raise NoDebugger(f"the cluster does not watch machines: {error}") from error

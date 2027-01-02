@@ -1,5 +1,5 @@
 Antibody's change to Virtax, 2 of the series in series: the watch through the worker (Reach.Watch), the control API
-(Machine.Watch), vx (vx machine watch) and the Python SDK (machine.watch). Applies after 0001.
+(Machine.Watch), vx (vx machine watch) and the Python SDK (machine.watchpoint). Applies after 0001.
 
 Base: https://github.com/boxd-sh/virtax, tag v0.1.28, commit bb0563d86d3d49b924a08c09c78677dde611eddb
 SPDX-FileCopyrightText: 2026 Azin Tech Operating Company B.V. (the files changed); 2027 the Antibody authors (the change)
@@ -315,7 +315,7 @@ index e3ee6cb..8c6ff9c 100644
          let state = self.state();
          let placed = state
 diff --git a/sdk/python/src/virtax/_async/machine.py b/sdk/python/src/virtax/_async/machine.py
-index df5684a..d142aad 100644
+index df5684a..4eda66a 100644
 --- a/sdk/python/src/virtax/_async/machine.py
 +++ b/sdk/python/src/virtax/_async/machine.py
 @@ -40,10 +40,14 @@ from virtax._types.machine import (
@@ -345,12 +345,12 @@ index df5684a..d142aad 100644
          request = machine_pb2.MovingRequest(machine=ref(machine, "machine"))
          return await self._wire.stream(MOVING, request, lambda message: decode(MoveProgress, message))
  
-+    async def watch(
++    async def watchpoint(
 +        self, machine: MachineRef, *points: WatchPoint, address_space: int | None = None
 +    ) -> AsyncStream[WatchArmed | WatchHit]:
 +        """Hardware watchpoints on a machine, set from outside it with no debugger or agent in it (Antibody's change
 +        to Virtax, x86-64 alone): first WatchArmed, once they are set on every processor, then a WatchHit for each
-+        stop, until the stream is closed. Up to 4 points. With `address_space`, a CR3 as a hit gives it, only hits
++        stop, until the stream is closed. Up to 4 points. (`watch` is another call: a machine's placement.) With `address_space`, a CR3 as a hit gives it, only hits
 +        in that process are given, and the others counted. The machine is never held for a slow reader: what it
 +        does not take is counted as dropped."""
 +        request = machine_pb2.WatchRequest(machine=ref(machine, "machine"))

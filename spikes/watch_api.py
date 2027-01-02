@@ -27,7 +27,7 @@ class Watched:
     """A watch through the SDK, read as it comes."""
 
     def __init__(self, client, machine, *points, **more):
-        self.stream, self.events = client.machine.watch(machine, *points, **more), queue.Queue()
+        self.stream, self.events = client.machine.watchpoint(machine, *points, **more), queue.Queue()
         first = next(self.stream)
         if not isinstance(first, virtax.WatchArmed):
             raise RuntimeError(f"the first answer is not WatchArmed: {first}")
@@ -130,6 +130,11 @@ def measure(client, binary, result, save):
     # Once vx is gone, the machine can be watched again: the VMM let its watch go.
     time.sleep(1)
     v["vx_gone_watch_let_go"] = refused(client, made, virtax.WatchPoint(address=cell)) == "armed"
+    # The control for the name: Virtax's own machine.watch, a machine's placement, is still there and still answers.
+    with client.machine.watch(made) as changes:
+        now = next(iter(changes))
+    result["stock_machine_watch"] = f"{type(now).__name__} phase={now.phase}"
+    v["stock_machine_watch_unchanged"] = now.phase == "running"
     result["caught"] = all(v.values())
 
 

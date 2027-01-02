@@ -583,7 +583,7 @@ async def on_trace_long(result):
 
 async def on_trace_outside(result, cpus="1"):
     """Stage 4: Trace with no gdb in the machines. The crash is read from a core file here, and the last write is caught
-    by a watchpoint that the VMM sets from outside the machine, asked through the API (machine.watch, virtax/patches).
+    by a watchpoint that the VMM sets from outside the machine, asked through the API (machine.watchpoint, virtax/patches).
     The control: when the VMM is never told of the address, no write is seen, and Trace has to leave requests out.
     trace-outside-2 runs it in machines of two processors: the VMM sets the breakpoints on each."""
     import outside
@@ -626,7 +626,7 @@ async def on_trace_outside(result, cpus="1"):
 
 
 async def on_watch_trace(result, how="outside"):
-    """Gate 3: 20 random runs of the planted bug, traced with the API's machine.watch and no gdb in the machines
+    """Gate 3: 20 random runs of the planted bug, traced with the API's machine.watchpoint and no gdb in the machines
     (outside), or with gdb inside them (gdb), on the same cluster. Each run plants the bad note at a random place and
     crashes later; the seeds come from the workflow's run. A run counts as right when Trace names the planted request
     and notes.c line 82, which the test knows and Trace does not."""
@@ -681,7 +681,7 @@ async def on_watch_rate(result):
         result["watched"] = {"address": hex(address), "what": "a constant of notes (.rodata), never written"}
         for name in ("no_watch_1", "armed_not_hit", "no_watch_2"):
             if name == "armed_not_hit":
-                stream = await snapshots.client.machine.watch(server.machine, virtax.WatchPoint(address=address))
+                stream = await snapshots.client.machine.watchpoint(server.machine, virtax.WatchPoint(address=address))
                 result["armed"] = str(await anext(stream))
             result[name] = await load_from_a_machine(snapshots, server.machine, 20)
             if name == "armed_not_hit":

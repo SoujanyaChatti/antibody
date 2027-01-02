@@ -263,28 +263,66 @@ class Report:
                 f"cause after {d['cause_seconds']:.1f} s, second server protected after "
                 f"{d['other_server_protected_seconds']:.1f} s, cause taken out after {d['cleansed_seconds']:.1f} s.")
 
+    def watch(self):
+        """What we added to Virtax: vx machine watch, from the tests of the VMM, the API, the trace and the Redis demo."""
+        vmm, api, demo = self.all["watch-vmm"], self.all["watch-api"], self.all["watch-demo"]
+        out, gdb, rate = self.all["watch-trace-outside"], self.all["watch-trace-gdb"], self.all["watch-rate"]
+        for r in (vmm, api, demo):
+            assert r["caught"] and all(r["verdict"].values()), r["what"]
+        assert len(out["runs"]) == len(gdb["runs"]) == 20
+        five, hot, two = vmm["five_writes"], vmm["hot_loop"], vmm["two_machines"]
+        right = lambda r: f"{r['right']} of {len(r['runs'])}, median {r['median_seconds']:.1f} s"
+        per_second = lambda name: f"{rate[name]['requests_per_second']:,}"
+        sample = [f"$ {demo['command']}", *demo["lines"][:2]]
+        return "\n".join([
+            "A real sample: `vx machine watch` on the official, unchanged `redis:7.0.7` image, with an instruction breakpoint "
+            f"at `processCommand` in redis-server ({demo['found']['processCommand_at']}, from its symbol table and "
+            f"`/proc/{demo['found']['redis_pid']}/maps`). Three commands, answered {', '.join(demo['answers'])}; "
+            f"{sum(l.startswith('hit ') for l in demo['lines'])} hits. The first of them:",
+            "", "```", *sample, "```", "",
+            table(["", "Measured"],
+                  ["**The VMM**, on its own socket ([watch_vmm.py](spikes/watch_vmm.py))",
+                   f"{sum(vmm['verdict'].values())} of {len(vmm['verdict'])} passed, in {vmm['seconds']:.0f} s"],
+                  ["Armed while the machine ran", f"on {vmm['armed_live']['processors']} processors, each held still "
+                   "through the VMM's pause gate"],
+                  ["5 writes to a cell", f"{len(five)} hits, all at `{five[0]['function']}`, values "
+                   + ", ".join(f"{h['before'] if h['before'] is not None else '?'}→{h['after']}" for h in five)],
+                  ["Reads, a neighbouring byte", "no hit"],
+                  ["Writes of 1, 2, 4 and 8 bytes; an instruction", "each on its own point; the instruction twice, "
+                   "and the program went on"],
+                  ["Two processes at one address, filtered to one",
+                   f"{len(vmm['filtered']['given'])} hits from its own, {vmm['filtered']['filtered']} from the other counted"],
+                  ["Two machines watched at once", f"{two['one']['hits']} and {two['two']['hits']} hits, none mixed"],
+                  ["A hot loop of 200,001 writes", f"{hot['given']:,} hits sent, {hot['dropped']:,} dropped and counted; "
+                   f"the machine answered after it"],
+                  ["A point captured while watched, and its fork", "the fork starts unwatched, and is watched afresh"],
+                  ["**The API**, from a client with only its address and key ([watch_api.py](spikes/watch_api.py))",
+                   f"{sum(api['verdict'].values())} of {len(api['verdict'])} passed; refused: "
+                   + "; ".join(f"\"{v}\"" for k, v in api["refused"].items() if not v.startswith("not tested"))
+                   + "; arm64: not tested"],
+                  ["**Trace**, 20 random runs of the planted bug, through `machine.watchpoint`, no gdb", right(out)],
+                  ["The same 20 runs (the same seeds), with gdb in the machine", right(gdb)],
+                  ["A busy `notes`, 100 clients, 20 s each: requests per second",
+                   f"no watch {per_second('no_watch_1')}; a watch armed and never hit {per_second('armed_not_hit')}; "
+                   f"no watch again {per_second('no_watch_2')}"]),
+        ])
+
     def outside(self):
-        spike, traced, two, shown = (self.all[n] for n in ("vmm-watch", "trace-outside", "trace-outside-2", "demo-outside"))
-        assert spike["caught"] and all(spike["verdict"].values()) and not traced["gdb_in_the_machines"]
-        assert two["processors_in_the_machines"] == 2 and not two["gdb_in_the_machines"]
-        w, runs, cold, demo = spike["watched"], traced["runs"], traced["control_no_watch"], shown["outside"]
-        function, place = w["W 7"]["where"][0]
+        traced, two, shown = (self.all[n] for n in ("trace-outside", "trace-outside-2", "demo-outside"))
+        assert not traced["gdb_in_the_machines"] and two["processors_in_the_machines"] == 2
+        assert not two["gdb_in_the_machines"]
+        runs, cold, demo = traced["runs"], traced["control_no_watch"], shown["outside"]
         lines = sorted({r["line"] for r in runs})
         return "\n".join([
-            f"- **The spike.** A probe in a machine with no gdb says where its cell is; a point is taken, and a fork is started "
-            f"while the VMM's watch names the cell. Each write to the cell is one hit ({len(w['W 7']['hits'])} and "
-            f"{len(w['W 8']['hits'])}), at `{function}`, {place.replace(':', ' line ')}. A write to another cell and a read: "
-            "none. A fork of the same point started without the watch, and the machine it came from: none.",
             f"- **Trace, {len(runs)} random runs of the planted bug, no gdb in any machine:** each found by the watchpoint that "
-            f"the VMM set, at notes.c line {', '.join(map(str, lines))}, in "
+            f"`machine.watchpoint` set, at notes.c line {', '.join(map(str, lines))}, in "
             f"{span([r['seconds'] for r in runs], '{:.1f}')} s, and proven "
             + ", ".join(f"{r['prove']['crashes_with_it']}/{r['prove']['crashes_without_it']}/"
                         f"{r['prove']['crashes_without_another_request']}" for r in runs) + ". "
-            f"Control, the VMM not told of the address: \"{cold['why']}\", and Trace left requests out instead "
-            f"(`{cold['method']}`).",
-            f"- **The same in machines of two processors:** {len(two['runs'])} runs, each found by the VMM's watchpoint at "
+            f"Control, no watch asked: \"{cold['why']}\", and Trace left requests out instead (`{cold['method']}`).",
+            f"- **The same in machines of two processors:** {len(two['runs'])} runs, each found by the watchpoint at "
             f"notes.c line {', '.join(map(str, sorted({r['line'] for r in two['runs']})))}; the last write was caught on "
-            f"processor {', '.join(p for r in two['runs'] for p in r['last_write_on_processor'])}.",
+            f"processor {', '.join(str(p) for r in two['runs'] for p in r['last_write_on_processor'])}.",
             f"- **`make demo-outside`:** back after {demo['recovered_seconds']} s, cause after {demo['cause_seconds']} s, at "
             f"`{demo['function']}`, notes.c line {demo['line']}; {demo['writes_checked']:,} writes checked, "
             f"{demo['wrong']} wrong. It took {shown['seconds']:.0f} s."])
@@ -329,13 +367,11 @@ class Report:
             f"- **Points cost room in the pool:** {cost['pool_mib_per_capture_of_a_nearly_idle_machine']['median']:.0f} MiB (median) for a "
             f"nearly idle machine of 512 MiB. All captures together took {cost['pool_mib_grown_by_all_captures']:,.0f} MiB. "
             f"{given[0]:,.0f} MiB of it was given back within 5 s after they were removed, and {given[-1]:,.0f} MiB in all after 20 s.",
-            "- **KVM guest debugging works on a fork, from outside it.** With a patch of about 200 lines to virtax-vmm 0.1.28 "
-            "([virtax/patches](virtax/patches/vmm-watch.patch)), hardware breakpoints set through "
-            "`KVM_SET_GUEST_DEBUG` before a fork's processors run catch writes and stop before an instruction, with no debugger "
-            "in the machine. What they cannot see: which process wrote (they watch a guest linear address, whatever runs), the "
-            "value written (Trace takes the value at the crash, from a core file), writes by devices, and the caller of a write in "
-            "code without lines when the return address is not on top of the stack. `KVM_TRANSLATE` answered that the guest's "
-            "stack was not mapped, so the patch walks the guest's page tables itself."])
+            "- **KVM guest debugging works on a running machine and on a fork, from outside it.** Virtax 0.1.28 has no call "
+            "for it; [What we added to Virtax](#what-we-added-to-virtax) is one. What it cannot see: writes by devices or DMA, "
+            "a write that the kernel makes through another mapping of the same page, and the caller of a write in code without "
+            "lines when the return address is not on top of the stack. `KVM_TRANSLATE` answered that the guest's stack was not "
+            "mapped, so the VMM walks the guest's page tables itself."])
 
     def source(self):
         host = self.all["first"]["host"]
@@ -345,15 +381,15 @@ class Report:
 
 def main(directory, readme=None):
     found = load(directory)
-    bad = [name for name, r in found.items() if r.get("passed") is False or r.get("error")]
+    bad = [name for name, r in found.items() if r.get("passed") is False or r.get("caught") is False or r.get("error")]
     runs = {r["run"] for r in found.values() if "run" in r}
     if not readme:
         print(f"{len(found)} result files" + (f", **not passed: {', '.join(bad)}**" if bad else ", all passed") + "\n")
     try:
         report = Report(found)
         blocks = {name: getattr(report, name)() for name in
-                  ("source", "summary", "demo", "real", "recover", "trace", "immunise", "cleanse", "load", "outside",
-                   "virtax")}
+                  ("source", "summary", "demo", "real", "recover", "trace", "immunise", "cleanse", "load", "watch",
+                   "outside", "virtax")}
     except KeyError as missing:
         sys.exit(f"{missing} is not among the results" if readme else print(f"No tables: {missing} was not run."))
     if not readme:

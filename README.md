@@ -34,6 +34,49 @@ bug **planted** on purpose in [`notes.c`](notes.c), a small server of our own.
 Every number here comes from [one run](https://github.com/SoujanyaChatti/antibody/actions/runs/53254870882) of commit `df600d9`, on GitHub runners with 4 processors and Virtax 0.1.28. Its files are in [`results`](results).
 <!-- /source -->
 
+All six parts of Antibody are built: Record, Recover, Trace, Prove, Immunise and Cleanse. Each is measured in that run, in
+[All measurements](#all-measurements).
+
+## What we added to Virtax
+
+**`vx machine watch`**: a hardware watchpoint on a running machine, or on a fork before it runs, set from outside it, with no
+debugger or agent in the machine and nothing but the API's address and key for the caller. The same call is
+`machine.watchpoint` in the Python SDK. Virtax 0.1.28 has no such call; ours is a change to it, in [`virtax/`](virtax).
+
+```sh
+vx machine watch MACHINE --write ADDRESS[:LENGTH] --execute ADDRESS [--address-space CR3]
+```
+
+It streams one line for each hit: the processor, the instruction pointer, the registers, the top of the stack, the value before
+and after a write, and the address space (CR3) that wrote. Trace from outside the machine now uses it, through the API.
+
+<!-- watch -->
+<!-- /watch -->
+
+**How it works.** The call goes the way Virtax's other calls on a running machine go: the control API checks the key and the
+machine and asks its worker, and the worker asks the VMM that holds the machine, on that VMM's own socket. The VMM holds each
+processor still through its existing pause gate, sets the debug registers with `KVM_SET_GUEST_DEBUG`, and lets it go on. A debug
+exit becomes a record: the VMM reads the stack and the value by walking the guest's page tables, and lets an instruction
+breakpoint run past once. The watch ends when the caller disconnects.
+
+| | Virtax 0.1.28 | With our change |
+| --- | --- | --- |
+| Watch a write or an instruction in a machine | gdb or another debugger inside it, through `inside.exec` | `vx machine watch`, `machine.watchpoint`, from outside |
+| What the caller needs | exec in the machine; a debugger in its image | the API's address and key |
+| A fork, before it runs | the debugger attaches after it starts | armed first, so the first instruction is already watched |
+| Which process wrote | the debugger's own process | CR3, and a filter by address space |
+| Build | released packages | [`virtax/build.sh`](virtax/build.sh): the tag, [two patches](virtax/patches/series), one command |
+
+Try it with one click: the workflow [`watch-demo`](.github/workflows/watch-demo.yml) builds Virtax with the change and runs
+`vx machine watch` on the official Redis image.
+
+**Its limits.** x86-64 only: arm64 is refused, and was not tested. At most 4 points on a machine, as the processor has 4 debug
+registers, and one caller at a time. A machine whose guest uses its own debug registers is refused; that refusal, hibernating
+and moving a watched machine (the stream ends with the VMM that held it) have not been tested. It sees writes by the
+processor to that address only: not writes by devices, nor through another mapping of the same memory. A busy point gives more
+hits than a caller can take: beyond 1,024 waiting, hits are dropped and counted, and the machine never waits. It is a
+noncommercial hackathon change under Virtax's own licences, not part of Virtax: see [`virtax/NOTICE`](virtax/NOTICE).
+
 ## Run it
 
 **On a Virtax cluster**, from any computer with Python 3.11 or later and `make`:
@@ -55,9 +98,9 @@ In the run the numbers below come from, it took 188 s. Redis 7.0.7: back after 0
 a cluster on the GitHub runner first. [`machines`](.github/workflows/machines.yml) runs every test in the same way, and its
 summary has the tables of this page.
 
-**With no gdb in the machines:** `make demo-outside` traces the planted bug with a watchpoint that the cluster's VMM sets
-from outside the machine. It needs a cluster whose `virtax-vmm` has Antibody's patch, and gdb on the computer it runs on: see
-[Trace from outside the machine](#trace-from-outside-the-machine).
+**With no gdb in the machines:** `make demo-outside` traces the planted bug with `machine.watchpoint`, from outside the machine. It
+needs a cluster built with [our change to Virtax](#what-we-added-to-virtax), and gdb on the computer it runs on, to read the
+core file: see [Trace from outside the machine](#trace-from-outside-the-machine).
 
 **Without Virtax:** `make test` runs the checks on processes, where a list of requests stands in for a point. It needs
 `redis-server` and a C compiler. What needs gdb runs on x86-64 Linux, and says elsewhere that it is not tested.
@@ -291,17 +334,12 @@ fixed build.
 ### Trace from outside the machine
 
 Optional. gdb in the machine is the default, and stays it: this backend is used only with `trace={"outside": True}`, and
-`make demo-outside`. It uses no debugger in the machine: fork A's crash is read on the host from a core file that the fork's
-kernel writes, and the hardware breakpoints, one before the load that crashed and one on writes to the address it read, are set
-by the VMM, through KVM guest debugging, before the fork's processors run. A write in code without source lines, such as the C
-library's `memcpy`, is named by the first word on top of the guest's stack that returns into a line of the program.
-
-That needs a change to Virtax's VMM: [`virtax/patches/vmm-watch.patch`](virtax/patches/vmm-watch.patch), against
-`virtax-vmm` at tag v0.1.28, commit `bb0563d86d3d49b924a08c09c78677dde611eddb`. It is a noncommercial hackathon change to
-Virtax's core, under Virtax's own licence, PolyForm Noncommercial 1.0.0 with the Virtax Small Company Exception: see
-[`virtax/NOTICE`](virtax/NOTICE). Virtax has not reviewed it. The runs below build it from the repository with
-[`patched-vmm`](.github/actions/patched-vmm/action.yml). Antibody has to run on the cluster's host, and may run `sudo`.
-Tested only with machines of one and of two processors, and only on the planted bug in `notes`: see [Limits](#limits).
+`make demo-outside`. It uses no debugger in the machine: fork A's crash is read from a core file that the fork's kernel writes,
+and the watchpoints, one before the load that crashed and one on writes to the address it read, are set with `machine.watchpoint`
+through Virtax's API, before the fork's processors run. It needs no `sudo`, and does not have to run on the cluster's host. A
+write in code without source lines, such as the C library's `memcpy`, is named by the first word on top of the guest's stack
+that returns into a line of the program. It needs Virtax built with [our change](#what-we-added-to-virtax). Tested only with
+machines of one and of two processors, and only on the planted bug in `notes`: see [Limits](#limits).
 <!-- outside -->
 - **The spike.** A probe in a machine with no gdb says where its cell is; a point is taken, and a fork is started while the VMM's watch names the cell. Each write to the cell is one hit (1 and 1), at `write_cell`, probe.c line 13. A write to another cell and a read: none. A fork of the same point started without the watch, and the machine it came from: none.
 - **Trace, 3 random runs of the planted bug, no gdb in any machine:** each found by the watchpoint that the VMM set, at notes.c line 82, in 5.3 to 7.8 s, and proven 5/0/5, 5/0/5, 5/0/5. Control, the VMM not told of the address: "the watch was set by 0 machines, not one: is the VMM the patched one?", and Trace left requests out instead (`leaving requests out`).
@@ -311,10 +349,10 @@ Tested only with machines of one and of two processors, and only on the planted 
 
 ## Limits
 
-- **Trace from outside the machine is optional, and little tested.** It has been run only on the planted bug in `notes`, only in
-  machines of one and of two processors, and only on a one-node cluster whose VMM was built with the patch in `virtax/`. It watches a guest
-  linear address, in whatever process runs; it does not see the value written, nor writes by devices; and it names the caller of
-  a write in code without lines only when the return address is on top of the stack. gdb in the machine is the default.
+- **Trace from outside the machine is optional.** It has been run only on the planted bug in `notes`, only in machines of one
+  and of two processors, and only on one-node clusters built with the change in `virtax/`. It does not see writes by devices, and
+  it names the caller of a write in code without lines only when the return address is on top of the stack. gdb in the machine
+  is the default. For the limits of `vx machine watch` itself, see [What we added to Virtax](#what-we-added-to-virtax).
 - All runs on Virtax were on one-node clusters that a workflow made on a GitHub runner. `make demo` has not been tried on any other
   cluster, or from another computer than the cluster's own.
 - A rule can say how long one argument may be, or how low or high a number in it may be, and which words have to be

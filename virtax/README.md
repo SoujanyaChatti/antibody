@@ -1,6 +1,6 @@
 # virtax/: what Antibody adds to Virtax
 
-`vx machine watch` and `machine.watch` in the Python SDK: hardware watchpoints on a Virtax machine, set from outside it
+`vx machine watch` and `machine.watchpoint` in the Python SDK: hardware watchpoints on a Virtax machine, set from outside it
 with no debugger or agent in the machine, and no sudo or host access for the caller. It is a change to Virtax v0.1.28
 (commit `bb0563d86d3d49b924a08c09c78677dde611eddb`), in two patches applied in the order of [`patches/series`](patches/series).
 
@@ -18,7 +18,8 @@ One click that builds it and runs `vx machine watch` on the official Redis image
   New file `worker/vmm/src/vm/watch.rs`; small changes in `vcpu.rs`, `mod.rs`, `memory.rs`, `orders.rs`, `vmm.proto`.
 - [`0002-watch-api-cli-sdk.patch`](patches/0002-watch-api-cli-sdk.patch): the same call through the worker
   (`Reach.Watch`), the control API (`Machine.Watch`, with the API's key and its check of the machine), `vx machine watch`
-  and the Python SDK (`machine.watch`, `WatchPoint`, `WatchArmed`, `WatchHit`).
+  and the Python SDK (`machine.watchpoint`, `WatchPoint`, `WatchArmed`, `WatchHit`). Virtax's own
+  `machine.watch`, which follows a machine's placement, is unchanged.
 
 ## What it does
 
