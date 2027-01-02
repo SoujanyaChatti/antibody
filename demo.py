@@ -261,11 +261,11 @@ async def outside(story, result):
             tell(f"3 seconds later:  SUM shopping.  The server dies, and is back after {back['seconds']} s.", RED)
             cause = await one.event("cause found")
             assert cause["method"] == "watchpoint", cause
-            watched = [r for r in cause["replays"] if r.get("by") == "the VMM"]
+            watched = [r for r in cause["replays"] if r.get("by") == "the VMM, through the API"]
             with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), cause["file"])) as source:
                 line = source.read().splitlines()[cause["line"] - 1].split("/*")[0].strip()
-            tell("Trace reads the crash from a core file on the host. Then the VMM, not gdb, stops a fork before the "
-                 "load that crashed, and puts a hardware watchpoint on the address it read, from outside the machine.")
+            tell("Trace reads the crash from a core file here. Then it asks Virtax's API to watch a fork: the VMM, not "
+                 "gdb, puts a hardware watchpoint on the address the crash read, from outside the machine.")
             tell(f"The cause is request {cause['requests'][0]:,} of {cause['trigger']:,}:  {cause['said'][0]}", GREEN)
             tell(f"It wrote {watched[-1]['address']} last, in {cause['function']}, {cause['file']} line "
                  f"{cause['line']}:  {line}", GREEN)
